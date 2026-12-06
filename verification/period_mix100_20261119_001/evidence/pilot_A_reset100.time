@@ -1,0 +1,23 @@
+	Command being timed: "bash script/singularity_run_anaFemtoLambda_4He_tree.sh config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_periodMix100_resetCheck.yaml /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/auau3p85_anaFemtoLambda_4He_tree/run_periods20261118_001/group_00_runs_22158032_22160028.root /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/femto_lambda_period_mix100_20261119_001/pilot_A_reset100.root periodMix100Check_A_reset100 400000"
+	User time (seconds): 102.99
+	System time (seconds): 7.30
+	Percent of CPU this job got: 84%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:10.09
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 544124
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 65
+	Minor (reclaiming a frame) page faults: 243592
+	Voluntary context switches: 50417
+	Involuntary context switches: 65578
+	Swaps: 0
+	File system inputs: 16
+	File system outputs: 10328
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
