@@ -1,0 +1,152 @@
+[mainconf] (argument) /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_moderate_write.yaml
+[input] (argument) /tmp/he4_native_validation.NmoaHNoB/pico.list
+[output] (argument) /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/nativeValidation20261206_002/moderate_producer.root
+[run] entry=anaFemtoLambda_4He_tree jobid=Native20261206BmoderateWrite requested=20000 mode=singularity
+[runtime] STAR=/star/nfs4/AFS/star/packages/SL24y STAR_HOST_SYS=sl73_x8664_gcc485 ROOTSYS=/cvmfs/star.sdcc.bnl.gov/star-spack/spack/opt/spack/linux-rhel7-x86_64/gcc-4.8.5/root-5.34.38-eyawaunrtayjlt3aqon5claakm3c7xl7
+  *******************************************
+  *                                         *
+  *        W E L C O M E  to  R O O T       *
+  *                                         *
+  *   Version   5.34/38     12 March 2018   *
+  *                                         *
+  *  You are welcome to visit our Web site  *
+  *          http://root.cern.ch            *
+  *                                         *
+  *******************************************
+
+ROOT 5.34/38 (v5-34-38@v5-34-38, Mar 12 2018, 15:49:39 on linuxx8664gcc)
+
+CINT/ROOT C/C++ Interpreter version 5.18.00, July 2, 2010
+Type ? for help. Commands must be C++ statements.
+Enclose multiple statements between { }.
+ *** Start at Date : Sun Dec  6 08:57:02 2026
+
+Processing analysis/run_anaFemtoLambda_4He_tree.C("/tmp/he4_native_validation.NmoaHNoB/pico.list","/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/nativeValidation20261206_002/moderate_producer.root","Native20261206BmoderateWrite",20000,"/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_moderate_write.yaml")...
+Note: File "/star/nfs4/AFS/star/packages/SL24y/.sl73_x8664_gcc485/lib/StarClassLibrary.so" already loaded
+strangeArrayNames-arrayNames-__NARRAYS__ = 0
+ loading of shared libraries done
+Note: File "/star/nfs4/AFS/star/packages/SL24y/.sl73_x8664_gcc485/lib/StarRoot.so" already loaded
+Info in <TUnixSystem::ACLiC>: creating shared library /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/tmp/femto-lambda-aclic/starsub03.sdcc.bnl.gov-2250985/anaFemtoLambda_4He_tree_C.so
+In file included from /star/nfs4/AFS/star/packages/SL24y/.sl73_x8664_gcc485/include/StMaker.h:26:0,
+                 from /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/./StMaker/StFemtoMaker/StFemtoMaker.h:4,
+                 from /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/analysis/anaFemtoLambda_4He_tree.C:2,
+                 from /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/tmp/femto-lambda-aclic/starsub03.sdcc.bnl.gov-2250985/anaFemtoLambda_4He_tree_C_ACLiC_dict.h:34,
+                 from /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/tmp/femto-lambda-aclic/starsub03.sdcc.bnl.gov-2250985/anaFemtoLambda_4He_tree_C_ACLiC_dict.cxx:17:
+/star/nfs4/AFS/star/packages/SL24y/.sl73_x8664_gcc485/include/StMessMgr.h: In copy constructor 'StMessMgr::StMessMgr(const StMessMgr&)':
+/star/nfs4/AFS/star/packages/SL24y/.sl73_x8664_gcc485/include/StMessMgr.h:128:4: warning: base class 'class std::basic_ios<char>' should be explicitly initialized in the copy constructor [-Wextra]
+    StMessMgr(const StMessMgr&){;}
+    ^
+/star/nfs4/AFS/star/packages/SL24y/.sl73_x8664_gcc485/include/StMessMgr.h:128:4: warning: base class 'class std::basic_ostringstream<char>' should be explicitly initialized in the copy constructor [-Wextra]
+WARNING: Line 4 in /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/config/reduced_tree/lambda_he4_write.yaml does not contain ':' separator, skipping
+WARNING: Line 5 in /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/config/reduced_tree/lambda_he4_write.yaml does not contain ':' separator, skipping
+WARNING: Line 6 in /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/config/reduced_tree/lambda_he4_write.yaml does not contain ':' separator, skipping
+[mainconf] (argument) /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_moderate_write.yaml
+[input] (argument) /tmp/he4_native_validation.NmoaHNoB/pico.list
+[output] (argument) /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/nativeValidation20261206_002/moderate_producer.root
+[jobid] (argument) Native20261206BmoderateWrite
+WARNING: 'track' key not found in main config
+WARNING: 'pid' key not found in main config
+WARNING: 'v0' key not found in main config
+WARNING: 'lambda' key not found in main config
+WARNING: 'lambda1520' key not found in main config
+WARNING: 'sigma1385' key not found in main config
+WARNING: FemtoConfig kstarMassFitCf alpha window overlaps fit mass range [0.99, 1.06]
+[input-file] 0 entries=30507 /tmp/he4_native_validation.NmoaHNoB/pilot.picoDst.root
+[stage] reduced-tree production; pairing=false
+StInfo: StPicoDstMaker::SetStatus 0 to Event
+StInfo: StPicoDstMaker::SetStatus 0 to Track
+StInfo: StPicoDstMaker::SetStatus 0 to EmcTrigger
+StInfo: StPicoDstMaker::SetStatus 0 to MtdTrigger
+StInfo: StPicoDstMaker::SetStatus 0 to BTowHit
+StInfo: StPicoDstMaker::SetStatus 0 to BTofHit
+StInfo: StPicoDstMaker::SetStatus 0 to MtdHit
+StInfo: StPicoDstMaker::SetStatus 0 to BbcHit
+StInfo: StPicoDstMaker::SetStatus 0 to EpdHit
+StInfo: StPicoDstMaker::SetStatus 0 to FmsHit
+StInfo: StPicoDstMaker::SetStatus 0 to EmcPidTraits
+StInfo: StPicoDstMaker::SetStatus 0 to BTofPidTraits
+StInfo: StPicoDstMaker::SetStatus 0 to MtdPidTraits
+StInfo: StPicoDstMaker::SetStatus 0 to TrackCovMatrix
+StInfo: StPicoDstMaker::SetStatus 0 to BEmcSmdEHit
+StInfo: StPicoDstMaker::SetStatus 0 to BEmcSmdPHit
+StInfo: StPicoDstMaker::SetStatus 0 to ETofHit
+StInfo: StPicoDstMaker::SetStatus 0 to ETofPidTraits
+StInfo: StPicoDstMaker::SetStatus 0 to McVertex
+StInfo: StPicoDstMaker::SetStatus 0 to McTrack
+StInfo: StPicoDstMaker::SetStatus 1 to Event
+StInfo: StPicoDstMaker::SetStatus 1 to Track
+StInfo: StPicoDstMaker::SetStatus 1 to TrackCovMatrix
+StInfo: StPicoDstMaker::SetStatus 1 to BTofHit
+StInfo: StPicoDstMaker::SetStatus 1 to BTofPidTraits
+StInfo: StPicoDstMaker::SetStatus 1 to EpdHit
+StInfo:  Read in picoDst file /tmp/he4_native_validation.NmoaHNoB/pilot.picoDst.root
+StInfo:  Total 1 files have been read in.
+[Femto Lambda config] analysis: /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/config/analysis/analysis_info_auau3p85_anaFemtoLambda_4He_tree_method6.yaml
+[Femto Lambda config] event: /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/config/cuts/event/event_femtoLambda_imp5.yaml
+[Femto Lambda config] centrality: /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/config/cuts/centrality/centrality_auau3p85_femtoLambda.yaml
+[Femto Lambda config] kf: /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/config/cuts/kf/kf_auau3p85_lambda_method6_moderate.yaml
+[Femto Lambda config] nuclearid: /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/config/cuts/nuclearid/nuclearid_femtoLambda_auau3p85_he4_accepted_20261022.yaml
+[Femto Lambda config] femtoHist: /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/config/hist/hist_auau3p85_femtoLambda_tree_producer_kf.yaml
+[Femto Lambda config] nuclearHist: /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/config/hist/hist_auau3p85_femtoLambda_tree_producer_nuclear.yaml
+FemtoLambdaProvider.mainconf (argument): /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_moderate_write.yaml
+FemtoLambdaProvider.maker: /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/config/maker/maker_auau3p85_anaFemtoLambda_4He_KFParticle_epdPairY10YLabMerging20261113.yaml
+FemtoLambdaProvider.kf: /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/config/cuts/kf/kf_auau3p85_lambda_method6_moderate.yaml
+FemtoLambdaProvider.lambdaPairMass: 1.11568
+KFEventSelection.loaded: true
+KFEventSelection.mainconf: /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_moderate_write.yaml
+KFEventSelection.analysisInfo: /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/config/analysis/analysis_info_auau3p85_anaFemtoLambda_4He_tree_method6.yaml
+KFEventSelection.eventConfig: /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/config/cuts/event/event_femtoLambda_imp5.yaml
+KFEventSelection.mode: fxtmult
+KFEventSelection.policy: legacy_lambda_imp5
+KFEventSelection.vertexCutsApplied: false
+KFEventSelection.refMultCutsApplied: false
+KFEventSelection.vpdCutsApplied: false
+KFEventSelection.vertexSource: event.qaVertexByMode.fxtmult
+KFEventSelection.vtxCenterX: -0.40000000000000002
+KFEventSelection.vtxCenterY: -2
+KFEventSelection.maxNTr: 0
+# Profile-inactive cut parameters are omitted.
+schemaVersion: 2
+backend: finder_topo
+selectionProfile: lambda_imp5
+imp5MinDCAProton: 1
+imp5MinDCAPion: 2
+imp5MaxPathLength: 100
+pidProfile: pico_nsigma
+minNHitsFit: 20
+minNHitsRatio: 0.52000000000000002
+useHftTracksOnly: 0
+nSigmaProton: 3
+nSigmaPion: 3
+useTof: 0
+strictTofPid: 0
+cleanKaonsWithTof: 0
+rejectBadCovariance: 1
+maxPositionVariance: 100
+maxMomentumVariance: 1
+interfaceChiPrimaryCut: 3
+finderMaxDaughterDistance: 1.5
+finderLCut: 1
+finderChiPrimary2D: 3
+finderChi2Ndf2D: 10
+finderLdL2D: 3
+topoChi2NdfCut: 3
+applyLambdaGeometryCuts: 1
+minMass: 1.05
+maxMass: 1.25
+# Negative optional final bounds mean disabled (cosine <= -1).
+maxMassError: -1
+maxChi2Ndf: -1
+maxTopoChi2Ndf: -1
+maxDaughterDistance: 0.5
+maxDistanceToPv: 0.5
+minDecayLength: -1
+minDecayLengthSignificance: 7
+minVertexLineSignificance: -1
+minCosPointing: 0.998
+reconstructAntiLambda: 0
+finder_topo; core=.DEV2 sha256=033c38b7128ea7cb351a2785a3a65ff0ec2e19e391ca3680d8ffd4d17c27ceb5; snapshot=2026-09-07; namespace=star_analyzer_kfp; __ROOT__,KFParticleStandalone,HomogeneousField,SSE4.1; Pico source=xwu2/KFTree_lambda/StKFParticleInterface; local=lambda-study-controls-v1; Lambda PV chi2/NDF and Finder geometry use effective config; Lambda, optional Xi (+/-3312), optional K0S (310); parent mass unconstrained
+[FemtoLambdaLegacy] Init failed: Missing required key: collision
+StError:    Maker femto failed in Init
+ERROR: StChain Init failed
+(Int_t)2

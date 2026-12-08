@@ -1,0 +1,56 @@
+[mainconf] (argument) /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_moderate_write.yaml
+[input] (argument) /tmp/he4_native_validation.W4JBDOSH/pico.list
+[output] (argument) /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/nativeValidation20261206/moderate_producer.root
+[run] entry=anaFemtoLambda_4He_tree jobid=Native20261206moderateWrite requested=20000 mode=singularity
+[runtime] STAR=/star/nfs4/AFS/star/packages/SL24y STAR_HOST_SYS=sl73_x8664_gcc485 ROOTSYS=/cvmfs/star.sdcc.bnl.gov/star-spack/spack/opt/spack/linux-rhel7-x86_64/gcc-4.8.5/root-5.34.38-eyawaunrtayjlt3aqon5claakm3c7xl7
+  *******************************************
+  *                                         *
+  *        W E L C O M E  to  R O O T       *
+  *                                         *
+  *   Version   5.34/38     12 March 2018   *
+  *                                         *
+  *  You are welcome to visit our Web site  *
+  *          http://root.cern.ch            *
+  *                                         *
+  *******************************************
+
+ROOT 5.34/38 (v5-34-38@v5-34-38, Mar 12 2018, 15:49:39 on linuxx8664gcc)
+
+CINT/ROOT C/C++ Interpreter version 5.18.00, July 2, 2010
+Type ? for help. Commands must be C++ statements.
+Enclose multiple statements between { }.
+ *** Start at Date : Sun Dec  6 08:55:24 2026
+
+Processing analysis/run_anaFemtoLambda_4He_tree.C("/tmp/he4_native_validation.W4JBDOSH/pico.list","/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/nativeValidation20261206/moderate_producer.root","Native20261206moderateWrite",20000,"/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_moderate_write.yaml")...
+Note: File "/star/nfs4/AFS/star/packages/SL24y/.sl73_x8664_gcc485/lib/StarClassLibrary.so" already loaded
+strangeArrayNames-arrayNames-__NARRAYS__ = 0
+ loading of shared libraries done
+Note: File "/star/nfs4/AFS/star/packages/SL24y/.sl73_x8664_gcc485/lib/StarRoot.so" already loaded
+Info in <TUnixSystem::ACLiC>: creating shared library /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/tmp/femto-lambda-aclic/starsub03.sdcc.bnl.gov-2249076/anaFemtoLambda_4He_tree_C.so
+In file included from /star/nfs4/AFS/star/packages/SL24y/.sl73_x8664_gcc485/include/StMaker.h:26:0,
+                 from /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/./StMaker/StFemtoMaker/StFemtoMaker.h:4,
+                 from /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/analysis/anaFemtoLambda_4He_tree.C:2,
+                 from /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/tmp/femto-lambda-aclic/starsub03.sdcc.bnl.gov-2249076/anaFemtoLambda_4He_tree_C_ACLiC_dict.h:34,
+                 from /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/tmp/femto-lambda-aclic/starsub03.sdcc.bnl.gov-2249076/anaFemtoLambda_4He_tree_C_ACLiC_dict.cxx:17:
+/star/nfs4/AFS/star/packages/SL24y/.sl73_x8664_gcc485/include/StMessMgr.h: In copy constructor 'StMessMgr::StMessMgr(const StMessMgr&)':
+/star/nfs4/AFS/star/packages/SL24y/.sl73_x8664_gcc485/include/StMessMgr.h:128:4: warning: base class 'class std::basic_ios<char>' should be explicitly initialized in the copy constructor [-Wextra]
+    StMessMgr(const StMessMgr&){;}
+    ^
+/star/nfs4/AFS/star/packages/SL24y/.sl73_x8664_gcc485/include/StMessMgr.h:128:4: warning: base class 'class std::basic_ostringstream<char>' should be explicitly initialized in the copy constructor [-Wextra]
+WARNING: Line 4 in /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/config/reduced_tree/lambda_he4_write.yaml does not contain ':' separator, skipping
+WARNING: Line 5 in /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/config/reduced_tree/lambda_he4_write.yaml does not contain ':' separator, skipping
+WARNING: Line 6 in /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/config/reduced_tree/lambda_he4_write.yaml does not contain ':' separator, skipping
+[mainconf] (argument) /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_moderate_write.yaml
+[input] (argument) /tmp/he4_native_validation.W4JBDOSH/pico.list
+[output] (argument) /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/nativeValidation20261206/moderate_producer.root
+[jobid] (argument) Native20261206moderateWrite
+WARNING: 'track' key not found in main config
+WARNING: 'pid' key not found in main config
+WARNING: 'v0' key not found in main config
+WARNING: 'lambda' key not found in main config
+WARNING: 'lambda1520' key not found in main config
+WARNING: 'sigma1385' key not found in main config
+WARNING: FemtoConfig kstarMassFitCf alpha window overlaps fit mass range [0.99, 1.06]
+[input-file] 0 entries=2798 /tmp/he4_native_validation.W4JBDOSH/pilot.picoDst.root
+ERROR: requested=20000 exceeds available=2798; refusing a silently truncated run
+(Int_t)1

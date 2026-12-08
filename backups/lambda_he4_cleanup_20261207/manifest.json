@@ -1,0 +1,96 @@
+{
+  "utc": "2026-12-08T02:53:48.865341+00:00",
+  "directories": [
+    {
+      "directory": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/nativeValidation20261206",
+      "files": []
+    },
+    {
+      "directory": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/nativeValidation20261206_002",
+      "files": []
+    },
+    {
+      "directory": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/log/lambda_method6_native_20261206_yVC1cA",
+      "files": [
+        {
+          "path": "build.log",
+          "sha256": "15c43a588a70e69740ea4c9f02f0b821dc189b9f33af5a6147e097d42b44090a",
+          "bytes": 14343,
+          "backup": "backups/lambda_he4_cleanup_20261207/log/lambda_method6_native_20261206_yVC1cA/build.log"
+        },
+        {
+          "path": "moderate_write.log",
+          "sha256": "435af93676db54ef0fb2c569a3d02219728fbc5a0874fa4a8f555f8772565075",
+          "bytes": 5159,
+          "backup": "backups/lambda_he4_cleanup_20261207/log/lambda_method6_native_20261206_yVC1cA/moderate_write.log"
+        },
+        {
+          "path": "pico_copy.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "backup": "backups/lambda_he4_cleanup_20261207/log/lambda_method6_native_20261206_yVC1cA/pico_copy.log"
+        },
+        {
+          "path": "pico_input.list",
+          "sha256": "0a1922915dd28d071a86dc1e23e6c24592efb9c29d7436274a14642e216f5c49",
+          "bytes": 188,
+          "backup": "backups/lambda_he4_cleanup_20261207/log/lambda_method6_native_20261206_yVC1cA/pico_input.list"
+        },
+        {
+          "path": "status.log",
+          "sha256": "af341694fab614c3a31d0385b99debdefec1fb54f21bc3f5e64c596933565964",
+          "bytes": 546,
+          "backup": "backups/lambda_he4_cleanup_20261207/log/lambda_method6_native_20261206_yVC1cA/status.log"
+        },
+        {
+          "path": "validate_native.sh",
+          "sha256": "c48f97e132499efab1e8826ca9a0d1152f251ab3092123f016eee38d980110af",
+          "bytes": 3008,
+          "backup": "backups/lambda_he4_cleanup_20261207/log/lambda_method6_native_20261206_yVC1cA/validate_native.sh"
+        }
+      ]
+    },
+    {
+      "directory": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/log/lambda_method6_native_20261206_B1GM84",
+      "files": [
+        {
+          "path": "moderate_write.log",
+          "sha256": "c024389e6c9da00adb00f499ac75e2b0b5b138c1d7d3f22b5fcdfa91c3f92dc9",
+          "bytes": 10512,
+          "backup": "backups/lambda_he4_cleanup_20261207/log/lambda_method6_native_20261206_B1GM84/moderate_write.log"
+        },
+        {
+          "path": "pico_copy.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "backup": "backups/lambda_he4_cleanup_20261207/log/lambda_method6_native_20261206_B1GM84/pico_copy.log"
+        },
+        {
+          "path": "pico_input.list",
+          "sha256": "27da2e6d95d3b9e02d77b668b5a70cf9e66eec7e412d3fb8bedde8019bdb4edb",
+          "bytes": 188,
+          "backup": "backups/lambda_he4_cleanup_20261207/log/lambda_method6_native_20261206_B1GM84/pico_input.list"
+        },
+        {
+          "path": "pico_sample.list",
+          "sha256": "27da2e6d95d3b9e02d77b668b5a70cf9e66eec7e412d3fb8bedde8019bdb4edb",
+          "bytes": 188,
+          "backup": "backups/lambda_he4_cleanup_20261207/log/lambda_method6_native_20261206_B1GM84/pico_sample.list"
+        },
+        {
+          "path": "status.log",
+          "sha256": "55c0c650aaeb58e9949c3a42567136ed898857ace6aab0e20c5b1817b9058914",
+          "bytes": 552,
+          "backup": "backups/lambda_he4_cleanup_20261207/log/lambda_method6_native_20261206_B1GM84/status.log"
+        },
+        {
+          "path": "validate_native.sh",
+          "sha256": "3c0435cbd3f77e36a374bb2ffd0610335ab8aa4c3223eccc7b685efa7a4c00d3",
+          "bytes": 2869,
+          "backup": "backups/lambda_he4_cleanup_20261207/log/lambda_method6_native_20261206_B1GM84/validate_native.sh"
+        }
+      ]
+    }
+  ],
+  "archiveSha256": "0a64becca8c1a55b0ef5aa425fe68b4c1198b25b15daf8d91eba5f506d75eadd"
+}

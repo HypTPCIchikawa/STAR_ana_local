@@ -1,0 +1,5 @@
+METHOD6_NATIVE_BUILD_PASS
+wrote job/joblist/joblist_auau3p85_anaFemtoLambda_4He_tree_method6_Native20261206BmoderateWrite.xml: 1 input files (xrootd), 1 per subjob, about 1 subjobs
+  mainconf config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_moderate_write.yaml
+  outputs  /gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/nativeValidation20261206_002
+submit: cd job/run && ./submit.sh ../joblist/joblist_auau3p85_anaFemtoLambda_4He_tree_method6_Native20261206BmoderateWrite.xml
