@@ -1,0 +1,1396 @@
+diff --git a/Makefile b/Makefile
+index e6e1b85..9e19769 100644
+--- a/Makefile
++++ b/Makefile
+@@ -158,6 +158,7 @@ CXXFLAGS_KF_HELPER := -I$(KFP_DIR) -I$(KF_HELPER_DIR) -I$(YAML_CPP_DIR)/include
+ # --- libStCommon (StMaker/common helpers) ---
+ COMMON_SRCS := $(wildcard $(COMMON_DIR)/*.cxx)
+ COMMON_OBJS := $(patsubst $(COMMON_DIR)/%.cxx,$(LIB_DIR)/common_%.o,$(COMMON_SRCS))
++TREE_VECTOR_DICT_OBJ := $(LIB_DIR)/FemtoLambdaTreeDict.o
+ LIB_COMMON_NAME := libStCommon.so
+ 
+ # --- Auto-discover StMaker/St*Maker -> lib/libSt*Maker.so ---
+@@ -304,8 +305,14 @@ $(LIB_DIR)/kinematics.o: src/kinematics.cpp include/kinematics.h
+ 	$(CXX) $(CXXFLAGS_CONFIG) -c src/kinematics.cpp -o $@
+ 
+ # libStCommon.so (helper classes: CentralityHelper, StPhiKKReconstruction, StNuclearIdHelper, ...)
+-$(LIB_DIR)/$(LIB_COMMON_NAME): $(LIB_DIR) $(COMMON_OBJS) $(LIB_DIR)/libStarAnaConfig.so $(LIB_DIR)/$(LIB_RMC_NAME)
+-	$(CXX) $(LDFLAGS_MAKER) -o $@ $(COMMON_OBJS) -L$(LIB_DIR) -lStarAnaConfig -lStRefMultCorr -Wl,-rpath,$(abspath $(LIB_DIR)) $(STAR_LDFLAGS) -lStEpdUtil $(ROOTLIBS)
++$(LIB_DIR)/$(LIB_COMMON_NAME): $(LIB_DIR) $(COMMON_OBJS) $(TREE_VECTOR_DICT_OBJ) $(LIB_DIR)/libStarAnaConfig.so $(LIB_DIR)/$(LIB_RMC_NAME)
++	$(CXX) $(LDFLAGS_MAKER) -o $@ $(COMMON_OBJS) $(TREE_VECTOR_DICT_OBJ) -L$(LIB_DIR) -lStarAnaConfig -lStRefMultCorr -Wl,-rpath,$(abspath $(LIB_DIR)) $(STAR_LDFLAGS) -lStEpdUtil $(ROOTLIBS)
++
++$(LIB_DIR)/FemtoLambdaTreeDict.cxx: include/FemtoLambdaTreeTypes.h include/FemtoLambdaTreeLinkDef.h Makefile | $(LIB_DIR)
++	rootcint -f $@ -c -Iinclude include/FemtoLambdaTreeTypes.h include/FemtoLambdaTreeLinkDef.h
++
++$(TREE_VECTOR_DICT_OBJ): $(LIB_DIR)/FemtoLambdaTreeDict.cxx
++	$(CXX) $(CXXFLAGS_MAKER) -I. -c $< -o $@
+ 
+ $(LIB_DIR)/common_%.o: $(COMMON_DIR)/%.cxx $(COMMON_DIR)/%.h | $(LIB_DIR)
+ 	$(CXX) $(CXXFLAGS_MAKER) -c $< -o $@
+@@ -317,7 +324,7 @@ $(LIB_DIR)/common_FemtoEpdEventPlane.o: $(COMMON_DIR)/FemtoEpdEventPlane.cxx inc
+ 
+ # Lambda's strict YAML validation stays in compiled core objects. No KF flags/link dependency.
+ $(LIB_DIR)/StFemtoMaker.o $(LIB_DIR)/common_FemtoLambdaLegacy.o $(LIB_DIR)/common_FemtoNuclearDedxCalibration.o $(LIB_DIR)/common_FemtoNuclearPairPidSparse.o: CXXFLAGS_MAKER += -Isrc/third_party/yaml-cpp/include
+-$(LIB_DIR)/StFemtoMaker.o: include/FemtoLambdaProvider.h StMaker/common/FemtoLambdaLegacy.h include/FemtoNuclearPidPairQaCandidate.h include/FemtoCandidateEventStore.h include/FemtoCandidateEventStoreConfig.h include/FemtoEpdEventPlane.h StMaker/StFemtoMaker/StFemtoMaker.h
++$(LIB_DIR)/StFemtoMaker.o: include/FemtoLambdaProvider.h StMaker/common/FemtoLambdaLegacy.h include/FemtoNuclearPidPairQaCandidate.h include/FemtoCandidateEventStore.h include/FemtoCandidateEventStoreConfig.h include/FemtoLambdaReducedTree.h include/FemtoLambdaReducedTreeConfig.h include/FemtoEpdEventPlane.h StMaker/StFemtoMaker/StFemtoMaker.h
+ $(LIB_DIR)/common_FemtoLambdaLegacy.o: include/FemtoLambdaProvider.h $(COMMON_DIR)/NuclearIdDeDxVsMom.h $(COMMON_DIR)/FemtoNuclearDedxCalibration.h $(COMMON_DIR)/FemtoNuclearPairPidSparse.h include/FemtoNuclearPidPairQaCandidate.h
+ $(LIB_DIR)/common_FemtoNuclearDedxCalibration.o: $(COMMON_DIR)/NuclearIdDeDxVsMom.h
+ 
+diff --git a/StMaker/StFemtoMaker/README.md b/StMaker/StFemtoMaker/README.md
+index 161d52b..1ed5539 100644
+--- a/StMaker/StFemtoMaker/README.md
++++ b/StMaker/StFemtoMaker/README.md
+@@ -186,6 +186,80 @@ C_{\mathrm{raw}}(k^*) = \frac{Y_{\mathrm{SE}}(k^*)}{Y_{\mathrm{ME}}(k^*)}.
+ - **Rollout:** compare `randomSample` and `bufferAll` on a short joblist before full catalog; check high-k* `C→1`, ME shape, job time, merge ROOT size.
+ - Production mainconfs keep the `randomSample` mode name and receive its corrected semantics.
+ 
++## Lambda–He4 reduced tree and producer QA
++
++The dedicated `anaFemtoLambda_4He_tree` entry uses the same `StFemtoMaker`
++candidate/pair implementation with a required `reducedTree:` feature YAML:
++
++| Mode | Processing | Output |
++|---|---|---|
++| `write` | PicoDst event selection, centrality/EP, Lambda reconstruction and nuclear PID; no pairing or pool registration | One ROOT with the reduced tree and selected non-pair QA |
++| `replay` | Stored candidates and raw relevant-track data; no PicoDst reader or Lambda provider | SE/ME and pair diagnostics with the requested downstream conditions |
++
++The new format retains canonical Float pairing values and richer event,
++Lambda-fit, daughter and raw-track information. Physical nuclear momentum is
++separate from measured primary/global rigidity momentum and helix geometry.
++The event TTree is `femtoLambdaReducedEvents`; `FemtoLambdaReducedMetadata`
++records the persisted producer segments and their selection/layout/counts.
++The reader uses those segment identities rather than requiring the current
++transport file to retain its original ROOT UUID. It rejects incomplete coverage,
++duplicate segments/events and noncontiguous segment order. Use completed
++producer files in their recorded order; arbitrary partial splitting is not an
++accepted input format.
++Ordered hadd/repack of complete producer segments is supported. Keep each
++original producer source-input manifest: file-level ROOT metadata alone does
++not preserve every segment-to-source-list mapping after hadd.
++Only target candidates and daughters are persisted in the standard compact
++profile. The optional full-control profile also retains nonselected pre-PID
++controls. Selected-pair PID/rigidity QA uses physical candidates and remains
++available in both profiles;
++all-track diagnostics can remain producer histograms without saving unrelated
++particle rows. Events with no target pair, including events whose other legacy
++candidates admitted them to the original pool, retain their processing and
++pool-admission information.
++
++Track `hasTof` means that the referenced BTOF traits object exists. `tofValid`
++means only that beta is finite and positive; it does not certify all TOF fields
++or apply a match-quality cut. Beta, time, match flag, local Y/Z and hit position
++use native PicoDst accessors. The reserved `tofPathLength`, `tofDeltaY` and
++`tofDeltaZ` fields are unavailable from the current native interface and remain
++-999. Treat those fields as unavailable, including when `hasTof` is true.
++
++The producer histogram references explicitly select non-pair QA. Pair histograms
++and sparse outputs are not filled in that stage. Producer QA keeps its own
++original population; it is not a replacement for a condition-dependent QA
++histogram reconstructed during replay and is not automatically duplicated into
++each replay output. Keep producer QA identity/coverage with any later merge.
++
++The replay histogram profile includes optional k* × EPD-bin × cent9 outputs
++for physical Lambda–He4 and Lambda–He3, SE/ME and all four mass classes.
++The EPD coordinate is the current processing-event bin. Both events have the
++same coordinate in EP8 mixing; for EP1 it is not necessarily the Lambda-side
++event. Summing over EPD bins recovers the matching k* × cent9 distribution.
++The five-bin pair-rapidity replay control keeps the same inclusive pair
++physics and EP8 mixing as the ten-bin profile.
++
++Feature settings are explicit: `mode`, `speciesKeys`,
++`resetPoolAtSegmentBoundary`, `requireOriginalMixing`, `compressionLevel`,
++`autoFlush`, `storePrePidControl`. The standard value of the last key is false:
++the producer's 108 single-particle/event QA histograms and replay's selected
++PID/rigidity diagnostics (540 histograms) remain, while only the 540
++nonselected pre-PID pair controls are excluded. The full-control profiles set it true and retain that larger
++bank. Capability metadata and selection fingerprints prevent requesting full
++control QA from a compact input. The macro supplies producer identity and source input from its
++mandatory jobid/input arguments. Original-mixing replay is the closure mode;
++the separate EP1 control configuration relaxes original-mixing equality while
++retaining the stored reconstruction selection. Changing downstream conditions
++does not recover candidates outside that stored selection.
++The embedded source revision is explicitly `unrecorded`; retain the source,
++configuration and dependency checksums in the submit-time manifest alongside
++the original ordered input list. A Git HEAD alone does not describe a dirty
++working tree.
++
++The entrypoints and complete commands are documented in
++[`docs/REFERENCE.md`](../../docs/REFERENCE.md). The old `candidateStore:` format
++below remains unchanged, and a mainconf cannot request both formats.
++
+ ## Lambda–He4 candidate event store and replay
+ 
+ The `anaFemtoLambda_4He` entry supports an optional `candidateStore:` mainconf
+diff --git a/StMaker/StFemtoMaker/StFemtoMaker.cxx b/StMaker/StFemtoMaker/StFemtoMaker.cxx
+index 624490e..8423eed 100644
+--- a/StMaker/StFemtoMaker/StFemtoMaker.cxx
++++ b/StMaker/StFemtoMaker/StFemtoMaker.cxx
+@@ -6,10 +6,13 @@
+ #include "FemtoLambdaLegacy.h"
+ #include "FemtoCandidateEventStore.h"
+ #include "FemtoCandidateEventStoreConfig.h"
++#include "FemtoLambdaReducedTree.h"
++#include "FemtoLambdaReducedTreeConfig.h"
+ #include "FemtoEpdEventPlane.h"
+ #include "cuts/KfParticleCutConfig.h"
+ #include "yaml-cpp/yaml.h"
+ #include "TTree.h"
++#include "TChain.h"
+ #include "TNamed.h"
+ #include "TObjString.h"
+ #include "TParameter.h"
+@@ -35,6 +38,7 @@
+ #include "StPicoEvent/StPicoTrack.h"
+ #include "StPicoEvent/StPicoEvent.h"
+ #include "StPicoEvent/StPicoBTofPidTraits.h"
++#include "StPicoEvent/StPicoPhysicalHelix.h"
+ #include "StarClassLibrary/StPhysicalHelixD.hh"
+ #include "StarClassLibrary/StThreeVectorF.hh"
+ #include "StarClassLibrary/SystemOfUnits.h"
+@@ -52,6 +56,7 @@
+ #include <sstream>
+ #include <ctime>
+ #include <stdexcept>
++#include <fstream>
+ #include <vector>
+ 
+ namespace {
+@@ -75,6 +80,8 @@ Bool_t ComputePhiBetaGamma(Bool_t tofPlus, Float_t betaPlus, Bool_t tofMinus, Fl
+ 
+ StFemtoMaker::StFemtoMaker(const char* name, StPicoDstMaker* picoMaker, const char* outName)
+     : StMaker(name),
++      mReducedTreeSettings(0), mReducedTreeWriter(0), mReducedTreeReader(0),
++      mReducedTreeFinished(false), mReducedHasAnyLegacyCandidate(false),
+       mLambdaEpd(0), mLambdaEpdResult(0), mLambdaEpdSeen(0), mLambdaEpdValid(0), mLambdaEpdRejected(0),
+       mCandidateStoreSettings(0), mCandidateStoreWriter(0), mCandidateStoreReader(0),
+       mCandidateStoreFinished(false), mCandidateStoreSourceInputIndex(0), mCandidateStoreStream(-1),
+@@ -100,6 +107,9 @@ StFemtoMaker::StFemtoMaker(const char* name, StPicoDstMaker* picoMaker, const ch
+       m_phiMixSeedUsed(0) {}
+ 
+ StFemtoMaker::~StFemtoMaker() {
++  delete mReducedTreeReader;
++  delete mReducedTreeWriter;
++  delete mReducedTreeSettings;
+   delete mLambdaEpd;
+   delete mLambdaEpdResult;
+   delete mCandidateStoreReader;
+@@ -141,7 +151,16 @@ Int_t StFemtoMaker::InitLambda() {
+       throw std::runtime_error("Lambda requires explicit mainconf");
+     mCandidateStoreSettings = new femto_candidate_store::Settings();
+     mCandidateStoreSettings->Load(mMainConfigPath);
+-    const bool replay = !mCandidateStoreInput.empty();
++    mReducedTreeSettings = new femto_lambda_tree::Settings();
++    mReducedTreeSettings->Load(mMainConfigPath);
++    const bool reduced=mReducedTreeSettings->enabled;
++    const bool producer=reduced && mReducedTreeSettings->mode=="write";
++    const bool replay = !mCandidateStoreInput.empty() || !mReducedTreeInput.empty();
++    if(reduced && mCandidateStoreSettings->enabled)
++      throw std::runtime_error("reducedTree and candidateStore cannot be enabled together");
++    if(reduced && ((mReducedTreeSettings->mode=="replay")!=!mReducedTreeInput.empty() ||
++                    mReducedTreeProducerId.empty() || mReducedTreeSourceInput.empty()))
++      throw std::runtime_error("reducedTree requires explicit matching mode/input, source input and producer job ID");
+     femto_epd::Settings epd;
+     epd.Load(mMainConfigPath);
+     if(epd.enabled) {
+@@ -151,7 +170,8 @@ Int_t StFemtoMaker::InitLambda() {
+       mLambdaEpd->Init(epd,!replay);
+       if(mCandidateStoreSettings->enabled)mCandidateStoreSettings->selectionProvenance+="\nEPD event plane\n"+epd.pairingDefinition;
+     }
+-    if (replay != (mCandidateStoreSettings->enabled && mCandidateStoreSettings->mode == "replay") ||
++    if (replay != ((mCandidateStoreSettings->enabled && mCandidateStoreSettings->mode == "replay") ||
++                    (reduced && mReducedTreeSettings->mode=="replay")) ||
+         (!replay && !mLambdaProvider))
+       throw std::runtime_error("candidate-store mode/input/provider mismatch");
+     if (mOutName.IsNull() || !gSystem->AccessPathName(mOutName.Data()))
+@@ -245,7 +265,7 @@ Int_t StFemtoMaker::InitLambda() {
+     if (mixNode["vzOutOfRangePolicy"].as<std::string>() != "clamp" ||
+         !std::isfinite(mLambdaMixMinVz) || !std::isfinite(mLambdaMixMaxVz) ||
+         mLambdaMixMinVz >= mLambdaMixMaxVz ||
+-        mix.mixingMode != "bufferAll" || !mix.mixBothDirections ||
++        mix.mixingMode != "bufferAll" || (!reduced && !mix.mixBothDirections) ||
+         mix.nCentralityBins != 9 || mix.nEventPlaneBins < 1 ||
+         (mix.nEventPlaneBins != 1 && !mLambdaEpd && (!replay || mCandidateStoreSettings->eventPlaneSource != "stored")) || mix.nVzBins <= 0 ||
+         mix.bufferSize <= 0 || mLambdaMaxMixEvents <= 0 || mLambdaMaxMixEvents > mix.bufferSize)
+@@ -256,7 +276,10 @@ Int_t StFemtoMaker::InitLambda() {
+       throw std::runtime_error("Lambda mixing requires enabled centrality");
+     if (!replay && !mLambdaProvider->Init(mMainConfigPath.c_str(), std::cerr)) return kStErr;
+     mLambdaLegacy = new FemtoLambdaLegacy();
+-    if (!mLambdaLegacy->Init(mMainConfigPath.c_str(), std::cerr)) return kStErr;
++    if (!mLambdaLegacy->Init(mMainConfigPath.c_str(), std::cerr, producer,
++                            reduced ? mReducedTreeSettings->storePrePidControl : true)) return kStErr;
++    if(reduced && bool(mLambdaLegacy->NuclearPidPairQaEnabled())!=mReducedTreeSettings->storePrePidControl)
++      throw std::runtime_error("reducedTree.storePrePidControl and nuclearPidPairQaHist capability disagree");
+     m_histManager = mLambdaLegacy->RootHistograms();
+     if(mLambdaEpd) {
+       TH1* angle=m_histManager->Get("hEpdPsi1VsCent");
+@@ -272,6 +295,7 @@ Int_t StFemtoMaker::InitLambda() {
+     // Stream ledgers into the new output, rather than retaining an entire production in RAM.
+     mLambdaOutputFile = TFile::Open(mOutName.Data(), "CREATE");
+     if (!mLambdaOutputFile || mLambdaOutputFile->IsZombie()) return kStErr;
++    if(producer)mLambdaOutputFile->SetCompressionLevel(mReducedTreeSettings->compressionLevel);
+     mLambdaOutputFile->cd();
+     mLambdaEventLedger = new TTree("eventLedger", "Input events; status 0 bad run,1 event,2 pileup,3 centrality,4 reconstructed,-1 error");
+     mLambdaEventLedger->SetDirectory(mLambdaOutputFile);
+@@ -289,7 +313,7 @@ Int_t StFemtoMaker::InitLambda() {
+       mLambdaEventLedger->Branch("epdCalibrationCent",&mLambdaEpdResult->calibrationCent,"epdCalibrationCent/I");
+       mLambdaEventLedger->Branch("epdRunIndex",&mLambdaEpdResult->runIndex,"epdRunIndex/I");
+     }
+-    if (mCandidateStoreSettings->enabled) {
++    if (mCandidateStoreSettings->enabled || reduced) {
+       mLambdaEventLedger->Branch("sourceInputIndex", &mCandidateStoreSourceInputIndex, "sourceInputIndex/I");
+       mLambdaEventLedger->Branch("candidateStoreStream", &mCandidateStoreStream, "candidateStoreStream/I");
+     }
+@@ -326,6 +350,24 @@ Int_t StFemtoMaker::InitLambda() {
+       std::cout << "[Femto candidate store] mode=" << mCandidateStoreSettings->mode
+                 << " config=" << mCandidateStoreSettings->path << std::endl;
+     }
++    if(reduced) {
++      const femto_lambda_tree::Settings& setting=*mReducedTreeSettings;
++      if(producer) {
++        mReducedTreeWriter=new femto_lambda_tree::Writer();
++        if(!mReducedTreeWriter->Init(mLambdaOutputFile,setting.species,
++             setting.selectionProvenance,setting.mixingProvenance,mReducedTreeProducerId,
++             setting.compressionLevel,setting.autoFlush))
++          throw std::runtime_error(mReducedTreeWriter->LastError());
++      } else {
++        mReducedTreeReader=new femto_lambda_tree::Reader();
++        if(!mReducedTreeReader->Init(mReducedTreeInput.c_str(),setting.species,
++             setting.selectionProvenance,setting.mixingProvenance,setting.requireOriginalMixing))
++          throw std::runtime_error(mReducedTreeReader->LastError());
++        if(mReducedTreeReader->EntriesTotal()>std::numeric_limits<Int_t>::max())
++          throw std::runtime_error("reduced-tree replay exceeds event-reference index capacity");
++      }
++      std::cout<<"[Femto reduced tree] mode="<<setting.mode<<" config="<<setting.path<<std::endl;
++    }
+     std::cout << "[StFemtoMaker Lambda] original reference=anaLambdaNuclearId; mix Vz=["
+               << mLambdaMixMinVz << "," << mLambdaMixMaxVz << "] clamp"
+               << " maxMixEvents=" << mLambdaMaxMixEvents << std::endl;
+@@ -406,7 +448,10 @@ Int_t StFemtoMaker::MakeLambdaEvent() {
+   mLambdaLegacy->CollectNuclei(mPicoDst, mEventCounter, m_cent9, m_eventCandidates,
+     mLambdaLegacy->NuclearPidPairQaEnabled()?&mLambdaNuclearPidQaCandidates:0);
+   if (mCandidateStoreWriter && !WriteCandidateStoreEvent(*event, nTracks)) return kStErr;
+-  ProcessLambdaPairs(pv.Z(), m_cent9, m_psi2);
++  if(mReducedTreeWriter) {
++    if(!WriteReducedTreeEvent(*event,nTracks))return kStErr;
++    FillLambdaEpdQa();
++  } else ProcessLambdaPairs(pv.Z(), m_cent9, m_psi2);
+   if (cent.fillCentralityQA) {
+     const FemtoLambdaEventStats& stats = mLambdaProvider->Stats();
+     m_histManager->Fill("hRawMult_vs_Cent9", m_cent9, rawMult);
+@@ -430,14 +475,10 @@ Long64_t StFemtoMaker::CandidateStoreInputEntries() const {
+ }
+ 
+ void StFemtoMaker::ProcessLambdaPairs(Float_t vz, Int_t cent9, Double_t psi2) {
+-  if(mLambdaEpd) {
+-    ++mLambdaEpdSeen;
+-    m_histManager->Fill("hEpdStatus",mLambdaEpdResult->status);
+-    if(!mLambdaEpdResult->valid){++mLambdaEpdRejected;return;}
+-    ++mLambdaEpdValid;
+-    m_histManager->Fill("hEpdPsi1VsCent",mLambdaEpdResult->psi1,cent9);
+-    m_histManager->Fill("hEpdMixingBinVsCent",mLambdaEpdResult->bin,cent9);
+-  }
++  mLambdaLegacy->SetPairEventPlaneBin(mReducedTreeReader && mLambdaEpdResult && mLambdaEpdResult->valid ?
++                                    mLambdaEpdResult->bin : -1);
++  FillLambdaEpdQa();
++  if(mLambdaEpd && !mLambdaEpdResult->valid)return;
+   // Each base channel is evaluated once; its helper fans out all mass classes.
+   const FemtoConfig& fc = ConfigManager::GetInstance().GetFemtoConfig();
+   for (size_t i = 0; i < fc.channels.size(); ++i) {
+@@ -451,6 +492,16 @@ void StFemtoMaker::ProcessLambdaPairs(Float_t vz, Int_t cent9, Double_t psi2) {
+   StoreEventForMixing(vz, cent9, psi2);
+ }
+ 
++void StFemtoMaker::FillLambdaEpdQa() {
++  if(!mLambdaEpd)return;
++  ++mLambdaEpdSeen;
++  m_histManager->Fill("hEpdStatus",mLambdaEpdResult->status);
++  if(!mLambdaEpdResult->valid){++mLambdaEpdRejected;return;}
++  ++mLambdaEpdValid;
++  m_histManager->Fill("hEpdPsi1VsCent",mLambdaEpdResult->psi1,m_cent9);
++  m_histManager->Fill("hEpdMixingBinVsCent",mLambdaEpdResult->bin,m_cent9);
++}
++
+ bool StFemtoMaker::WriteCandidateStoreEvent(const StPicoEvent& event, Int_t nTracks) {
+   femto_candidate_store::Event r;
+   r.inputIndex=mEventCounter; r.runId=event.runId(); r.eventId=event.eventId();
+@@ -499,6 +550,93 @@ bool StFemtoMaker::WriteCandidateStoreEvent(const StPicoEvent& event, Int_t nTra
+   return true;
+ }
+ 
++Bool_t StFemtoMaker::ReducedTreeInputFinished() const { return mReducedTreeFinished; }
++Long64_t StFemtoMaker::ReducedTreeInputEntries() const {
++  return mReducedTreeReader ? mReducedTreeReader->EntriesTotal() : 0;
++}
++
++void StFemtoMaker::FillReducedEventRecord(femto_candidate_store::Event& r,
++    const StPicoEvent& event,Int_t nTracks) const {
++  r.inputIndex=mEventCounter;r.runId=event.runId();r.eventId=event.eventId();
++  r.cent9=m_cent9;r.cent16=m_cent16;r.refMult=event.refMult();r.fxtMult=event.fxtMult();
++  r.nTracks=nTracks;r.nBTOFMatch=event.nBTOFMatch();
++  const TVector3 pv=event.primaryVertex();r.pvX=pv.X();r.pvY=pv.Y();r.pvZ=pv.Z();
++  r.bField=event.bField();r.refMultCorr=m_refMultCorr;r.centWeight=m_centWeight;
++  r.psi2=m_psi2;r.eventPlaneValid=std::isfinite(m_psi2)&&m_psi2>=0&&m_psi2<TMath::Pi();
++  if(mLambdaEpdResult) {
++    const femto_epd::Result& e=*mLambdaEpdResult;
++    r.epdPsi1=e.psi1;r.epdRawQx=e.rawQx;r.epdRawQy=e.rawQy;
++    r.epdRecenteredQx=e.recenteredQx;r.epdRecenteredQy=e.recenteredQy;r.epdWeight=e.weight;
++    r.epdStatus=e.status;r.epdBin=e.bin;r.epdRunIndex=e.runIndex;
++    r.epdCalibrationCent=e.calibrationCent;r.epdHits=e.hits;r.epdValid=e.valid;
++  }
++}
++
++bool StFemtoMaker::WriteReducedTreeEvent(const StPicoEvent& event,Int_t nTracks) {
++  try {
++    femto_lambda_tree::Event r;FillReducedEventRecord(r,event,nTracks);
++    femto_lambda_tree::Payload payload;
++    payload.lambdas=mLambdaProvider->Candidates();payload.stats=mLambdaProvider->Stats();
++    for(FemtoCandidateStore::const_iterator i=m_eventCandidates.begin();i!=m_eventCandidates.end();++i) {
++      payload.hasAnyLegacyCandidate=payload.hasAnyLegacyCandidate || !i->second.empty();
++      if(i->first=="deuteron")payload.originalDeuteronCount=i->second.size();
++      if(i->first=="triton")payload.originalTritonCount=i->second.size();
++    }
++    payload.baselinePoolEligible=payload.hasAnyLegacyCandidate && (!mLambdaEpd || r.epdValid);
++    payload.originalMixBin=GetMixingBin(r.pvZ,r.cent9,r.psi2);
++    if(mPicoDstMaker->chain() && mPicoDstMaker->chain()->GetTree()) {
++      payload.sourceFileIndex=mPicoDstMaker->chain()->GetTreeNumber();
++      payload.sourceEntry=mPicoDstMaker->chain()->GetTree()->GetReadEntry();
++    }
++    std::map<Int_t,UInt_t> roles;
++    for(size_t i=0;i<payload.lambdas.size();++i) {
++      roles[payload.lambdas[i].protonIndex]|=femto_lambda_tree::kProtonDaughter;
++      roles[payload.lambdas[i].pionIndex]|=femto_lambda_tree::kPionDaughter;
++    }
++    const char* nuclei[]={"he3","he4"};
++    const UInt_t flags[]={femto_lambda_tree::kHe3Track,femto_lambda_tree::kHe4Track};
++    for(unsigned species=0;species<2;++species) {
++      FemtoCandidateStore::const_iterator found=m_eventCandidates.find(nuclei[species]);
++      if(found==m_eventCandidates.end())continue;
++      for(size_t i=0;i<found->second.size();++i)roles[found->second[i].trk.trackIndex]|=flags[species];
++    }
++    for(std::map<Int_t,UInt_t>::const_iterator i=roles.begin();i!=roles.end();++i) {
++      if(i->first<0 || i->first>=nTracks)throw std::runtime_error("reduced-tree candidate references a missing Pico track");
++      const StPicoTrack* track=mPicoDst->track(i->first);
++      if(!track)throw std::runtime_error("reduced-tree candidate references a null Pico track");
++      femto_lambda_tree::Track saved;
++      saved.index=i->first;saved.id=track->id();saved.charge=track->charge();saved.roleFlags=i->second;
++      saved.pMom=track->pMom();saved.gMom=track->gMom();saved.origin=track->origin();
++      saved.nHitsFit=track->nHitsFit();saved.nHitsMax=track->nHitsMax();saved.nHitsDedx=track->nHitsDedx();
++      saved.dEdx=track->dEdx();saved.nSigmaElectron=track->nSigmaElectron();
++      saved.nSigmaPion=track->nSigmaPion();saved.nSigmaKaon=track->nSigmaKaon();saved.nSigmaProton=track->nSigmaProton();
++      saved.tofIndex=track->bTofPidTraitsIndex();
++      if(saved.tofIndex>=0 && static_cast<unsigned>(saved.tofIndex)<mPicoDst->numberOfBTofPidTraits()) {
++        const StPicoBTofPidTraits* tof=mPicoDst->btofPidTraits(saved.tofIndex);
++        if(tof) {
++          saved.hasTof=kTRUE;saved.tofCellId=tof->btofCellId();saved.tofMatchFlag=tof->btofMatchFlag();
++          saved.beta=tof->btofBeta();saved.tofTime=tof->btof();saved.tofLocalY=tof->btofYLocal();
++          saved.tofLocalZ=tof->btofZLocal();saved.tofHitPosition=tof->btofHitPos();
++          saved.tofValid=std::isfinite(saved.beta) && saved.beta>0;
++        }
++      }
++      if(saved.gMom.Perp()>0 && saved.charge!=0) {
++        const StPicoPhysicalHelix helix=track->helix(event.bField());
++        saved.helixCurvature=helix.curvature();saved.helixDipAngle=helix.dipAngle();
++        saved.helixPhase=helix.phase();saved.helixH=helix.h();
++        saved.helixValid=std::isfinite(saved.helixCurvature)&&std::isfinite(saved.helixDipAngle)&&std::isfinite(saved.helixPhase);
++      }
++      payload.tracks.push_back(saved);
++    }
++    mCandidateStoreSourceInputIndex=r.inputIndex;
++    if(!mReducedTreeWriter->Fill(r,m_eventCandidates,mLambdaNuclearPidQaCandidates,payload))
++      throw std::runtime_error(mReducedTreeWriter->LastError());
++    return true;
++  } catch(const std::exception& e) {
++    std::cerr<<"[Femto reduced-tree writer] "<<e.what()<<std::endl;return false;
++  }
++}
++
+ namespace {
+ void RemapStoredCandidate(FemtoCandidate& c,Int_t oldIndex,Int_t newIndex) {
+   if(c.eventIndex!=oldIndex)throw std::runtime_error("candidate store event reference mismatch");
+@@ -561,9 +699,75 @@ Int_t StFemtoMaker::MakeLambdaReplayEvent() {
+   }
+ }
+ 
++Int_t StFemtoMaker::MakeLambdaReducedReplayEvent() {
++  try {
++    femto_lambda_tree::Event r;femto_lambda_tree::Payload payload;
++    if(!mReducedTreeReader->Next(r,m_eventCandidates,mLambdaNuclearPidQaCandidates,payload)) {
++      if(mReducedTreeReader->Finished()){mReducedTreeFinished=true;return kStEOF;}
++      throw std::runtime_error(mReducedTreeReader->LastError());
++    }
++    if(!mReducedTreeSettings->storePrePidControl)
++      for(FemtoNuclearPidPairQaStore::const_iterator i=mLambdaNuclearPidQaCandidates.begin();i!=mLambdaNuclearPidQaCandidates.end();++i)
++        if(!i->second.empty())throw std::runtime_error("compact reduced-tree input unexpectedly contains pre-PID controls");
++    if(mReducedTreeReader->NewSegment()) {
++      ++mCandidateStoreStream;
++      if(mReducedTreeSettings->resetPoolAtSegmentBoundary)m_mixingPool.clear();
++    }
++    if(mEventCounter==std::numeric_limits<Int_t>::max())throw std::runtime_error("reduced-tree event index overflow");
++    ++mEventCounter;mCandidateStoreSourceInputIndex=r.inputIndex;mPicoDst=0;
++    for(FemtoCandidateStore::iterator i=m_eventCandidates.begin();i!=m_eventCandidates.end();++i)
++      for(size_t j=0;j<i->second.size();++j)RemapStoredCandidate(i->second[j],r.inputIndex,mEventCounter);
++    for(FemtoNuclearPidPairQaStore::iterator i=mLambdaNuclearPidQaCandidates.begin();i!=mLambdaNuclearPidQaCandidates.end();++i)
++      for(size_t j=0;j<i->second.size();++j)RemapStoredCandidate(i->second[j].candidate,r.inputIndex,mEventCounter);
++    mReducedHasAnyLegacyCandidate=payload.hasAnyLegacyCandidate;
++    mLambdaRunId=r.runId;mLambdaEventId=r.eventId;m_cent9=r.cent9;m_cent16=r.cent16;
++    m_refMultCorr=r.refMultCorr;m_centWeight=r.centWeight;m_psi2=r.psi2;
++    if(mLambdaEpdResult) {
++      femto_epd::Result& e=*mLambdaEpdResult;
++      e.psi1=r.epdPsi1;e.rawQx=r.epdRawQx;e.rawQy=r.epdRawQy;
++      e.recenteredQx=r.epdRecenteredQx;e.recenteredQy=r.epdRecenteredQy;e.weight=r.epdWeight;
++      e.status=r.epdStatus;e.bin=r.epdBin;e.runIndex=r.epdRunIndex;e.calibrationCent=r.epdCalibrationCent;
++      e.hits=r.epdHits;e.valid=r.epdValid;
++      if(e.valid && femto_epd::XialeiBin(e.psi1)!=e.bin)throw std::runtime_error("reduced-tree EPD angle/bin mismatch");
++    }
++    if(mReducedTreeSettings->requireOriginalMixing && GetMixingBin(r.pvZ,r.cent9,r.psi2)!=payload.originalMixBin)
++      throw std::runtime_error("reduced-tree original mixing-bin mismatch");
++    std::vector<FemtoLambdaLegacy::TrackGeometry> geometry;
++    for(size_t i=0;i<payload.tracks.size();++i) {
++      const femto_lambda_tree::Track& t=payload.tracks[i];
++      FemtoLambdaLegacy::TrackGeometry g;g.trackIndex=t.index;g.charge=t.charge;
++      g.globalMomentum=t.gMom;g.origin=t.origin;geometry.push_back(g);
++    }
++    mLambdaLegacy->SetReplayTrackGeometry(geometry,r.bField);
++    mLambdaEventSelected=0;
++    const std::vector<FemtoCandidate>& lambdas=m_eventCandidates["lambda"];
++    if(payload.lambdas.size()!=lambdas.size())throw std::runtime_error("reduced-tree Lambda detail count mismatch");
++    const TVector3 pv(r.pvX,r.pvY,r.pvZ);
++    for(size_t i=0;i<lambdas.size();++i) {
++      FemtoLambdaCandidate detail=payload.lambdas[i];detail.candidate=lambdas[i];
++      if(detail.protonIndex!=lambdas[i].reso.dau1Index || detail.pionIndex!=lambdas[i].reso.dau2Index)
++        throw std::runtime_error("reduced-tree Lambda daughter identity mismatch");
++      mLambdaLegacy->FillLambda(detail,m_cent9,m_refMultCorr,pv);
++      if(!mLambdaLegacy->FillLambdaAcceptanceFromReplay(detail))
++        throw std::runtime_error("reduced-tree daughter acceptance failed");
++      mLambdaProtonIndex=detail.protonIndex;mLambdaPionIndex=detail.pionIndex;
++      mLambdaRawMass=detail.mass;mLambdaPx=lambdas[i].px;mLambdaPy=lambdas[i].py;mLambdaPz=lambdas[i].pz;
++      if(mLambdaCandidateLedger->Fill()<0)throw std::runtime_error("reduced-tree Lambda ledger write failed");
++      ++mLambdaSelectedTotal;++mLambdaEventSelected;
++    }
++    ProcessLambdaPairs(r.pvZ,r.cent9,m_psi2);
++    ++mLambdaReconstructedEvents;mLambdaEventStatus=4;m_histManager->Fill("hN",0.);
++    if(mLambdaEventLedger->Fill()<0)throw std::runtime_error("reduced-tree event ledger write failed");
++    return kStOK;
++  } catch(const std::exception& e) {
++    std::cerr<<"[Femto reduced-tree replay] "<<e.what()<<std::endl;
++    mLambdaProcessingSucceeded=false;return kStErr;
++  }
++}
++
+ Int_t StFemtoMaker::Init() {
+   const FemtoConfig& requested = ConfigManager::GetInstance().GetFemtoConfig();
+-  if (requested.FindSpecies("lambda") || mLambdaProvider || !mCandidateStoreInput.empty()) return InitLambda();
++  if (requested.FindSpecies("lambda") || mLambdaProvider || !mCandidateStoreInput.empty() || !mReducedTreeInput.empty()) return InitLambda();
+   std::string histPath = ConfigManager::GetInstance().GetHistConfigPath(GetName());
+   if (histPath.empty()) {
+     std::cerr << "[StFemtoMaker] GetHistConfigPath() returned empty; no histograms will be filled." << std::endl;
+@@ -638,11 +842,12 @@ void StFemtoMaker::Clear(Option_t* opt) {
+ 
+ Int_t StFemtoMaker::Make() {
+   if (mLambdaLegacy) {
++    if (mReducedTreeReader) return MakeLambdaReducedReplayEvent();
+     if (mCandidateStoreReader) return MakeLambdaReplayEvent();
+     if(mEventCounter==std::numeric_limits<Int_t>::max())return kStErr;
+     ++mEventCounter;
+     mCandidateStoreSourceInputIndex=mEventCounter;
+-    if(mCandidateStoreWriter)mCandidateStoreStream=0;
++    if(mCandidateStoreWriter || mReducedTreeWriter)mCandidateStoreStream=0;
+     mLambdaEventSelected = 0; mLambdaEventStatus = -1;
+     mLambdaRunId = mLambdaEventId = 0;
+     const Int_t status = MakeLambdaEvent();
+@@ -1031,6 +1236,12 @@ Int_t StFemtoMaker::Finish() {
+         ok=false;
+       }
+     }
++    if(mReducedTreeWriter) {
++      if(!mLambdaProcessingSucceeded || !ok)ok=false;
++      else if(!mReducedTreeWriter->Write()) {
++        std::cerr<<"[Femto reduced-tree writer] "<<mReducedTreeWriter->LastError()<<std::endl;ok=false;
++      }
++    }
+     output.cd();
+     if (mLambdaEventLedger && mLambdaEventLedger->Write() <= 0) ok = false;
+     if (mLambdaCandidateLedger && mLambdaCandidateLedger->Write() <= 0) ok = false;
+@@ -1053,6 +1264,43 @@ Int_t StFemtoMaker::Finish() {
+         if(scope.Write()<=0)ok=false;
+       }
+     }
++    if(mReducedTreeSettings && mReducedTreeSettings->enabled) {
++      TNamed mode("FemtoLambdaReducedTreeMode",mReducedTreeSettings->mode.c_str());
++      TNamed producer("FemtoLambdaReducedTreeJobId",mReducedTreeProducerId.c_str());
++      TObjString settings(YAML::Dump(YAML::LoadFile(mReducedTreeSettings->path)).c_str());
++      TObjString selection(mReducedTreeSettings->selectionProvenance.c_str());
++      TObjString mixing(mReducedTreeSettings->mixingProvenance.c_str());
++      TObjString input(mReducedTreeInput.c_str());
++      std::ostringstream source;source<<"source argument: "<<mReducedTreeSourceInput<<'\n';
++      if(mReducedTreeSourceInput.size()<5 || mReducedTreeSourceInput.compare(mReducedTreeSourceInput.size()-5,5,".root")!=0) {
++        std::ifstream manifest(mReducedTreeSourceInput.c_str());
++        if(!manifest)ok=false;
++        else source<<manifest.rdbuf();
++      }
++      TObjString sourceInfo(source.str().c_str());
++      const YAML::Node main=YAML::LoadFile(mMainConfigPath);
++      std::ostringstream qa;
++      const char* keys[]={"femtoHist","nuclearHist"};
++      for(unsigned i=0;i<2;++i) {
++        const std::string path=femto_candidate_store::ConfigReference(mMainConfigPath,main[keys[i]].as<std::string>());
++        qa<<keys[i]<<'\n'<<YAML::Dump(YAML::LoadFile(path))<<'\n';
++      }
++      TObjString qaManifest(qa.str().c_str());
++      TNamed scope("FemtoLambdaReducedQAScope",mReducedTreeWriter ?
++        "Fixed producer event/track/PID QA for the whole source input; no SE/ME or pair histograms. Keep this source QA once; do not add it to each replay or label it as a replay subset." :
++        "SE/ME, candidate/daughter acceptance and geometry are recomputed from stored events. All-track and cut-before-reconstruction QA remain in the producer ROOT and are not copied or added here.");
++      TNamed revision("FemtoLambdaReducedSourceRevision","unrecorded; use the submit-time source/config manifest");
++      TParameter<Int_t> prePidControl("FemtoLambdaReducedHasPrePidControl",mReducedTreeSettings->storePrePidControl?1:0);
++      TNamed controlScope("FemtoLambdaReducedControlScope",mReducedTreeSettings->storePrePidControl ?
++        "Pre-PID helium control candidates are retained for condition-dependent pre-PID pair QA." :
++        "Compact payload: pre-PID-only control tracks are omitted. Fixed single-track/PID QA remains in the producer; condition-dependent pre-PID pair QA is outside this payload.");
++      if(mode.Write()<=0 || producer.Write()<=0 || settings.Write("FemtoLambdaReducedTreeSettings")<=0 ||
++         selection.Write("FemtoLambdaReducedReplaySelection")<=0 || mixing.Write("FemtoLambdaReducedReplayMixing")<=0 ||
++         input.Write("FemtoLambdaReducedTreeInput")<=0 || sourceInfo.Write("FemtoLambdaReducedSourceInput")<=0 ||
++         qaManifest.Write("FemtoLambdaReducedQAHistogramDefinitions")<=0 || scope.Write()<=0 || revision.Write()<=0 ||
++         prePidControl.Write()<=0 || controlScope.Write()<=0)ok=false;
++      std::cerr<<"[Femto reduced tree] source revision is unrecorded in the payload; retain the submit-time manifest"<<std::endl;
++    }
+     if(mLambdaEpd) {
+       TObjString definition(mLambdaEpd->Configuration().definition.c_str());
+       TParameter<Long64_t> seen("epdEventsSeen",mLambdaEpdSeen),valid("epdEventsValid",mLambdaEpdValid),rejected("epdEventsRejected",mLambdaEpdRejected);
+@@ -3150,9 +3398,9 @@ void StFemtoMaker::FillNuclearPidQaPairs(Float_t vz,Int_t cent9,Double_t psi2) {
+ }
+ 
+ void StFemtoMaker::StoreEventForMixing(Float_t vz, Int_t cent9, Double_t psi2) {
+-  if (m_eventCandidates.empty()) return;
++  if (m_eventCandidates.empty() && !(mReducedTreeReader && mReducedHasAnyLegacyCandidate)) return;
+   if (mLambdaLegacy) {
+-    bool any = false;
++    bool any = mReducedTreeReader && mReducedHasAnyLegacyCandidate;
+     for (FemtoCandidateStore::const_iterator it = m_eventCandidates.begin(); it != m_eventCandidates.end(); ++it)
+       any = any || !it->second.empty();
+     if (!any) return;
+diff --git a/StMaker/StFemtoMaker/StFemtoMaker.h b/StMaker/StFemtoMaker/StFemtoMaker.h
+index c2432c3..282f9d3 100644
+--- a/StMaker/StFemtoMaker/StFemtoMaker.h
++++ b/StMaker/StFemtoMaker/StFemtoMaker.h
+@@ -28,6 +28,7 @@ class FemtoLambdaLegacy;
+ class TTree;
+ class TFile;
+ namespace femto_candidate_store { struct Event; struct Settings; class Writer; class Reader; }
++namespace femto_lambda_tree { struct Settings; struct Payload; class Writer; class Reader; }
+ namespace femto_epd { class Provider; struct Result; }
+ 
+ class StFemtoMaker;
+@@ -55,13 +56,27 @@ class StFemtoMaker : public StMaker {
+   void SetCandidateStoreInput(const char* path) { mCandidateStoreInput = path ? path : ""; }
+   Bool_t CandidateStoreInputFinished() const;
+   Long64_t CandidateStoreInputEntries() const;
++  void SetReducedTreeInput(const char* path) { mReducedTreeInput = path ? path : ""; }
++  void SetReducedTreeProducerId(const char* id) { mReducedTreeProducerId = id ? id : ""; }
++  void SetReducedTreeSourceInput(const char* path) { mReducedTreeSourceInput = path ? path : ""; }
++  Bool_t ReducedTreeInputFinished() const;
++  Long64_t ReducedTreeInputEntries() const;
+ 
+  private:
+   Int_t InitLambda();
+   Int_t MakeLambdaEvent();
+   Int_t MakeLambdaReplayEvent();
++  Int_t MakeLambdaReducedReplayEvent();
+   void ProcessLambdaPairs(Float_t vz, Int_t cent9, Double_t psi2);
+   bool WriteCandidateStoreEvent(const StPicoEvent&, Int_t nTracks);
++  bool WriteReducedTreeEvent(const StPicoEvent&, Int_t nTracks);
++  void FillReducedEventRecord(femto_candidate_store::Event&, const StPicoEvent&, Int_t nTracks) const;
++  void FillLambdaEpdQa();
++  std::string mReducedTreeInput, mReducedTreeProducerId, mReducedTreeSourceInput;
++  femto_lambda_tree::Settings* mReducedTreeSettings;
++  femto_lambda_tree::Writer* mReducedTreeWriter;
++  femto_lambda_tree::Reader* mReducedTreeReader;
++  bool mReducedTreeFinished, mReducedHasAnyLegacyCandidate;
+   femto_epd::Provider* mLambdaEpd;
+   femto_epd::Result* mLambdaEpdResult;
+   Long64_t mLambdaEpdSeen, mLambdaEpdValid, mLambdaEpdRejected;
+diff --git a/StMaker/common/FemtoLambdaLegacy.cxx b/StMaker/common/FemtoLambdaLegacy.cxx
+index 9475147..7444c5c 100644
+--- a/StMaker/common/FemtoLambdaLegacy.cxx
++++ b/StMaker/common/FemtoLambdaLegacy.cxx
+@@ -9,6 +9,7 @@
+ #include "StPicoEvent/StPicoTrack.h"
+ #include "StPicoEvent/StPicoPhysicalHelix.h"
+ #include "StPicoEvent/StPicoBTofPidTraits.h"
++#include "StarClassLibrary/SystemOfUnits.h"
+ #include "yaml-cpp/yaml.h"
+ #include "TDirectory.h"
+ #include "TH1.h"
+@@ -70,6 +71,44 @@ void KeysAndRequireLoaded(const std::string& path, HistManager& hist, std::vecto
+     keys.push_back(name);
+   }
+ }
++void RequireProducerQaMap(const std::string& path) {
++  const YAML::Node doc=YAML::LoadFile(path);
++  const YAML::Node hist=doc["histograms"];
++  if(!hist.IsMap() || hist.size()==0)
++    throw std::runtime_error("Producer QA requires a nonempty histogram map: "+path);
++  for(YAML::const_iterator it=hist.begin();it!=hist.end();++it) {
++    const std::string key=it->first.as<std::string>();
++    const YAML::Node definition=it->second;
++    if(!definition.IsMap())throw std::runtime_error("Invalid producer QA histogram: "+key);
++    // HistManager accepts omitted type and selects the dimensional F class
++    // from the supplied axes; inspect dimensions as well as an explicit type.
++    const std::string type=definition["type"]?definition["type"].as<std::string>():"";
++    if(key.find("hKstar")==0 || key.find("hQlab")==0 || key.find("hDphiDeta")==0 ||
++       key=="hMixSamplerQA" || key=="hNuclearPidPairJoint" ||
++       definition["zAxis"].IsDefined() ||
++       (!type.empty() && type.find("TH1")!=0 && type.find("TH2")!=0))
++      throw std::runtime_error("Producer QA must contain only non-pair TH1/TH2 histograms: "+key);
++  }
++}
++bool FiniteVector(const TVector3& value) {
++  return std::isfinite(value.X()) && std::isfinite(value.Y()) && std::isfinite(value.Z());
++}
++bool ForwardCylinderIntersection(const StPicoPhysicalHelix& helix,double radiusMeters,
++    double tpcHalfLengthCm,double radiusToleranceCm,TVector3& position) {
++  const double radiusCm=100.*radiusMeters;
++  const std::pair<double,double> roots=helix.pathLength(radiusCm);
++  double first=std::numeric_limits<double>::infinity();
++  const double paths[]={roots.first,roots.second};
++  for(unsigned i=0;i<2;++i)
++    if(std::isfinite(paths[i]) && paths[i]>=0 && paths[i]<StPicoHelix::NoSolution && paths[i]<first)
++      first=paths[i];
++  if(!std::isfinite(first)) return false;
++  const TVector3 intersection=helix.at(first);
++  if(!FiniteVector(intersection) || std::fabs(intersection.Perp()-radiusCm)>radiusToleranceCm ||
++     std::fabs(intersection.Z())>tpcHalfLengthCm) return false;
++  position=intersection;
++  return true;
++}
+ void Need(HistManager& h, const std::string& key) {
+   if (!h.HasHistogram(key.c_str())) throw std::runtime_error("Required histogram missing: " + key);
+ }
+@@ -121,11 +160,14 @@ double LambdaPairKstar(const TLorentzVector& a,const TLorentzVector& b) {
+ FemtoLambdaLegacy::FemtoLambdaLegacy()
+     : mRoot(0), mNuclear(0), mNuclearPidPairQa(0), mNuclearPidPairSparse(0),
+       mDedxCalibration(new FemtoNuclearDedxCalibration),
++      mProducerQaOnly(false), mCollectNuclearPidPairQa(false), mReplayTrackGeometryEnabled(false),
++      mReplayFieldKilogauss(0),
+       mSpeciesIndex(-1), mHe3ControlEnabled(false), mMean(0), mWindow(0),
+       mOuterFactor(0), mFieldTesla(0), mRadiusMeters(0),
+       mMergingIncludePion(false), mHe4RapiditySplitEnabled(false), mPairRapiditySplitEnabled(false),
++      mPairEventPlaneSplitEnabled(false),
+       mMergingTpcHalfLengthCm(0), mMergingRadiusToleranceCm(0), mHe4RapidityThreshold(0),
+-      mPairRapidityNBins(0), mPairRapidityMin(0), mPairRapidityMax(0),
++      mPairRapidityNBins(0), mPairEventPlaneBin(-1), mPairRapidityMin(0), mPairRapidityMax(0),
+       mDaughterProtonMass(0), mDaughterPionMass(0), mLambdaPairMass(0), mMinNHitsDedx(0),
+       mMinPt(0), mNSigmaFill(0), mNSigmaExclude(0), mMaxNSigma(0), mM2SigmaCut(0),
+       mMinPTofQa(0), mMinM2(0), mMaxM2(0), mMaxRigidity(0), mM2Selection(false),
+@@ -140,8 +182,13 @@ FemtoLambdaLegacy::~FemtoLambdaLegacy() {
+   delete mNuclearPidPairSparse; delete mDedxCalibration;
+ }
+ 
+-bool FemtoLambdaLegacy::Init(const char* mainconf, std::ostream& diagnostics) {
++bool FemtoLambdaLegacy::Init(const char* mainconf, std::ostream& diagnostics,bool producerQaOnly,
++    bool collectPrePidControls) {
+   try {
++    mProducerQaOnly=producerQaOnly;
++    mPairEventPlaneSplitEnabled=false;
++    mPairEventPlaneBin=-1;
++    ClearReplayTrackGeometry();
+     if (!mainconf || !*mainconf) throw std::runtime_error("Explicit mainconf required");
+     std::string mainPath(mainconf);
+     if (mainPath[0] != '/') mainPath = std::string(gSystem->WorkingDirectory()) + "/" + mainPath;
+@@ -416,6 +463,10 @@ bool FemtoLambdaLegacy::Init(const char* mainconf, std::ostream& diagnostics) {
+           mMinPt >= 0 && mMaxNSigma > 0 && mMaxM2 > mMinM2 && mM2SigmaCut > 0))
+       throw std::runtime_error("Invalid legacy selection/window configuration");
+     const std::string rootPath = Resolve(base, main, "femtoHist"), histPath = Resolve(base, main, "nuclearHist");
++    if(mProducerQaOnly) {
++      RequireProducerQaMap(rootPath);
++      RequireProducerQaMap(histPath);
++    }
+     delete mRoot; mRoot = new HistManager;
+     delete mNuclear; mNuclear = new HistManager;
+     if (!mRoot->LoadFromFile(rootPath.c_str()) || !mNuclear->LoadFromFile(histPath.c_str()))
+@@ -425,25 +476,36 @@ bool FemtoLambdaLegacy::Init(const char* mainconf, std::ostream& diagnostics) {
+     delete mNuclearPidPairQa; mNuclearPidPairQa=0;
+     delete mNuclearPidPairSparse; mNuclearPidPairSparse=0;
+     mNuclearPidPairQaKeys.clear();
++    mCollectNuclearPidPairQa=false;
+     if(main["nuclearPidPairQaHist"]) {
+       const std::string qaPath=Resolve(base,main,"nuclearPidPairQaHist");
+-      mNuclearPidPairQa=new HistManager;
+-      if(!mNuclearPidPairQa->LoadFromFile(qaPath.c_str()))
+-        throw std::runtime_error("Cannot load optional selected-pair nuclear PID QA: "+qaPath);
+-      KeysAndRequireLoaded(qaPath,*mNuclearPidPairQa,mNuclearPidPairQaKeys);
++      const YAML::Node qa=YAML::LoadFile(qaPath);
++      if(!qa["histograms"].IsMap())
++        throw std::runtime_error("Invalid selected-pair nuclear PID QA histogram map: "+qaPath);
++      mCollectNuclearPidPairQa=collectPrePidControls;
++      if(!mProducerQaOnly) {
++        mNuclearPidPairQa=new HistManager;
++        if(!mNuclearPidPairQa->LoadFromFile(qaPath.c_str()))
++          throw std::runtime_error("Cannot load optional selected-pair nuclear PID QA: "+qaPath);
++        KeysAndRequireLoaded(qaPath,*mNuclearPidPairQa,mNuclearPidPairQaKeys);
++      }
+       // A full mapping requests the joint histogram; explicit false keeps dense QA only.
+-      const YAML::Node joint=YAML::LoadFile(qaPath)["jointSparse"];
++      const YAML::Node joint=qa["jointSparse"];
+       if(joint.IsMap()) {
+-        mNuclearPidPairSparse=new FemtoNuclearPairPidSparse;
+-        if(!mNuclearPidPairSparse->Init(qaPath.c_str(),diagnostics))
+-          throw std::runtime_error("Cannot initialize joint nuclear PID pair sparse: "+qaPath);
++        if(!mProducerQaOnly) {
++          mNuclearPidPairSparse=new FemtoNuclearPairPidSparse;
++          if(!mNuclearPidPairSparse->Init(qaPath.c_str(),diagnostics))
++            throw std::runtime_error("Cannot initialize joint nuclear PID pair sparse: "+qaPath);
++        }
+       } else if(joint.IsScalar() && !joint.as<bool>()) {
+         diagnostics << "[FemtoLambdaLegacy] joint nuclear PID pair sparse disabled explicitly" << std::endl;
+       } else {
+         throw std::runtime_error("jointSparse must be a complete histogram mapping or explicit false");
+       }
+-      diagnostics << "[FemtoLambdaLegacy] selected/pre-PID nuclear PID QA=" << qaPath
+-                  << " (no change to nuclear selection or mixing)" << std::endl;
++      diagnostics << "[FemtoLambdaLegacy] selected-pair nuclear PID QA=" << qaPath
++                  << "; prePID controls=" << mCollectNuclearPidPairQa
++                  << (mProducerQaOnly?" (candidate payload only; pair histograms are not booked)":
++                      " (no change to nuclear selection or mixing)") << std::endl;
+     }
+     if (!ValidateHistograms(diagnostics)) return false;
+     diagnostics << "[FemtoLambdaLegacy] mainconf(argument)=" << mainPath
+@@ -478,7 +540,8 @@ bool FemtoLambdaLegacy::ValidateHistograms(std::ostream& diagnostics) {
+       "hNTracks_vs_Cent9","hTofMatchMult_vs_Cent9","hNProtonCand_vs_Cent9",
+       "hNPionCand_vs_Cent9","hNLambdaPairs_vs_Cent9","hMixSamplerQA",
+       "hLambdaKF_DecayLength","hLambdaKF_DecayLengthSignificance","hLambdaKF_Chi2Ndf","hLambdaKF_TopoChi2Ndf"};
+-    for (unsigned i=0;i<sizeof(rootNames)/sizeof(rootNames[0]);++i) Need(*mRoot,rootNames[i]);
++    for (unsigned i=0;i<sizeof(rootNames)/sizeof(rootNames[0]);++i)
++      if(!mProducerQaOnly || std::string(rootNames[i])!="hMixSamplerQA") Need(*mRoot,rootNames[i]);
+     for (int c=0;c<9;++c) Need(*mRoot,"hLambda_InvMass_CentBin"+Index(c));
+     // Optional complete group: old histogram profiles retain their inventory.
+     const char* betaNames[]={"hLambda_BetaVsEta_signal","hLambda_BetaVsYLab_signal",
+@@ -517,6 +580,7 @@ bool FemtoLambdaLegacy::ValidateHistograms(std::ostream& diagnostics) {
+     Need(*mRoot,"hLambda_PtVsYLab_signal");
+     Need(*mRoot,"hLambdaProton_PtVsYLab_signal");
+     Need(*mRoot,"hLambdaPion_PtVsYLab_signal");
++    if(!mProducerQaOnly) {
+     if(mHe4RapiditySplitEnabled) {
+       const char* massSuffix[]={"","_signal","_leftSB","_rightSB"};
+       const char* ySuffix[]={"_YLabBelow","_YLabAbove"};
+@@ -571,6 +635,7 @@ bool FemtoLambdaLegacy::ValidateHistograms(std::ostream& diagnostics) {
+         if(mRootKeys[i].find("VsPairYVsCent")!=std::string::npos)
+           throw std::runtime_error("Pair-rapidity histograms require enabled pairRapiditySplit");
+     }
++    }
+     for(size_t i=0;i<mPairSpeciesIndices.size();++i)
+       Need(*mRoot,std::string("hNucleus_PtVsYLab_")+kSpecies[mPairSpeciesIndices[i]]);
+     if(mHe3ControlEnabled)Need(*mRoot,"hNucleus_PtVsYLab_he3_as_he4");
+@@ -589,6 +654,39 @@ bool FemtoLambdaLegacy::ValidateHistograms(std::ostream& diagnostics) {
+       }
+       if (s<3) Need(*mNuclear,std::string("hDedxP_")+kLegacy[s]+"_m2");
+     }
++    if(mProducerQaOnly) return true;
++    std::vector<std::string> actualEpdKeys;
++    for(size_t i=0;i<mRootKeys.size();++i)
++      if(mRootKeys[i].find("VsEpdBinVsCent_lambda_")!=std::string::npos)
++        actualEpdKeys.push_back(mRootKeys[i]);
++    if(!actualEpdKeys.empty()) {
++      std::vector<std::string> expectedEpdKeys;
++      const char* suffix[]={"","_signal","_leftSB","_rightSB"};
++      for(size_t target=0;target<mPairSpeciesIndices.size();++target) {
++        const int type=mPairSpeciesIndices[target];
++        if(type<2)continue;
++        for(int mode=0;mode<2;++mode)for(int region=0;region<4;++region) {
++          const std::string stem="hKstar"+std::string(mode?"ME":"SE");
++          const std::string channel="_lambda_"+std::string(kSpecies[type])+suffix[region];
++          const std::string key=stem+"VsEpdBinVsCent"+channel;
++          const TH3* h=dynamic_cast<TH3*>(mRoot->Get(key.c_str()));
++          const TH1* reference=mRoot->Get((stem+channel).c_str());
++          const TH2* centReference=dynamic_cast<TH2*>(mRoot->Get((stem+"VsCent"+channel).c_str()));
++          if(!h || !reference || !centReference || h->GetDimension()!=3 ||
++             !SameAxis(*h->GetXaxis(),*reference->GetXaxis()) ||
++             h->GetYaxis()->GetNbins()!=8 || h->GetYaxis()->GetXmin()!=-0.5 || h->GetYaxis()->GetXmax()!=7.5 ||
++             h->GetZaxis()->GetNbins()!=9 || h->GetZaxis()->GetXmin()!=-0.5 || h->GetZaxis()->GetXmax()!=8.5 ||
++             !SameAxis(*h->GetZaxis(),*centReference->GetYaxis()))
++            throw std::runtime_error("Missing/invalid EPD-bin pair histogram or axes: "+key);
++          expectedEpdKeys.push_back(key);
++        }
++      }
++      std::sort(actualEpdKeys.begin(),actualEpdKeys.end());
++      std::sort(expectedEpdKeys.begin(),expectedEpdKeys.end());
++      if(actualEpdKeys!=expectedEpdKeys)
++        throw std::runtime_error("EPD-bin pair histograms must match the complete physical helium group");
++      mPairEventPlaneSplitEnabled=true;
++    }
+     const TH2* mtReference=0;
+     const TH2* pidQaReference[2]={0,0};
+     std::vector<std::string> expectedPidQaKeys;
+@@ -615,7 +713,7 @@ bool FemtoLambdaLegacy::ValidateHistograms(std::ostream& diagnostics) {
+                    *mNuclear->Get(source.c_str()),mtReference);
+         if(mNuclearPidPairQa && type>=2) {
+           const char* variables[]={"NSigma","POverQ"};
+-          for(int stage=0;stage<2;++stage) for(int v=0;v<2;++v) {
++          for(int stage=0;stage<(mCollectNuclearPidPairQa?2:1);++stage) for(int v=0;v<2;++v) {
+             const std::string key="hKstar"+std::string(variables[v])+(stage?"PrePid":"")+"_"+prefix+legacy+mtSuffixes[r]+cent;
+             TH2* qa=dynamic_cast<TH2*>(mNuclearPidPairQa->Get(key.c_str()));
+             if(!qa || qa->GetDimension()!=2 || !SameAxis(*qa->GetXaxis(),*mNuclear->Get(source.c_str())->GetXaxis()))
+@@ -713,6 +811,15 @@ void FemtoLambdaLegacy::FillHe4PairRapidity(const TLorentzVector& pair,double ks
+   mRoot->Fill(key.c_str(),kstar,rapidity,cent9);
+ }
+ 
++void FemtoLambdaLegacy::FillPairEventPlane(const std::string& species,double kstar,
++    int cent9,bool mixed,const std::string& massSuffix) {
++  if(!mRoot || !mPairEventPlaneSplitEnabled || mPairEventPlaneBin<0 || mPairEventPlaneBin>=8 ||
++     (species!="he3" && species!="he4")) return;
++  const std::string key="hKstar"+std::string(mixed?"ME":"SE")+
++      "VsEpdBinVsCent_lambda_"+species+massSuffix;
++  if(mRoot->HasHistogram(key.c_str()))mRoot->Fill(key.c_str(),kstar,mPairEventPlaneBin,cent9);
++}
++
+ int FemtoLambdaLegacy::SelectNuclearType(double p, const double pulls[4], bool tof, double m2) const {
+   if (!std::isfinite(p) || p<=0) return -1;
+   const bool validTof=tof && std::isfinite(m2);
+@@ -865,7 +972,7 @@ void FemtoLambdaLegacy::CollectNuclei(StPicoDst* dst,int eventIndex,int cent9,
+       }
+     }
+     const int best=SelectNuclearType(p,pulls,tof,m2);
+-    if(pidQa && mNuclearPidPairQa) for(size_t index=0;index<mPairSpeciesIndices.size();++index) {
++    if(pidQa && mCollectNuclearPidPairQa) for(size_t index=0;index<mPairSpeciesIndices.size();++index) {
+       const int type=mPairSpeciesIndices[index];
+       if(type<2 || !PassNuclearPidQaDomain(type,p,tof,m2)) continue;
+       FemtoNuclearPidPairQaCandidate qa;
+@@ -973,6 +1080,37 @@ void FemtoLambdaLegacy::FillLambda(const FemtoLambdaCandidate& c,int cent9,doubl
+   mRoot->Fill("hLambdaKF_Chi2Ndf",c.chi2Ndf); mRoot->Fill("hLambdaKF_TopoChi2Ndf",c.topoChi2Ndf);
+ }
+ 
++void FemtoLambdaLegacy::SetReplayTrackGeometry(const std::vector<TrackGeometry>& tracks,
++    double fieldKilogauss) {
++  ClearReplayTrackGeometry();
++  if(!std::isfinite(fieldKilogauss))
++    throw std::runtime_error("Nonfinite replay magnetic field");
++  mReplayTracks=tracks;
++  for(std::vector<TrackGeometry>::size_type i=0;i<mReplayTracks.size();++i) {
++    const int index=mReplayTracks[i].trackIndex;
++    if(index<0 || !mReplayTrackSlots.insert(std::make_pair(index,i)).second) {
++      ClearReplayTrackGeometry();
++      throw std::runtime_error("Invalid or duplicate replay track geometry index");
++    }
++  }
++  mReplayFieldKilogauss=fieldKilogauss;
++  mReplayTrackGeometryEnabled=true;
++}
++
++void FemtoLambdaLegacy::ClearReplayTrackGeometry() {
++  mReplayTrackGeometryEnabled=false;
++  mReplayFieldKilogauss=0.;
++  mReplayTracks.clear();
++  mReplayTrackSlots.clear();
++}
++
++const FemtoLambdaLegacy::TrackGeometry* FemtoLambdaLegacy::ReplayTrack(int originalIndex) const {
++  if(!mReplayTrackGeometryEnabled) return 0;
++  const std::map<int,std::vector<TrackGeometry>::size_type>::const_iterator found=
++      mReplayTrackSlots.find(originalIndex);
++  return found==mReplayTrackSlots.end()?0:&mReplayTracks[found->second];
++}
++
+ bool FemtoLambdaLegacy::FillLambdaAcceptance(const FemtoLambdaCandidate& c,StPicoDst* dst) {
+   if (MassRegion(c.mass) != 1) return true;
+   if (!mRoot || !dst || c.protonIndex < 0 || c.pionIndex < 0 ||
+@@ -982,10 +1120,27 @@ bool FemtoLambdaLegacy::FillLambdaAcceptance(const FemtoLambdaCandidate& c,StPic
+     std::cerr << "[FemtoLambdaLegacy] Invalid daughter source for acceptance QA" << std::endl;
+     return false;
+   }
+-  TLorentzVector proton,pion;
+   // Secondary daughters: global-track momentum, not PV-constrained primary pMom.
+-  proton.SetVectM(dst->track(c.protonIndex)->gMom(),mDaughterProtonMass);
+-  pion.SetVectM(dst->track(c.pionIndex)->gMom(),mDaughterPionMass);
++  return FillLambdaAcceptanceKinematics(c,dst->track(c.protonIndex)->gMom(),
++      dst->track(c.pionIndex)->gMom());
++}
++
++bool FemtoLambdaLegacy::FillLambdaAcceptanceFromReplay(const FemtoLambdaCandidate& c) {
++  if(MassRegion(c.mass)!=1) return true;
++  const TrackGeometry* proton=ReplayTrack(c.protonIndex);
++  const TrackGeometry* pion=ReplayTrack(c.pionIndex);
++  if(!mRoot || !proton || !pion) {
++    std::cerr << "[FemtoLambdaLegacy] Invalid saved daughter source for acceptance QA" << std::endl;
++    return false;
++  }
++  return FillLambdaAcceptanceKinematics(c,proton->globalMomentum,pion->globalMomentum);
++}
++
++bool FemtoLambdaLegacy::FillLambdaAcceptanceKinematics(const FemtoLambdaCandidate& c,
++    const TVector3& protonMomentum,const TVector3& pionMomentum) {
++  TLorentzVector proton,pion;
++  proton.SetVectM(protonMomentum,mDaughterProtonMass);
++  pion.SetVectM(pionMomentum,mDaughterPionMass);
+   const TLorentzVector lambda=c.candidate.P4();
+   if (!std::isfinite(lambda.Rapidity()) || !std::isfinite(lambda.Pt()) ||
+       !std::isfinite(proton.Rapidity()) || !std::isfinite(proton.Pt()) ||
+@@ -1038,6 +1193,7 @@ bool FemtoLambdaLegacy::FillPairHistograms(const FemtoCandidate& l,const FemtoCa
+   const std::string channel="lambda_"+species;
+   mRoot->Fill(("hKstar"+mode+"_"+channel).c_str(),kstar);
+   mRoot->Fill(("hKstar"+mode+"VsCent_"+channel).c_str(),kstar,cent9);
++  FillPairEventPlane(species,kstar,cent9,mixed,"");
+   if(species=="he4" && selectedNuclearType==3) {
+     FillHe4RapiditySplit(n,kstar,cent9,mixed,"");
+     FillHe4PairRapidity(pair,kstar,cent9,mixed,"");
+@@ -1054,6 +1210,7 @@ bool FemtoLambdaLegacy::FillPairHistograms(const FemtoCandidate& l,const FemtoCa
+   mNuclear->Fill(("hKstarMt_"+stem+"_CentBin"+Index(cent9)).c_str(),kstar,pairMt);
+   mRoot->Fill(("hKstar"+mode+"_"+channel+canonical[region]).c_str(),kstar);
+   mRoot->Fill(("hKstar"+mode+"VsCent_"+channel+canonical[region]).c_str(),kstar,cent9);
++  FillPairEventPlane(species,kstar,cent9,mixed,canonical[region]);
+   if(species=="he4" && selectedNuclearType==3) {
+     FillHe4RapiditySplit(n,kstar,cent9,mixed,canonical[region]);
+     FillHe4PairRapidity(pair,kstar,cent9,mixed,canonical[region]);
+@@ -1069,13 +1226,14 @@ bool FemtoLambdaLegacy::FillPairHistograms(const FemtoCandidate& l,const FemtoCa
+   // Diagnostic-only: never reject a previously accepted pair for an invalid
+   // new diagnostic, and never choose a nuclear species from the mass mapping.
+   FillNuclearPidPairQa(l,n,kstar,cent9,mixed,legacySpecies,selectedNuclearType,false);
+-  if(!mixed && region==1 && dst) FillMerging(l,n,dst,legacySpecies,massIndex);
++  if(!mixed && region==1 && (dst || mReplayTrackGeometryEnabled))
++    FillMerging(l,n,dst,legacySpecies,massIndex);
+   return true;
+ }
+ 
+ bool FemtoLambdaLegacy::FillPrePidNuclearPairQa(const FemtoCandidate& lambda,
+     const FemtoCandidate& nucleus,double kstar,int cent9,bool mixed) {
+-  if(!mNuclearPidPairQa || lambda.speciesKey!="lambda" || !std::isfinite(kstar) ||
++  if(!mCollectNuclearPidPairQa || !mNuclearPidPairQa || lambda.speciesKey!="lambda" || !std::isfinite(kstar) ||
+      !std::isfinite(lambda.reso.invMass) || cent9<0 || cent9>=9 ||
+      FemtoCandidatesShareTrack(lambda,nucleus) ||
+      (mixed && lambda.eventIndex==nucleus.eventIndex) ||
+@@ -1098,6 +1256,7 @@ void FemtoLambdaLegacy::FillNuclearPidPairQa(const FemtoCandidate& lambda,
+     const FemtoCandidate& nucleus,double kstar,int cent9,bool mixed,
+     const std::string& legacySpecies,int selectedNuclearType,bool prePid) {
+   if(!mNuclearPidPairQa || selectedNuclearType<2 || selectedNuclearType>3) return;
++  if(prePid && !mCollectNuclearPidPairQa) return;
+   const int region=MassRegion(lambda.reso.invMass);
+   if(!region) return;
+   // P4 already contains the physical Z=2 momentum (also for He3AsHe4).
+@@ -1136,44 +1295,69 @@ bool FemtoLambdaLegacy::MergingTrackPositionAtRadius(const StPicoTrack* track,do
+   // Pico global momenta are rigidity momenta. The stored track charge and
+   // rigidity already give the right helix for Z=2; do not scale either again.
+   const StPicoPhysicalHelix helix=track->helix(fieldKilogauss);
+-  const double radiusCm=100.*radiusMeters;
+-  const std::pair<double,double> roots=helix.pathLength(radiusCm);
+-  double first=std::numeric_limits<double>::infinity();
+-  const double paths[]={roots.first,roots.second};
+-  for(unsigned i=0;i<2;++i)
+-    if(std::isfinite(paths[i]) && paths[i]>=0 && paths[i]<StPicoHelix::NoSolution && paths[i]<first)
+-      first=paths[i];
+-  if(!std::isfinite(first)) return false;
+-  const TVector3 intersection=helix.at(first);
+-  if(!std::isfinite(intersection.X()) || !std::isfinite(intersection.Y()) ||
+-     !std::isfinite(intersection.Z()) ||
+-     std::fabs(intersection.Perp()-radiusCm)>radiusToleranceCm ||
+-     std::fabs(intersection.Z())>tpcHalfLengthCm) return false;
+-  position=intersection;
+-  return true;
++  return ForwardCylinderIntersection(helix,radiusMeters,tpcHalfLengthCm,radiusToleranceCm,position);
++}
++
++bool FemtoLambdaLegacy::MergingTrackPositionAtRadius(const TrackGeometry& track,
++    double fieldKilogauss,double radiusMeters,double tpcHalfLengthCm,double radiusToleranceCm,
++    TVector3& position) {
++  if(!std::isfinite(fieldKilogauss) || !std::isfinite(radiusMeters) ||
++     !std::isfinite(tpcHalfLengthCm) || !std::isfinite(radiusToleranceCm) ||
++     radiusMeters<=0 || tpcHalfLengthCm<=0 || radiusToleranceCm<=0 ||
++     !FiniteVector(track.globalMomentum) || !(track.globalMomentum.Pt()>0) ||
++     !FiniteVector(track.origin) || (track.charge!=1 && track.charge!=-1)) return false;
++  // Match StPicoTrack::helix(Float_t B), including the narrowing of the field
++  // argument before STAR's kG-to-internal-units multiplication.
++  const float picoField=static_cast<float>(fieldKilogauss);
++  if(!std::isfinite(picoField)) return false;
++  const StPicoPhysicalHelix helix(track.globalMomentum,track.origin,picoField*kilogauss,
++      static_cast<float>(track.charge));
++  return ForwardCylinderIntersection(helix,radiusMeters,tpcHalfLengthCm,radiusToleranceCm,position);
+ }
+ 
+ void FemtoLambdaLegacy::FillMerging(const FemtoCandidate& l,const FemtoCandidate& n,StPicoDst* dst,
+     const std::string& legacySpecies,int /*massIndex*/) {
+-  if(!dst || !dst->event()) return;
+   const int nucleusIndex=n.trk.trackIndex;
+-  if(nucleusIndex<0 || nucleusIndex>=int(dst->numberOfTracks())) return;
+-  const StPicoTrack* nucleus=dst->track(nucleusIndex);
+-  const double fieldKilogauss=dst->event()->bField();
++  const StPicoTrack* nucleus=0;
++  const TrackGeometry* savedNucleus=0;
++  double fieldKilogauss=0;
++  if(dst) {
++    if(!dst->event() || nucleusIndex<0 || nucleusIndex>=int(dst->numberOfTracks())) return;
++    nucleus=dst->track(nucleusIndex);
++    if(!nucleus) return;
++    fieldKilogauss=dst->event()->bField();
++  } else {
++    savedNucleus=ReplayTrack(nucleusIndex);
++    if(!savedNucleus) return;
++    fieldKilogauss=mReplayFieldKilogauss;
++  }
+   TVector3 nucleusPosition;
+-  if(!MergingTrackPositionAtRadius(nucleus,fieldKilogauss,mRadiusMeters,
+-      mMergingTpcHalfLengthCm,mMergingRadiusToleranceCm,nucleusPosition)) return;
+-  const double nucleusEta=nucleus->gMom().Eta();
++  const bool nucleusReached=nucleus?
++      MergingTrackPositionAtRadius(nucleus,fieldKilogauss,mRadiusMeters,
++          mMergingTpcHalfLengthCm,mMergingRadiusToleranceCm,nucleusPosition):
++      MergingTrackPositionAtRadius(*savedNucleus,fieldKilogauss,mRadiusMeters,
++          mMergingTpcHalfLengthCm,mMergingRadiusToleranceCm,nucleusPosition);
++  if(!nucleusReached) return;
++  const double nucleusEta=(nucleus?nucleus->gMom():savedNucleus->globalMomentum).Eta();
+   const int daughterIndex[]={l.reso.dau1Index,l.reso.dau2Index};
+   const char* daughterName[]={"proton","pion"};
+   const int daughters=mMergingIncludePion?2:1;
+   for(int i=0;i<daughters;++i) {
+-    if(daughterIndex[i]<0 || daughterIndex[i]>=int(dst->numberOfTracks())) continue;
+-    const StPicoTrack* daughter=dst->track(daughterIndex[i]);
+     TVector3 daughterPosition;
+-    if(!MergingTrackPositionAtRadius(daughter,fieldKilogauss,mRadiusMeters,
+-        mMergingTpcHalfLengthCm,mMergingRadiusToleranceCm,daughterPosition)) continue;
+-    const double deltaEta=daughter->gMom().Eta()-nucleusEta;
++    double daughterEta=0;
++    if(dst) {
++      if(daughterIndex[i]<0 || daughterIndex[i]>=int(dst->numberOfTracks())) continue;
++      const StPicoTrack* daughter=dst->track(daughterIndex[i]);
++      if(!daughter || !MergingTrackPositionAtRadius(daughter,fieldKilogauss,mRadiusMeters,
++          mMergingTpcHalfLengthCm,mMergingRadiusToleranceCm,daughterPosition)) continue;
++      daughterEta=daughter->gMom().Eta();
++    } else {
++      const TrackGeometry* daughter=ReplayTrack(daughterIndex[i]);
++      if(!daughter || !MergingTrackPositionAtRadius(*daughter,fieldKilogauss,mRadiusMeters,
++          mMergingTpcHalfLengthCm,mMergingRadiusToleranceCm,daughterPosition)) continue;
++      daughterEta=daughter->globalMomentum.Eta();
++    }
++    const double deltaEta=daughterEta-nucleusEta;
+     const double deltaPhi=TVector2::Phi_mpi_pi(daughterPosition.Phi()-nucleusPosition.Phi());
+     if(!std::isfinite(deltaPhi) || !std::isfinite(deltaEta)) continue;
+     const std::string key=std::string("hDphiDeta_")+daughterName[i]+"_"+legacySpecies;
+@@ -1188,6 +1372,42 @@ bool FemtoLambdaLegacy::Write(TDirectory* out) {
+   TDirectory* previous=gDirectory;
+   out->cd();
+   bool ok=true;
++  TNamed controls("FemtoLambdaPrePidControlCollection",mCollectNuclearPidPairQa?"enabled":"disabled");
++  if(controls.Write()<=0)ok=false;
++  if(mProducerQaOnly) {
++    TNamed scope("FemtoLambdaProducerQaScope",
++        "Fixed reconstruction-stage event, candidate and track QA; no SE/ME or pair QA; "
++        "histograms describe the producer selection and complete producer input, not a later pair selection.");
++    if(scope.Write()<=0) ok=false;
++    TNamed pid("FemtoNuclearDedxCalibration",NuclearDedxCalibrationMetadata().c_str());
++    if(pid.Write()<=0) ok=false;
++    if(!mPidDomainMetadata.empty()) {
++      TNamed domain("FemtoNuclearPidDomain",mPidDomainMetadata.c_str());
++      if(domain.Write()<=0) ok=false;
++    }
++    for(size_t i=0;i<mRootKeys.size();++i)
++      if(mRoot->Get(mRootKeys[i].c_str())->Write()<=0) ok=false;
++    TDirectory* tracks=out->GetDirectory("true");
++    if(!tracks) tracks=out->mkdir("true");
++    if(!tracks) ok=false;
++    else {
++      tracks->cd();
++      for(size_t i=0;i<mNuclearKeys.size();++i)
++        if(mNuclear->Get(mNuclearKeys[i].c_str())->Write()<=0) ok=false;
++    }
++    if(previous) previous->cd();
++    return ok;
++  }
++  if(mPairEventPlaneSplitEnabled) {
++    TNamed definition("FemtoLambdaPairEpdBinDefinition",
++        "physical Lambda-He4 and Lambda-He3 accepted pairs; axes=(kstar,currentEventEpdBin,cent9); "
++        "eight Xialei EPD Psi1 bins, no He3AsHe4 mapping; the EP label is explicitly supplied by the caller; "
++        "SE uses its event; ME uses the currently processed event in both directions, not always the Lambda event; "
++        "EP8 same-bin mixing assigns both events the same label; EP1 control can mix different EP labels; "
++        "full mass, signal, leftSB and rightSB; negative or unavailable label skips this diagnostic only; "
++        "no additional pair loop, pair cut, pool admission or weight change");
++    if(definition.Write()<=0)ok=false;
++  }
+   if(mHe4RapiditySplitEnabled) {
+     TParameter<double> threshold("he4RapiditySplitYLabThreshold",mHe4RapidityThreshold,'f');
+     if(threshold.Write()<=0)ok=false;
+@@ -1272,9 +1492,11 @@ bool FemtoLambdaLegacy::Write(TDirectory* out) {
+       "X=kstar [GeV/c]; hKstarNSigma Y=selected source nuclear TPC pull; physical He3 and He3As4He both use nSigmaHe3, He4 uses nSigmaHe4; "
+       "hKstarPOverQ Y=|physical Float-P4 momentum|/2 [GeV/c], physical Z=2 correction applied exactly once before storage; "
+       "mapped He3As4He changes bachelor mass/energy and kstar only, not pull or rigidity; "
+-      "signal is +/-3sigma, signalLow and signalHigh partition the same signal pairs, SBPos/SBNeg retain existing windows; "
+-      "PrePid keys: same quality, target rigidity-domain and TOF gates, no TPC pull or best-species cut; "
+-      "pre-PID payload never admits events to the physical CF pool; QA ME uses only the same stored physical events, recent depth and both directions; "
++      "signal is +/-3sigma, signalLow and signalHigh partition the same signal pairs, SBPos/SBNeg retain existing windows; " +
++      std::string(mCollectNuclearPidPairQa?
++        "PrePid keys: same quality, target rigidity-domain and TOF gates, no TPC pull or best-species cut; "
++        "pre-PID payload never admits events to the physical CF pool; QA ME uses only the same stored physical events, recent depth and both directions; ":
++        "PrePid candidate collection and pair histograms are disabled; selected-pair nSigma/rigidity QA is retained; ") +
+       "histogram axes and under/overflow are stored; no purity fit; "
+       "unit raw-count TH2 fills use Poisson errors unless ROOT allocated Sumw2; "
+       "a nonfinite QA tuple skips all new QA views only, not existing pair acceptance or histograms; " +
+diff --git a/StMaker/common/FemtoLambdaLegacy.h b/StMaker/common/FemtoLambdaLegacy.h
+index 0342bb5..63c4bdc 100644
+--- a/StMaker/common/FemtoLambdaLegacy.h
++++ b/StMaker/common/FemtoLambdaLegacy.h
+@@ -3,7 +3,9 @@
+ 
+ #include "FemtoCandidate.h"
+ #include "FemtoNuclearPidPairQaCandidate.h"
++#include "TVector3.h"
+ #include <iosfwd>
++#include <map>
+ #include <string>
+ #include <vector>
+ 
+@@ -11,7 +13,6 @@ class HistManager;
+ class StPicoDst;
+ class StPicoTrack;
+ class TDirectory;
+-class TVector3;
+ struct FemtoLambdaCandidate;
+ class FemtoNuclearDedxCalibration;
+ class FemtoNuclearPairPidSparse;
+@@ -22,13 +23,15 @@ class FemtoLambdaLegacy {
+  public:
+   FemtoLambdaLegacy();
+   ~FemtoLambdaLegacy();
+-  bool Init(const char* mainconf, std::ostream& diagnostics);
++  bool Init(const char* mainconf, std::ostream& diagnostics, bool producerQaOnly=false,
++            bool collectPrePidControls=true);
+   HistManager* RootHistograms() const { return mRoot; }
+   HistManager* NuclearHistograms() const { return mNuclear; }
+   // Optional selected/pre-TPC-PID pair QA. Null for historical mainconfs.
+   HistManager* NuclearPidPairQaHistograms() const { return mNuclearPidPairQa; }
+   FemtoNuclearPairPidSparse* NuclearPidPairSparse() const { return mNuclearPidPairSparse; }
+-  bool NuclearPidPairQaEnabled() const { return mNuclearPidPairQa!=0; }
++  // This flag controls the pre-PID bank, not the selected-pair histogram view.
++  bool NuclearPidPairQaEnabled() const { return mCollectNuclearPidPairQa; }
+   const std::string& SpeciesKey() const { return mSpecies; }
+   bool IsPairNucleus(int type) const;
+   void FillNucleusAcceptance(const FemtoCandidate&, int type);
+@@ -40,6 +43,18 @@ class FemtoLambdaLegacy {
+                   const TVector3& primaryVertex);
+   // Signal-candidate acceptance, not weighted by the number of nuclear pairs.
+   bool FillLambdaAcceptance(const FemtoLambdaCandidate&, StPicoDst*);
++  struct TrackGeometry {
++    int trackIndex, charge;
++    TVector3 globalMomentum, origin;
++    TrackGeometry() : trackIndex(-1), charge(0) {}
++  };
++  // Owned current-event geometry; original Pico array indices remain the keys.
++  void SetReplayTrackGeometry(const std::vector<TrackGeometry>&, double fieldKilogauss);
++  void ClearReplayTrackGeometry();
++  bool FillLambdaAcceptanceFromReplay(const FemtoLambdaCandidate&);
++  // Diagnostic EP label of the event currently being processed, not the
++  // Lambda event in both mixed-event directions. Negative means unavailable.
++  void SetPairEventPlaneBin(int bin) { mPairEventPlaneBin=bin; }
+   bool FillPair(const FemtoCandidate& lambda, const FemtoCandidate& nucleus,
+                 double kstar, double qlab, int cent9, bool mixed,
+                 StPicoDst* currentDst = 0);
+@@ -63,6 +78,9 @@ class FemtoLambdaLegacy {
+   static bool MergingTrackPositionAtRadius(const StPicoTrack*, double fieldKilogauss,
+                                           double radiusMeters, double tpcHalfLengthCm,
+                                           double radiusToleranceCm, TVector3& position);
++  static bool MergingTrackPositionAtRadius(const TrackGeometry&, double fieldKilogauss,
++                                          double radiusMeters, double tpcHalfLengthCm,
++                                          double radiusToleranceCm, TVector3& position);
+ 
+  private:
+   FemtoLambdaLegacy(const FemtoLambdaLegacy&);
+@@ -77,11 +95,16 @@ class FemtoLambdaLegacy {
+                            const std::string& legacy, int selectedNuclearType, bool prePid);
+   void FillMerging(const FemtoCandidate&, const FemtoCandidate&, StPicoDst*,
+                    const std::string& legacy, int massIndex);
++  const TrackGeometry* ReplayTrack(int originalIndex) const;
++  bool FillLambdaAcceptanceKinematics(const FemtoLambdaCandidate&, const TVector3&,
++                                     const TVector3&);
+   int He4LabRapidityRegion(double yLab) const;
+   void FillHe4RapiditySplit(const FemtoCandidate&, double kstar, int cent9, bool mixed,
+                            const std::string& massSuffix);
+   void FillHe4PairRapidity(const TLorentzVector&, double kstar, int cent9, bool mixed,
+                            const std::string& massSuffix);
++  void FillPairEventPlane(const std::string& species, double kstar, int cent9, bool mixed,
++                          const std::string& massSuffix);
+   bool ValidateHistograms(std::ostream&);
+   bool He4TofQaEnabled() const;
+   double He4TofThreshold() const;
+@@ -90,6 +113,10 @@ class FemtoLambdaLegacy {
+   HistManager* mNuclearPidPairQa;
+   FemtoNuclearPairPidSparse* mNuclearPidPairSparse;
+   FemtoNuclearDedxCalibration* mDedxCalibration;
++  bool mProducerQaOnly, mCollectNuclearPidPairQa, mReplayTrackGeometryEnabled;
++  double mReplayFieldKilogauss;
++  std::vector<TrackGeometry> mReplayTracks;
++  std::map<int, std::vector<TrackGeometry>::size_type> mReplayTrackSlots;
+   std::vector<std::string> mRootKeys, mNuclearKeys;
+   std::vector<std::string> mNuclearPidPairQaKeys;
+   std::string mSpecies, mLegacySpecies;
+@@ -98,8 +125,9 @@ class FemtoLambdaLegacy {
+   std::vector<int> mPairSpeciesIndices;
+   double mMean, mWindow, mOuterFactor, mFieldTesla, mRadiusMeters;
+   bool mMergingIncludePion, mHe4RapiditySplitEnabled, mPairRapiditySplitEnabled;
++  bool mPairEventPlaneSplitEnabled;
+   double mMergingTpcHalfLengthCm, mMergingRadiusToleranceCm, mHe4RapidityThreshold;
+-  int mPairRapidityNBins;
++  int mPairRapidityNBins, mPairEventPlaneBin;
+   double mPairRapidityMin, mPairRapidityMax;
+   double mDaughterProtonMass, mDaughterPionMass, mLambdaPairMass;
+   int mMinNHitsDedx;
+diff --git a/docs/REFERENCE.md b/docs/REFERENCE.md
+index cd607d9..947abdd 100644
+--- a/docs/REFERENCE.md
++++ b/docs/REFERENCE.md
+@@ -767,6 +767,97 @@ bash script/singularity_root_batch.sh config/mainconf/main_auau3p85_anaFemtoLamb
+ The output directories must be new. Calibration source paths record provenance;
+ run-time evaluation requires the distributed YAML, not the source ROOT or fit tools.
+ 
++### Lambda–He4 reduced tree with producer QA
++
++`anaFemtoLambda_4He_tree` has two explicit stages selected by the required
++`reducedTree:` mainconf reference. It is separate from the optional
++`candidateStore:` cache of `anaFemtoLambda_4He`; the two keys cannot be combined.
++
++| Stage | Mainconf | Input and output |
++|---|---|---|
++| `mode: write` | `main_auau3p85_anaFemtoLambda_4He_tree.yaml` | PicoDst reconstruction to one ROOT containing the reduced tree and selected non-pair QA; no SE/ME |
++| Original-mixing replay | `main_auau3p85_anaFemtoLambda_4He_tree_replay.yaml` | Stored ROOT files to SE/ME and pair diagnostics, without a PicoDst reader or KF reconstruction |
++| EP1 control | `main_auau3p85_anaFemtoLambda_4He_tree_replay_ep1.yaml` | The same stores with one EP mixing bin and `requireOriginalMixing: false` |
++| Pair-rapidity control | `main_auau3p85_anaFemtoLambda_4He_tree_replay_pairY5.yaml` | The same stores and EP8 mixing, with five lab-frame pair-rapidity bins over the same range |
++| Full PID-control producer | `main_auau3p85_anaFemtoLambda_4He_tree_fullControl.yaml` | The larger optional format retaining nonselected pre-PID controls |
++| Full PID-control replay | `main_auau3p85_anaFemtoLambda_4He_tree_replay_fullControl.yaml` | Original-mixing replay of those full-control stores, including earlier full-control pilots |
++
++All mainconfs are under `config/mainconf/`. The producer uses 2021 P24iy input
++from the covered 388-run list. The uncalibrated 81 runs remain outside that
++input. The new runner still loads the shared libraries needed by the compiled
++entry; replay does not create or execute a PicoDst reader or Lambda provider.
++
++```bash
++bash script/singularity_make.sh \
++  config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree.yaml
++bash script/singularity_run_anaFemtoLambda_4He_tree.sh \
++  config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree.yaml \
++  <explicit-2021-P24iy-picoDst-or-list> <new-producer.root> tree_producer -1
++bash script/singularity_run_anaFemtoLambda_4He_tree.sh \
++  config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_replay.yaml \
++  <producer.root-or-ordered-list> <new-pairs.root> tree_replay -1
++bash script/singularity_run_anaFemtoLambda_4He_tree.sh \
++  config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_replay_ep1.yaml \
++  <same-producer.root-or-ordered-list> <new-ep1-pairs.root> tree_replay_ep1 -1
++```
++
++The direct `script/run_anaFemtoLambda_4He_tree.sh` takes the same five mandatory
++arguments: mainconf, input, output, jobid, nEvents. Producer limits count input
++PicoDst events; replay limits count stored reconstructed events. `-1` processes
++all available entries. Existing output is never overwritten, and no wrapper
++activates `.current_mainconf` or uses it as a fallback.
++
++The producer's `femtoHist` and `nuclearHist` references explicitly select
++non-pair event/centrality/EP, Lambda/daughter and nuclear PID/TOF QA. Pair
++histograms, merging pairs and joint PID sparse outputs are not booked there.
++The standard profiles use `storePrePidControl: false`: their
++`nuclearPidPairQaHist` reference contains the 540 selected-pair PID/rigidity
++QA histograms only; the 540 nonselected pre-PID pair histograms are omitted.
++These observables are recomputed from the stored physical candidates; no
++nonselected control bank is needed. Pair-PID keys containing `NSigmaPrePid` or
++`POverQPrePid` are outside this compact stored envelope. The producer still
++retains its 108 non-pair event/track/candidate QA histograms, including the
++original single-track PID diagnostics. The producer QA has its original fixed
++selection and population. It is not automatically copied into every replay
++output or reinterpreted as QA for a new pair-rapidity selection.
++
++Use the explicit `fullControl` profiles with `storePrePidControl: true` only
++when nonselected pre-PID pair studies are needed. They retain the full PID-pair
++QA definition and cost additional tree space. Both capability modes retain the
++ordinary SE/ME/CF inputs, selected-pair PID/rigidity diagnostics, merging and
++EP/rapidity controls. Compact stores cannot be upgraded to full controls by a
++replay setting: the capability is fingerprinted and mismatched requests fail.
++
++Replay profiles also save `hKstar{SE,ME}VsEpdBinVsCent_lambda_{he4,he3}`
++for the inclusive, signal, left-sideband and right-sideband mass classes.
++Their axes are k*, the **current processing-event** EPD bin (eight bins), and
++cent9. With EP8 mixing, both ME events have that EPD bin. With EP1 mixing, the
++bin refers to the current event, which need not be the Lambda event in both
++mixing directions. Summing the EPD-bin axis must recover the corresponding
++`hKstar{SE,ME}VsCent` histogram, including errors and flow bins.
++
++The pairY5 configuration changes only the pair-rapidity diagnostic bin count
++and matching histogram axes. It preserves the inclusive physics and EP8
++mixing; merging each adjacent pair of the default ten rapidity bins must
++recover its five-bin SE/ME histograms. Neither control rereads PicoDst.
++
++The tree retains target candidates, their daughter/relevant-track information,
++canonical pairing values, raw geometry and original event-order/pool-admission
++information. EP and pair-rapidity classifications are applied on replay within
++the stored reconstruction envelope. A looser reconstruction/PID selection than
++the stored envelope cannot recover candidates that were discarded. Keep the
++original producer boundaries for closure; use the explicit segment-reset and
++mixing settings when comparing another mixing scheme. CF normalization,
++sideband subtraction and purity corrections remain outside the Maker.
++
++The strict feature YAML requires `mode`, `speciesKeys`,
++`resetPoolAtSegmentBoundary`, `requireOriginalMixing`, `compressionLevel` and
++`autoFlush`, plus `storePrePidControl`. Keep original mixing for the first closure test. After closure,
++use a distinct replay configuration with `requireOriginalMixing: false` to
++change EP/Vz pool classes, and a distinct output for each comparison. Measure
++compressed tree/QA size, allocated space and peak memory before full input
++production; a compact QA key list does not by itself establish quota headroom.
++
+ ### Cached Lambda–He4 pairing
+ 
+ `anaFemtoLambda_4He` uses the optional `candidateStore:` mainconf key to select
+diff --git a/job/run/README.md b/job/run/README.md
+index bb81039..2ffb62a 100644
+--- a/job/run/README.md
++++ b/job/run/README.md
+@@ -48,6 +48,61 @@ Run `star-submit` from **this directory**. SUMS will write generated files (`.cs
+   - **runmeta/sums_artifacts_<anaName>_<jobid>.tar.gz** — stable snapshot of SUMS-generated `anaName+jobid+*` files such as `.list`, `.csh`, `.condor`, `.report`, and `.session.xml`
+   - **runmeta/submit_stdout_<anaName>_<jobid>.txt** — captured `star-submit` console output
+ 
++## Lambda–He4 reduced-tree jobs
++
++`anaFemtoLambda_4He_tree` writes target-event/candidate/track information and
++selected non-pair QA into the same producer ROOT. Its `reducedTree.mode: write`
++stage does not make SE/ME or a mixing pool. The `replay` stage reads completed
++producer ROOTs and performs SE/ME without PicoDst or KF reconstruction. It is a
++separate format from the `candidateStore:` cache described below.
++
++Use `config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree.yaml` for production,
++`main_auau3p85_anaFemtoLambda_4He_tree_replay.yaml` for original-mixing closure,
++and `main_auau3p85_anaFemtoLambda_4He_tree_replay_ep1.yaml` for the one-EP-bin
++control on the same stores. Inputs are explicit: only the producer uses the
++covered 2021 P24iy PicoDst list. Replay must receive an ordered list of producer
++ROOT files, never that PicoDst list.
++
++`main_auau3p85_anaFemtoLambda_4He_tree_replay_pairY5.yaml` is a further replay
++control with five rather than ten pair-rapidity bins and otherwise identical
++EP8 mixing. Replay outputs retain the per-plane k* distributions; producer QA
++does not acquire these pair histograms. These controls use the same stored
++input and require no new reconstruction-stage job.
++
++```bash
++python3 script/generate_joblist_from_list.py \
++  --mainconf config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree.yaml \
++  --input <covered-2021-P24iy-PicoDst-list> --files-per-subjob <n> \
++  --label treeWrite --output-dir <new-producer-directory>
++python3 script/generate_joblist_from_list.py \
++  --mainconf config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_replay.yaml \
++  --input <ordered-producer-ROOT-list> --files-per-subjob <n> \
++  --label treeReplay --output-dir <new-pair-directory>
++```
++
++The producer has one ROOT output, so `--tree-output-dir` is not needed.
++The standard writer/replay/EP1/pairY5 profiles use compact storage with
++`storePrePidControl: false`. They retain the producer's 108 non-pair QA
++histograms and selected-pair PID/rigidity QA; only nonselected pre-PID pair
++controls are outside the saved envelope. Use
++`main_auau3p85_anaFemtoLambda_4He_tree_fullControl.yaml` and
++`main_auau3p85_anaFemtoLambda_4He_tree_replay_fullControl.yaml` with the explicit
++true capability for full-control studies or existing full-control pilots.
++Do not mix their size estimates with compact production estimates, and do not
++ask a compact replay to recover controls that were not stored.
++Rebuild with the batch-matched toolchain and verify write/read, one-pass
++closure, mixing boundaries, merging geometry and measured quota before a full
++production submission. The uncalibrated 81 runs are not enabled by these
++entries. Producer QA remains associated with its full original input and is
++not silently added once per replay condition or per split/repacked copy.
++Use an ordered list of completed producer files for replay. Ordered hadd or
++repack is supported only when complete producer segments and their metadata
++remain contiguous. Arbitrary splitting within a segment is not supported.
++Retain the original per-producer source/input manifests and source/config
++checksums; a hadded file-level metadata object does not preserve all original
++source-list mappings. An additional hadded tree copy must be included in the
++quota estimate.
++
+ ## Lambda–He4 candidate cache jobs
+ 
+ The `anaFemtoLambda_4He` entry supports candidate persistence and replay through

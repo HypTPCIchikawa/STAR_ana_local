@@ -1,0 +1,382 @@
+[
+  {
+    "id": "ep1_mergingOn_early_00",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_ep/config/mainconf/main_ep1_mergingOn.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/epd_early81_20261124_001/period_trees/early_period_00.root",
+    "n": 91691355,
+    "bytes": 22338721320,
+    "mtime_ns": 1795802431457430997,
+    "configSha256": "22aee4aff64d66b99d49fd18b06111480828aa2c4ef7793d136c553f63f57942"
+  },
+  {
+    "id": "ep1_mergingOn_early_01",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_ep/config/mainconf/main_ep1_mergingOn.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/epd_early81_20261124_001/period_trees/early_period_01.root",
+    "n": 91976922,
+    "bytes": 22460322887,
+    "mtime_ns": 1795806640393009165,
+    "configSha256": "22aee4aff64d66b99d49fd18b06111480828aa2c4ef7793d136c553f63f57942"
+  },
+  {
+    "id": "ep1_mergingOn_early_02",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_ep/config/mainconf/main_ep1_mergingOn.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/epd_early81_20261124_001/period_trees/early_period_02.root",
+    "n": 50487721,
+    "bytes": 12316282122,
+    "mtime_ns": 1795809044816591326,
+    "configSha256": "22aee4aff64d66b99d49fd18b06111480828aa2c4ef7793d136c553f63f57942"
+  },
+  {
+    "id": "ep8_mergingOn_early_00",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_ep/config/mainconf/main_ep8_mergingOn.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/epd_early81_20261124_001/period_trees/early_period_00.root",
+    "n": 91691355,
+    "bytes": 22338721320,
+    "mtime_ns": 1795802431457430997,
+    "configSha256": "e3a2b451b0301b8b8e11ff7a7a9d8e05f576d0426e9ba800b931cfe2aa9f8f5e"
+  },
+  {
+    "id": "ep8_mergingOn_early_01",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_ep/config/mainconf/main_ep8_mergingOn.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/epd_early81_20261124_001/period_trees/early_period_01.root",
+    "n": 91976922,
+    "bytes": 22460322887,
+    "mtime_ns": 1795806640393009165,
+    "configSha256": "e3a2b451b0301b8b8e11ff7a7a9d8e05f576d0426e9ba800b931cfe2aa9f8f5e"
+  },
+  {
+    "id": "ep8_mergingOn_early_02",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_ep/config/mainconf/main_ep8_mergingOn.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/epd_early81_20261124_001/period_trees/early_period_02.root",
+    "n": 50487721,
+    "bytes": 12316282122,
+    "mtime_ns": 1795809044816591326,
+    "configSha256": "e3a2b451b0301b8b8e11ff7a7a9d8e05f576d0426e9ba800b931cfe2aa9f8f5e"
+  },
+  {
+    "id": "ep16_mergingOff_early_00",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_ep/config/mainconf/main_ep16_mergingOff.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/epd_early81_20261124_001/period_trees/early_period_00.root",
+    "n": 91691355,
+    "bytes": 22338721320,
+    "mtime_ns": 1795802431457430997,
+    "configSha256": "29c720d717e47c8555ad1049c29967088fb2e752657faab0949c634ffc68edce"
+  },
+  {
+    "id": "ep16_mergingOff_early_01",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_ep/config/mainconf/main_ep16_mergingOff.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/epd_early81_20261124_001/period_trees/early_period_01.root",
+    "n": 91976922,
+    "bytes": 22460322887,
+    "mtime_ns": 1795806640393009165,
+    "configSha256": "29c720d717e47c8555ad1049c29967088fb2e752657faab0949c634ffc68edce"
+  },
+  {
+    "id": "ep16_mergingOff_early_02",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_ep/config/mainconf/main_ep16_mergingOff.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/epd_early81_20261124_001/period_trees/early_period_02.root",
+    "n": 50487721,
+    "bytes": 12316282122,
+    "mtime_ns": 1795809044816591326,
+    "configSha256": "29c720d717e47c8555ad1049c29967088fb2e752657faab0949c634ffc68edce"
+  },
+  {
+    "id": "ep16_mergingOn_early_00",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_ep/config/mainconf/main_ep16_mergingOn.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/epd_early81_20261124_001/period_trees/early_period_00.root",
+    "n": 91691355,
+    "bytes": 22338721320,
+    "mtime_ns": 1795802431457430997,
+    "configSha256": "ef5265c7a9e0479d991bb6cba11aed8448deb8bd4330edfe46306b6a56a8a794"
+  },
+  {
+    "id": "ep16_mergingOn_early_01",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_ep/config/mainconf/main_ep16_mergingOn.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/epd_early81_20261124_001/period_trees/early_period_01.root",
+    "n": 91976922,
+    "bytes": 22460322887,
+    "mtime_ns": 1795806640393009165,
+    "configSha256": "ef5265c7a9e0479d991bb6cba11aed8448deb8bd4330edfe46306b6a56a8a794"
+  },
+  {
+    "id": "ep16_mergingOn_early_02",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_ep/config/mainconf/main_ep16_mergingOn.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/epd_early81_20261124_001/period_trees/early_period_02.root",
+    "n": 50487721,
+    "bytes": 12316282122,
+    "mtime_ns": 1795809044816591326,
+    "configSha256": "ef5265c7a9e0479d991bb6cba11aed8448deb8bd4330edfe46306b6a56a8a794"
+  },
+  {
+    "id": "ep32_mergingOff_early_00",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_ep/config/mainconf/main_ep32_mergingOff.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/epd_early81_20261124_001/period_trees/early_period_00.root",
+    "n": 91691355,
+    "bytes": 22338721320,
+    "mtime_ns": 1795802431457430997,
+    "configSha256": "602b0874ed3e9554434645727d247c051b0b0c34a345d75cfd688529a66a6282"
+  },
+  {
+    "id": "ep32_mergingOff_early_01",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_ep/config/mainconf/main_ep32_mergingOff.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/epd_early81_20261124_001/period_trees/early_period_01.root",
+    "n": 91976922,
+    "bytes": 22460322887,
+    "mtime_ns": 1795806640393009165,
+    "configSha256": "602b0874ed3e9554434645727d247c051b0b0c34a345d75cfd688529a66a6282"
+  },
+  {
+    "id": "ep32_mergingOff_early_02",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_ep/config/mainconf/main_ep32_mergingOff.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/epd_early81_20261124_001/period_trees/early_period_02.root",
+    "n": 50487721,
+    "bytes": 12316282122,
+    "mtime_ns": 1795809044816591326,
+    "configSha256": "602b0874ed3e9554434645727d247c051b0b0c34a345d75cfd688529a66a6282"
+  },
+  {
+    "id": "ep32_mergingOn_early_00",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_ep/config/mainconf/main_ep32_mergingOn.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/epd_early81_20261124_001/period_trees/early_period_00.root",
+    "n": 91691355,
+    "bytes": 22338721320,
+    "mtime_ns": 1795802431457430997,
+    "configSha256": "a1c6d1cdec585cd317070655730c41b7f51fc60dafd973c3ad474526b199f908"
+  },
+  {
+    "id": "ep32_mergingOn_early_01",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_ep/config/mainconf/main_ep32_mergingOn.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/epd_early81_20261124_001/period_trees/early_period_01.root",
+    "n": 91976922,
+    "bytes": 22460322887,
+    "mtime_ns": 1795806640393009165,
+    "configSha256": "a1c6d1cdec585cd317070655730c41b7f51fc60dafd973c3ad474526b199f908"
+  },
+  {
+    "id": "ep32_mergingOn_early_02",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_ep/config/mainconf/main_ep32_mergingOn.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/epd_early81_20261124_001/period_trees/early_period_02.root",
+    "n": 50487721,
+    "bytes": 12316282122,
+    "mtime_ns": 1795809044816591326,
+    "configSha256": "a1c6d1cdec585cd317070655730c41b7f51fc60dafd973c3ad474526b199f908"
+  },
+  {
+    "id": "mass_tight_old_00",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/method6_cut_study_20261127",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_mass/config/mainconf/main_mass_tight_old.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/auau3p85_anaFemtoLambda_4He_tree/run_periods20261118_001/group_00_runs_22158032_22160028.root",
+    "n": 91040515,
+    "bytes": 23079997172,
+    "mtime_ns": 1794993622733643342,
+    "configSha256": "51e09ce9004eb4ed6ac23ff78dcc30b4c96cfbe4fcdbb882e60305c73e146da6"
+  },
+  {
+    "id": "mass_tight_old_01",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/method6_cut_study_20261127",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_mass/config/mainconf/main_mass_tight_old.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/auau3p85_anaFemtoLambda_4He_tree/run_periods20261118_001/group_01_runs_22160028_22161010.root",
+    "n": 87421760,
+    "bytes": 22471581511,
+    "mtime_ns": 1794994954188134607,
+    "configSha256": "51e09ce9004eb4ed6ac23ff78dcc30b4c96cfbe4fcdbb882e60305c73e146da6"
+  },
+  {
+    "id": "mass_tight_old_02",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/method6_cut_study_20261127",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_mass/config/mainconf/main_mass_tight_old.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/auau3p85_anaFemtoLambda_4He_tree/run_periods20261118_001/group_02_runs_22161010_22161031.root",
+    "n": 87596220,
+    "bytes": 22613614704,
+    "mtime_ns": 1794996212992430431,
+    "configSha256": "51e09ce9004eb4ed6ac23ff78dcc30b4c96cfbe4fcdbb882e60305c73e146da6"
+  },
+  {
+    "id": "mass_tight_old_03",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/method6_cut_study_20261127",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_mass/config/mainconf/main_mass_tight_old.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/auau3p85_anaFemtoLambda_4He_tree/run_periods20261118_001/group_03_runs_22161031_22163011.root",
+    "n": 90818334,
+    "bytes": 23445940165,
+    "mtime_ns": 1794997551978610918,
+    "configSha256": "51e09ce9004eb4ed6ac23ff78dcc30b4c96cfbe4fcdbb882e60305c73e146da6"
+  },
+  {
+    "id": "mass_tight_old_04",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/method6_cut_study_20261127",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_mass/config/mainconf/main_mass_tight_old.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/auau3p85_anaFemtoLambda_4He_tree/run_periods20261118_001/group_04_runs_22163011_22163030.root",
+    "n": 91046915,
+    "bytes": 23287967636,
+    "mtime_ns": 1794998782420959083,
+    "configSha256": "51e09ce9004eb4ed6ac23ff78dcc30b4c96cfbe4fcdbb882e60305c73e146da6"
+  },
+  {
+    "id": "mass_tight_old_05",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/method6_cut_study_20261127",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_mass/config/mainconf/main_mass_tight_old.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/auau3p85_anaFemtoLambda_4He_tree/run_periods20261118_001/group_05_runs_22163030_22164009.root",
+    "n": 90505160,
+    "bytes": 23215429451,
+    "mtime_ns": 1794999974777351467,
+    "configSha256": "51e09ce9004eb4ed6ac23ff78dcc30b4c96cfbe4fcdbb882e60305c73e146da6"
+  },
+  {
+    "id": "mass_tight_old_06",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/method6_cut_study_20261127",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_mass/config/mainconf/main_mass_tight_old.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/auau3p85_anaFemtoLambda_4He_tree/run_periods20261118_001/group_06_runs_22164009_22164031.root",
+    "n": 93673595,
+    "bytes": 23924088071,
+    "mtime_ns": 1795001460537961326,
+    "configSha256": "51e09ce9004eb4ed6ac23ff78dcc30b4c96cfbe4fcdbb882e60305c73e146da6"
+  },
+  {
+    "id": "mass_tight_old_07",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/method6_cut_study_20261127",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_mass/config/mainconf/main_mass_tight_old.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/auau3p85_anaFemtoLambda_4He_tree/run_periods20261118_001/group_07_runs_22164031_22165015.root",
+    "n": 88960957,
+    "bytes": 22804368082,
+    "mtime_ns": 1795002653780822734,
+    "configSha256": "51e09ce9004eb4ed6ac23ff78dcc30b4c96cfbe4fcdbb882e60305c73e146da6"
+  },
+  {
+    "id": "mass_tight_old_08",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/method6_cut_study_20261127",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_mass/config/mainconf/main_mass_tight_old.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/auau3p85_anaFemtoLambda_4He_tree/run_periods20261118_001/group_08_runs_22165015_22165035.root",
+    "n": 90741888,
+    "bytes": 23229331839,
+    "mtime_ns": 1795003774547751026,
+    "configSha256": "51e09ce9004eb4ed6ac23ff78dcc30b4c96cfbe4fcdbb882e60305c73e146da6"
+  },
+  {
+    "id": "mass_tight_old_09",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/method6_cut_study_20261127",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_mass/config/mainconf/main_mass_tight_old.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/auau3p85_anaFemtoLambda_4He_tree/run_periods20261118_001/group_09_runs_22165035_22166030.root",
+    "n": 90789339,
+    "bytes": 23197860285,
+    "mtime_ns": 1795004901433945376,
+    "configSha256": "51e09ce9004eb4ed6ac23ff78dcc30b4c96cfbe4fcdbb882e60305c73e146da6"
+  },
+  {
+    "id": "mass_tight_old_10",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/method6_cut_study_20261127",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_mass/config/mainconf/main_mass_tight_old.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/auau3p85_anaFemtoLambda_4He_tree/run_periods20261118_001/group_10_runs_22166030_22167011.root",
+    "n": 91257378,
+    "bytes": 23291314979,
+    "mtime_ns": 1795006225721979029,
+    "configSha256": "51e09ce9004eb4ed6ac23ff78dcc30b4c96cfbe4fcdbb882e60305c73e146da6"
+  },
+  {
+    "id": "mass_tight_old_11",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/method6_cut_study_20261127",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_mass/config/mainconf/main_mass_tight_old.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/auau3p85_anaFemtoLambda_4He_tree/run_periods20261118_001/group_11_runs_22167011_22169003.root",
+    "n": 90867761,
+    "bytes": 23178843778,
+    "mtime_ns": 1795007385266120528,
+    "configSha256": "51e09ce9004eb4ed6ac23ff78dcc30b4c96cfbe4fcdbb882e60305c73e146da6"
+  },
+  {
+    "id": "mass_tight_old_12",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/method6_cut_study_20261127",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_mass/config/mainconf/main_mass_tight_old.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/auau3p85_anaFemtoLambda_4He_tree/run_periods20261118_001/group_12_runs_22169003_22170008.root",
+    "n": 90866756,
+    "bytes": 23202615298,
+    "mtime_ns": 1795008489288295435,
+    "configSha256": "51e09ce9004eb4ed6ac23ff78dcc30b4c96cfbe4fcdbb882e60305c73e146da6"
+  },
+  {
+    "id": "mass_tight_old_13",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/method6_cut_study_20261127",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_mass/config/mainconf/main_mass_tight_old.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/auau3p85_anaFemtoLambda_4He_tree/run_periods20261118_001/group_13_runs_22170008_22171031.root",
+    "n": 92194024,
+    "bytes": 23512584777,
+    "mtime_ns": 1795009587073659078,
+    "configSha256": "51e09ce9004eb4ed6ac23ff78dcc30b4c96cfbe4fcdbb882e60305c73e146da6"
+  },
+  {
+    "id": "mass_tight_old_14",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/method6_cut_study_20261127",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_mass/config/mainconf/main_mass_tight_old.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/auau3p85_anaFemtoLambda_4He_tree/run_periods20261118_001/group_14_runs_22171031_22173003.root",
+    "n": 92970453,
+    "bytes": 23698650794,
+    "mtime_ns": 1795010760902204278,
+    "configSha256": "51e09ce9004eb4ed6ac23ff78dcc30b4c96cfbe4fcdbb882e60305c73e146da6"
+  },
+  {
+    "id": "mass_tight_old_15",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/method6_cut_study_20261127",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_mass/config/mainconf/main_mass_tight_old.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/auau3p85_anaFemtoLambda_4He_tree/run_periods20261118_001/group_15_runs_22173003_22173023.root",
+    "n": 93455508,
+    "bytes": 23822371527,
+    "mtime_ns": 1795011906724650265,
+    "configSha256": "51e09ce9004eb4ed6ac23ff78dcc30b4c96cfbe4fcdbb882e60305c73e146da6"
+  },
+  {
+    "id": "mass_tight_old_16",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/method6_cut_study_20261127",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_mass/config/mainconf/main_mass_tight_old.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/auau3p85_anaFemtoLambda_4He_tree/run_periods20261118_001/group_16_runs_22173024_22174047.root",
+    "n": 89528409,
+    "bytes": 22780847618,
+    "mtime_ns": 1795013124098526487,
+    "configSha256": "51e09ce9004eb4ed6ac23ff78dcc30b4c96cfbe4fcdbb882e60305c73e146da6"
+  },
+  {
+    "id": "mass_tight_old_17",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/method6_cut_study_20261127",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_mass/config/mainconf/main_mass_tight_old.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/auau3p85_anaFemtoLambda_4He_tree/run_periods20261118_001/group_17_runs_22174047_22175010.root",
+    "n": 91589405,
+    "bytes": 23346975131,
+    "mtime_ns": 1795014373282584038,
+    "configSha256": "51e09ce9004eb4ed6ac23ff78dcc30b4c96cfbe4fcdbb882e60305c73e146da6"
+  },
+  {
+    "id": "mass_tight_old_18",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/method6_cut_study_20261127",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_mass/config/mainconf/main_mass_tight_old.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/auau3p85_anaFemtoLambda_4He_tree/run_periods20261118_001/group_18_runs_22175010_22177006.root",
+    "n": 93329021,
+    "bytes": 23825675428,
+    "mtime_ns": 1795015641031448488,
+    "configSha256": "51e09ce9004eb4ed6ac23ff78dcc30b4c96cfbe4fcdbb882e60305c73e146da6"
+  },
+  {
+    "id": "mass_tight_old_19",
+    "project": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/method6_cut_study_20261127",
+    "config": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/configs_mass/config/mainconf/main_mass_tight_old.yaml",
+    "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/auau3p85_anaFemtoLambda_4He_tree/run_periods20261118_001/group_19_runs_22177006_22179022.root",
+    "n": 90794489,
+    "bytes": 23174130710,
+    "mtime_ns": 1795016876497514681,
+    "configSha256": "51e09ce9004eb4ed6ac23ff78dcc30b4c96cfbe4fcdbb882e60305c73e146da6"
+  }
+]

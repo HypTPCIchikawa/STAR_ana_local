@@ -1,0 +1,11 @@
+{
+  "phase": "blocked_input_counts",
+  "utc": "2026-12-06T12:46:10.329370+00:00",
+  "cut": "moderate",
+  "period": 6,
+  "missing": [
+    "moderate_06_101",
+    "moderate_06_112"
+  ],
+  "error": "moderate_06: 2 incomplete original input shards"
+}

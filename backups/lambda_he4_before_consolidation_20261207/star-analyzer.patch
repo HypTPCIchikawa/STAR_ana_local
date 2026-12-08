@@ -1,0 +1,3665 @@
+diff --git a/.gitignore b/.gitignore
+index bdfeb46..e3455f6 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -86,6 +86,10 @@ job/run/*_*.condor
+ job/run/*_*.csh
+ job/run/*_*.list
+ 
++# SUMS job submission sandbox bundles
++/job/run/*.package/
++/job/run/*.zip
++
+ # legacy SUMS patterns (kept for reference)
+ job/run/phi_analysis_run_ana*
+ job/run/joblist_run_ana_Phi_forrun.xml
+diff --git a/AGENTS.md b/AGENTS.md
+index 1ec425f..5441729 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -23,6 +23,7 @@ These are in `docs/ai/AGENT_RULES.md` in full. They are repeated here because ea
+ after a defect reached the farm.
+ 
+ - **Do not modify, create or delete repository files without explicit prior approval.**
++- **Update both `Todo/` and the dated `analysisnote/YYYYMMDD/summaryYYYYMMDD.md` during each analysis or analysis-operations session.**
+ - **A value the analysis needs arrives as an argument, not through the environment.** The
+   environment may override for local convenience; it may not supply. A batch job exports nothing.
+ - **Never continue with a default when a configuration cannot be read.** A job that cannot find its
+diff --git a/StMaker/common/FemtoLambdaLegacy.cxx b/StMaker/common/FemtoLambdaLegacy.cxx
+index b2c047a..4399871 100644
+--- a/StMaker/common/FemtoLambdaLegacy.cxx
++++ b/StMaker/common/FemtoLambdaLegacy.cxx
+@@ -29,6 +29,11 @@
+ #include <set>
+ 
+ namespace {
++const char* const kHe4LowYMassNames[]={
++  "hKstarMassVsCentSE_lambda_he4_YLabBelow",
++  "hKstarMassVsCentME_lambda_he4_YLabBelow"
++};
++
+ const char* const kSpecies[] = {"deuteron", "triton", "he3", "he4"};
+ const char* const kLegacy[] = {"d", "t", "3He", "4He"};
+ const char* const kMassKey[] = {"Deuteron", "Triton", "He3", "He4"};
+@@ -167,7 +172,7 @@ FemtoLambdaLegacy::FemtoLambdaLegacy()
+       mReplayFieldKilogauss(0),
+       mSpeciesIndex(-1), mHe3ControlEnabled(false), mMean(0), mWindow(0),
+       mOuterFactor(0), mFieldTesla(0), mRadiusMeters(0),
+-      mMergingIncludePion(false), mHe4RapiditySplitEnabled(false), mHe4RapidityBinningEnabled(false),
++      mMergingIncludePion(false), mHe4RapiditySplitEnabled(false), mHe4RapidityMassEnabled(false), mHe4RapidityBinningEnabled(false),
+       mPairRapiditySplitEnabled(false),
+       mPairEventPlaneSplitEnabled(false),
+       mMergingTpcHalfLengthCm(0), mMergingRadiusToleranceCm(0), mHe4RapidityThreshold(0),
+@@ -617,6 +622,24 @@ bool FemtoLambdaLegacy::ValidateHistograms(std::ostream& diagnostics) {
+     Need(*mRoot,"hLambda_PtVsYLab_signal");
+     Need(*mRoot,"hLambdaProton_PtVsYLab_signal");
+     Need(*mRoot,"hLambdaPion_PtVsYLab_signal");
++    mHe4RapidityMassEnabled=mRoot->HasHistogram(kHe4LowYMassNames[0]) ||
++                            mRoot->HasHistogram(kHe4LowYMassNames[1]);
++    if(mHe4RapidityMassEnabled) {
++      if(mProducerQaOnly || !mHe4RapiditySplitEnabled)
++        throw std::runtime_error("He4 low-Y mass histograms require pairing with he4RapiditySplit");
++      const char* referenceKeys[]={"hKstarSEVsCent_lambda_he4","hKstarMEVsCent_lambda_he4"};
++      const char* massKeys[]={"hKstarMass_4He_CentBin0","hKstarMass_Mixed_4He_CentBin0"};
++      for(int mode=0;mode<2;++mode) {
++        const TH3* hist=dynamic_cast<TH3*>(mRoot->Get(kHe4LowYMassNames[mode]));
++        const TH2* cent=dynamic_cast<TH2*>(mRoot->Get(referenceKeys[mode]));
++        const TH2* mass=dynamic_cast<TH2*>(mNuclear->Get(massKeys[mode]));
++        if(!hist || !cent || !mass ||
++           !SameAxis(*hist->GetXaxis(),*cent->GetXaxis()) ||
++           !SameAxis(*hist->GetYaxis(),*mass->GetYaxis()) ||
++           !SameAxis(*hist->GetZaxis(),*cent->GetYaxis()))
++          throw std::runtime_error(std::string("Missing/invalid He4 low-Y mass spectrum: ")+kHe4LowYMassNames[mode]);
++      }
++    }
+     if(!mProducerQaOnly) {
+     if(mHe4RapiditySplitEnabled) {
+       const char* massSuffix[]={"","_signal","_leftSB","_rightSB"};
+@@ -881,7 +904,7 @@ int FemtoLambdaLegacy::He4LabRapidityRegion(double yLab) const {
+ }
+ 
+ void FemtoLambdaLegacy::FillHe4RapiditySplit(const FemtoCandidate& nucleus,double kstar,
+-    int cent9,bool mixed,const std::string& massSuffix) {
++    int cent9,bool mixed,const std::string& massSuffix,double lambdaMass) {
+   if(!mHe4RapiditySplitEnabled || nucleus.speciesKey!="he4") return;
+   const TLorentzVector p4=nucleus.P4();
+   if(!std::isfinite(p4.E()) || !std::isfinite(p4.Pz()) || p4.E()<=std::fabs(p4.Pz())) return;
+@@ -889,6 +912,8 @@ void FemtoLambdaLegacy::FillHe4RapiditySplit(const FemtoCandidate& nucleus,doubl
+   if(!side) return;
+   const std::string stem="hKstar"+std::string(mixed?"ME":"SE");
+   const std::string channel="_lambda_he4"+massSuffix+(side<0?"_YLabBelow":"_YLabAbove");
++  if(mHe4RapidityMassEnabled && side<0 && massSuffix.empty())
++    mRoot->Fill(kHe4LowYMassNames[mixed?1:0],kstar,lambdaMass,cent9);
+   mRoot->Fill((stem+channel).c_str(),kstar);
+   mRoot->Fill((stem+"VsCent"+channel).c_str(),kstar,cent9);
+ }
+@@ -1376,7 +1401,7 @@ bool FemtoLambdaLegacy::FillPairHistograms(const FemtoCandidate& l,const FemtoCa
+   mRoot->Fill(("hKstar"+mode+"VsCent_"+channel).c_str(),kstar,cent9);
+   FillPairEventPlane(species,kstar,cent9,mixed,"");
+   if(species=="he4" && selectedNuclearType==3) {
+-    FillHe4RapiditySplit(n,kstar,cent9,mixed,"");
++    FillHe4RapiditySplit(n,kstar,cent9,mixed,"",l.reso.invMass);
+     FillHe4RapidityBinning(n,kstar,cent9,mixed,"");
+     FillHe4PairRapidity(pair,kstar,cent9,mixed,"");
+   }
+@@ -1394,7 +1419,7 @@ bool FemtoLambdaLegacy::FillPairHistograms(const FemtoCandidate& l,const FemtoCa
+   mRoot->Fill(("hKstar"+mode+"VsCent_"+channel+canonical[region]).c_str(),kstar,cent9);
+   FillPairEventPlane(species,kstar,cent9,mixed,canonical[region]);
+   if(species=="he4" && selectedNuclearType==3) {
+-    FillHe4RapiditySplit(n,kstar,cent9,mixed,canonical[region]);
++    FillHe4RapiditySplit(n,kstar,cent9,mixed,canonical[region],l.reso.invMass);
+     FillHe4RapidityBinning(n,kstar,cent9,mixed,canonical[region]);
+     FillHe4PairRapidity(pair,kstar,cent9,mixed,canonical[region]);
+   }
+diff --git a/StMaker/common/FemtoLambdaLegacy.h b/StMaker/common/FemtoLambdaLegacy.h
+index 4ffc5b9..8a4b0a2 100644
+--- a/StMaker/common/FemtoLambdaLegacy.h
++++ b/StMaker/common/FemtoLambdaLegacy.h
+@@ -111,7 +111,7 @@ class FemtoLambdaLegacy {
+                                      const TVector3&);
+   int He4LabRapidityRegion(double yLab) const;
+   void FillHe4RapiditySplit(const FemtoCandidate&, double kstar, int cent9, bool mixed,
+-                           const std::string& massSuffix);
++                           const std::string& massSuffix, double lambdaMass);
+   void FillHe4RapidityBinning(const FemtoCandidate&, double kstar, int cent9, bool mixed,
+                              const std::string& massSuffix);
+   void FillHe4PairRapidity(const TLorentzVector&, double kstar, int cent9, bool mixed,
+@@ -139,7 +139,7 @@ class FemtoLambdaLegacy {
+   bool mHe3ControlEnabled;
+   std::vector<int> mPairSpeciesIndices;
+   double mMean, mWindow, mOuterFactor, mFieldTesla, mRadiusMeters;
+-  bool mMergingIncludePion, mHe4RapiditySplitEnabled, mHe4RapidityBinningEnabled;
++  bool mMergingIncludePion, mHe4RapiditySplitEnabled, mHe4RapidityMassEnabled, mHe4RapidityBinningEnabled;
+   bool mPairRapiditySplitEnabled;
+   bool mPairEventPlaneSplitEnabled;
+   double mMergingTpcHalfLengthCm, mMergingRadiusToleranceCm, mHe4RapidityThreshold;
+diff --git a/common/macro/checkHistAnaFemtoLambda.C b/common/macro/checkHistAnaFemtoLambda.C
+index 5cfd642..c409250 100644
+--- a/common/macro/checkHistAnaFemtoLambda.C
++++ b/common/macro/checkHistAnaFemtoLambda.C
+@@ -3,9 +3,12 @@
+ #include "TFile.h"
+ #include "TH1.h"
+ #include "TH2.h"
++#include "TH3.h"
+ #include "TLegend.h"
+ #include "TLatex.h"
+ #include "TNamed.h"
++#include "TParameter.h"
++#include "TObjString.h"
+ #include "TMath.h"
+ #include "TGraphErrors.h"
+ #include "TString.h"
+@@ -14,6 +17,7 @@
+ #include "cuts/FemtoConfig.h"
+ #include <iostream>
+ #include <string>
++#include <vector>
+ 
+ namespace FemtoLambdaQa {
+ TH2* SumMass(TFile& file, const TString& pattern, const char* name, Int_t first, Int_t last) {
+@@ -152,6 +156,225 @@ Int_t DrawPairMt(TCanvas& canvas, TFile& file, const TString& shortName,
+   }
+   return 0;
+ }
++
++Int_t CheckHe4RapiditySplit(TFile& file, const TString& channel,
++                           const std::string& species, Double_t& threshold) {
++  if (species != "he4") return 0;
++  const char* regions[] = {"", "_signal", "_leftSB", "_rightSB"};
++  const char* sides[] = {"_YLabBelow", "_YLabAbove"};
++  Int_t present = 0;
++  TH1* reference = dynamic_cast<TH1*>(file.Get("hKstarSE_" + channel));
++  TH2* referenceCent = dynamic_cast<TH2*>(file.Get("hKstarSEVsCent_" + channel));
++  for (Int_t mixed = 0; mixed < 2; ++mixed) {
++    const TString prefix = mixed ? "hKstarME" : "hKstarSE";
++    for (Int_t region = 0; region < 4; ++region)
++      for (Int_t side = 0; side < 2; ++side)
++        for (Int_t dimension = 1; dimension <= 2; ++dimension) {
++          const TString name = prefix + (dimension == 2 ? "VsCent_" : "_")
++              + channel + regions[region] + sides[side];
++          TObject* object = file.Get(name);
++          if (!object) continue;
++          ++present;
++          TH1* histogram = dynamic_cast<TH1*>(object);
++          TH2* histogramCent = dynamic_cast<TH2*>(object);
++          if (!histogram || histogram->GetDimension() != dimension || !reference
++              || !SameAxis(*reference->GetXaxis(), *histogram->GetXaxis())
++              || (dimension == 2 && (!histogramCent || !referenceCent
++                  || !SameAxis(*referenceCent->GetYaxis(), *histogramCent->GetYaxis())))) {
++            std::cerr << "ERROR: incompatible He4 lab-rapidity histogram " << name << std::endl;
++            return -1;
++          }
++        }
++  }
++  TParameter<double>* cut = dynamic_cast<TParameter<double>*>(
++      file.Get("he4RapiditySplitYLabThreshold"));
++  if (present == 0 && !cut) return 0;
++  if (present != 32 || !cut || !TMath::Finite(cut->GetVal())) {
++    std::cerr << "ERROR: incomplete He4 lab-rapidity histogram/threshold contract ("
++              << present << "/32)" << std::endl;
++    return -1;
++  }
++  threshold = cut->GetVal();
++  return 1;
++}
++
++Int_t DrawHe4RapiditySplit(TCanvas& canvas, TFile& file, const TString& channel,
++                          Int_t first, Int_t last, Int_t rebin, Double_t threshold,
++                          const char* outputPdf) {
++  const char* regions[] = {"", "_signal", "_leftSB", "_rightSB"};
++  const char* labels[] = {"full mass", "signal", "left sideband", "right sideband"};
++  const char* sides[] = {"_YLabBelow", "_YLabAbove"};
++  const char* signs[] = {"<", ">"};
++  for (Int_t region = 0; region < 4; ++region) {
++    canvas.Clear(); canvas.Divide(2, 2);
++    TH1* projections[4] = {0, 0, 0, 0};
++    for (Int_t side = 0; side < 2; ++side)
++      for (Int_t mixed = 0; mixed < 2; ++mixed) {
++        const Int_t pad = 2 * side + mixed;
++        const TString prefix = mixed ? "hKstarMEVsCent_" : "hKstarSEVsCent_";
++        TH2* source = dynamic_cast<TH2*>(file.Get(prefix + channel + regions[region] + sides[side]));
++        if (!source) {
++          for (Int_t i = 0; i < 4; ++i) delete projections[i];
++          return 1;
++        }
++        source->GetXaxis()->UnZoom();
++        projections[pad] = source->ProjectionX(
++            TString::Format("qaHe4Y_%d_%d", region, pad),
++            source->GetYaxis()->FindBin(first), source->GetYaxis()->FindBin(last), "e");
++        projections[pad]->SetDirectory(0);
++        projections[pad]->Rebin(rebin);
++        projections[pad]->SetStats(kFALSE);
++        projections[pad]->SetTitle(TString::Format(
++            "%s, ^{4}He Y_{Lab} %s %.3f, %s, cent9 %d-%d;k* (GeV/c);Raw pairs",
++            mixed ? "ME" : "SE", signs[side], threshold, labels[region], first, last));
++        projections[pad]->SetLineColor(mixed ? kRed + 1 : kBlack);
++        canvas.cd(pad + 1); projections[pad]->Draw("E1");
++      }
++    canvas.Print(outputPdf);
++    for (Int_t i = 0; i < 4; ++i) delete projections[i];
++  }
++  return 0;
++}
++
++Int_t CheckEpdQa(TFile& file, TH1* histograms[3]) {
++  if (!file.Get("FemtoEpdEventPlaneDefinition")) return 0;
++  const char* names[] = {"hEpdPsi1VsCent", "hEpdMixingBinVsCent", "hEpdStatus"};
++  const Int_t dimensions[] = {2, 2, 1};
++  const Int_t bins[] = {72, 8, 16};
++  const Double_t low[] = {-TMath::Pi(), -0.5, -0.5};
++  const Double_t high[] = {TMath::Pi(), 7.5, 15.5};
++  for (Int_t i = 0; i < 3; ++i) {
++    histograms[i] = dynamic_cast<TH1*>(file.Get(names[i]));
++    if (!histograms[i] || histograms[i]->GetDimension() != dimensions[i]
++        || histograms[i]->GetXaxis()->GetNbins() != bins[i]
++        || histograms[i]->GetXaxis()->GetXmin() != low[i]
++        || histograms[i]->GetXaxis()->GetXmax() != high[i]
++        || (i < 2 && histograms[i]->GetYaxis()->GetNbins() != 9)) {
++      std::cerr << "ERROR: incompatible EPD QA histogram " << names[i] << std::endl;
++      return -1;
++    }
++  }
++  return 1;
++}
++
++Int_t CheckPairRapidity(TFile& file, const TString& channel, const std::string& species) {
++  if (species != "he4") return 0;
++  const char* regions[] = {"", "_signal", "_leftSB", "_rightSB"};
++  Int_t present = 0;
++  TParameter<int>* bins = dynamic_cast<TParameter<int>*>(file.Get("he4PairRapidityLabNBins"));
++  TParameter<double>* low = dynamic_cast<TParameter<double>*>(file.Get("he4PairRapidityLabMin"));
++  TParameter<double>* high = dynamic_cast<TParameter<double>*>(file.Get("he4PairRapidityLabMax"));
++  TH2* reference = dynamic_cast<TH2*>(file.Get("hKstarSEVsCent_" + channel));
++  for (Int_t mixed = 0; mixed < 2; ++mixed) for (Int_t region = 0; region < 4; ++region) {
++    const TString key = TString("hKstar") + (mixed ? "ME" : "SE")
++        + "VsPairYVsCent_" + channel + regions[region];
++    TObject* object = file.Get(key);
++    if (!object) continue;
++    ++present;
++    TH3D* h = dynamic_cast<TH3D*>(object);
++    if (!h || !reference || !bins || !low || !high || bins->GetVal() <= 0
++        || !TMath::Finite(low->GetVal()) || !TMath::Finite(high->GetVal())
++        || low->GetVal() >= high->GetVal()
++        || !SameAxis(*h->GetXaxis(), *reference->GetXaxis())
++        || !SameAxis(*h->GetZaxis(), *reference->GetYaxis())
++        || h->GetYaxis()->GetNbins() != bins->GetVal()
++        || h->GetYaxis()->GetXmin() != low->GetVal()
++        || h->GetYaxis()->GetXmax() != high->GetVal()) {
++      std::cerr << "ERROR: incompatible pair-rapidity histogram/metadata " << key << std::endl;
++      return -1;
++    }
++  }
++  if (!present && !bins && !low && !high && !file.Get("FemtoHe4PairRapiditySplitDefinition")) return 0;
++  if (present != 8 || !file.Get("FemtoHe4PairRapiditySplitDefinition")) {
++    std::cerr << "ERROR: incomplete pair-rapidity histogram contract " << present << "/8" << std::endl;
++    return -1;
++  }
++  return 1;
++}
++
++// Adjacent rapidity bins are merged by specifying a wider inclusive bin range.
++// The returned raw k* projection belongs to the caller; flow bins are selectable.
++TH1* ProjectPairRapidity(TH3& source, const char* name, Int_t yFirst, Int_t yLast,
++                        Int_t centFirst, Int_t centLast) {
++  if (yFirst < 0 || yFirst > yLast || yLast > source.GetNbinsY() + 1
++      || centFirst < 0 || centLast > 8 || centFirst > centLast) return 0;
++  // Native ROOT 5 projection treats (0,0) as the complete axis and can
++  // inherit a display zoom. Construct the full X axis without changing source.
++  const TAxis& xAxis = *source.GetXaxis();
++  TH1D* h = xAxis.GetXbins()->GetSize()
++      ? new TH1D(name, source.GetTitle(), xAxis.GetNbins(), xAxis.GetXbins()->GetArray())
++      : new TH1D(name, source.GetTitle(), xAxis.GetNbins(), xAxis.GetXmin(), xAxis.GetXmax());
++  h->SetDirectory(0); h->Sumw2();
++  h->GetXaxis()->SetTitle(xAxis.GetTitle()); h->GetYaxis()->SetTitle("Raw pairs");
++  Double_t entries = 0;
++  for (Int_t x = 0; x <= source.GetNbinsX() + 1; ++x) {
++    Double_t content = 0, variance = 0;
++    for (Int_t y = yFirst; y <= yLast; ++y)
++      for (Int_t z = source.GetZaxis()->FindBin(centFirst);
++           z <= source.GetZaxis()->FindBin(centLast); ++z) {
++        const Int_t cell = source.GetBin(x, y, z);
++        const Double_t count = source.GetBinContent(cell);
++        content += count;
++        variance += source.GetSumw2N() ? source.GetSumw2()->At(cell) : TMath::Abs(count);
++      }
++    h->SetBinContent(x, content); h->SetBinError(x, TMath::Sqrt(variance));
++    entries += content;
++  }
++  h->SetEntries(entries);
++  return h;
++}
++
++Int_t DrawPairRapidity(TCanvas& canvas, TFile& file, const TString& channel,
++                      Int_t first, Int_t last, Int_t rebin, const char* outputPdf) {
++  const char* regions[] = {"", "_signal", "_leftSB", "_rightSB"};
++  const char* labels[] = {"full mass", "signal", "left sideband", "right sideband"};
++  for (Int_t region = 0; region < 4; ++region) for (Int_t mixed = 0; mixed < 2; ++mixed) {
++    TH3* source = dynamic_cast<TH3*>(file.Get(TString("hKstar") + (mixed ? "ME" : "SE")
++        + "VsPairYVsCent_" + channel + regions[region]));
++    if (!source) return 1;
++    const Int_t n = source->GetNbinsY();
++    // Keep the PDF canvas dimensions fixed and show at most six readable panels.
++    for (Int_t start = 1; start <= n; start += 6) {
++    canvas.Clear(); canvas.Divide(2, 3);
++    std::vector<TH1*> projections(n, 0);
++    for (Int_t bin = start; bin <= n && bin < start + 6; ++bin) {
++      projections[bin - 1] = ProjectPairRapidity(*source,
++          TString::Format("qaPairY_%d_%d_%d", region, mixed, bin), bin, bin, first, last);
++      if (!projections[bin - 1]) {
++        for (Int_t i = 0; i < n; ++i) delete projections[i];
++        return 1;
++      }
++      TH1* h = projections[bin - 1]; h->Rebin(rebin); h->SetStats(kFALSE);
++      h->SetTitle(TString::Format("%s %s, %.2f #leq Y_{pair,Lab} < %.2f;k* (GeV/c);Raw pairs",
++          mixed ? "ME" : "SE", labels[region], source->GetYaxis()->GetBinLowEdge(bin),
++          source->GetYaxis()->GetBinUpEdge(bin)));
++      h->SetLineColor(mixed ? kRed + 1 : kBlack);
++      canvas.cd(bin - start + 1); h->Draw("E1");
++    }
++    canvas.Print(outputPdf);
++    for (Int_t i = 0; i < n; ++i) delete projections[i];
++    }
++    TH1* under = ProjectPairRapidity(*source, "qaPairY_under", 0, 0, first, last);
++    TH1* over = ProjectPairRapidity(*source, "qaPairY_over", n + 1, n + 1, first, last);
++    std::cout << "[QA pair rapidity] " << (mixed ? "ME " : "SE ") << labels[region]
++              << " cent9=" << first << "-" << last
++              << " stored Y-underflow=" << (under ? under->Integral(0, under->GetNbinsX()+1) : -1)
++              << " Y-overflow=" << (over ? over->Integral(0, over->GetNbinsX()+1) : -1) << std::endl;
++    delete under; delete over;
++  }
++  return 0;
++}
++
++void DrawEpdQa(TCanvas& canvas, TH1* histograms[3], const char* outputPdf) {
++  canvas.Clear(); canvas.Divide(2, 2);
++  for (Int_t i = 0; i < 3; ++i) {
++    canvas.cd(i + 1); histograms[i]->SetStats(kFALSE);
++    histograms[i]->Draw(i < 2 ? "COLZ" : "HIST");
++  }
++  canvas.cd(4);
++  Message("EP1 and EP8 controls use the same valid EPD events.");
++  canvas.Print(outputPdf);
++}
+ }
+ 
+ Int_t checkHistAnaFemtoLambda(const char* rootFile, const char* mainconf, const char* outputPdf) {
+@@ -194,6 +417,15 @@ Int_t checkHistAnaFemtoLambda(const char* rootFile, const char* mainconf, const
+   if (extensions < 0) { delete massSE; delete massME; return 1; }
+   const Int_t pairMt = FemtoLambdaQa::CheckPairMt(file, shortName);
+   if (pairMt < 0) { delete massSE; delete massME; return 1; }
++  Double_t yLabThreshold = 0;
++  const Int_t yLabSplit = FemtoLambdaQa::CheckHe4RapiditySplit(
++      file, base.name.c_str(), species, yLabThreshold);
++  if (yLabSplit < 0) { delete massSE; delete massME; return 1; }
++  const Int_t pairRapidity = FemtoLambdaQa::CheckPairRapidity(file, base.name.c_str(), species);
++  if (pairRapidity < 0) { delete massSE; delete massME; return 1; }
++  TH1* epdHistograms[3] = {0, 0, 0};
++  const Int_t epdQa = FemtoLambdaQa::CheckEpdQa(file, epdHistograms);
++  if (epdQa < 0) { delete massSE; delete massME; return 1; }
+   const TString outputDirectory = gSystem->DirName(outputPdf);
+   if (gSystem->mkdir(outputDirectory.Data(), kTRUE) != 0
+       && gSystem->AccessPathName(outputDirectory.Data())) {
+@@ -272,6 +504,14 @@ Int_t checkHistAnaFemtoLambda(const char* rootFile, const char* mainconf, const
+   }
+   if (result == 0 && pairMt)
+     result = FemtoLambdaQa::DrawPairMt(canvas, file, shortName, first, last, outputPdf);
++  if (result == 0 && yLabSplit)
++    result = FemtoLambdaQa::DrawHe4RapiditySplit(canvas, file, base.name.c_str(), first, last,
++                                               settings.cfRebinFactor, yLabThreshold, outputPdf);
++  if (result == 0 && epdQa)
++    FemtoLambdaQa::DrawEpdQa(canvas, epdHistograms, outputPdf);
++  if (result == 0 && pairRapidity)
++    result = FemtoLambdaQa::DrawPairRapidity(canvas, file, base.name.c_str(), first, last,
++                                           settings.cfRebinFactor, outputPdf);
+   canvas.Print(TString(outputPdf) + "]");
+   delete massSE; delete massME;
+   FileStat_t pdfInfo;
+diff --git a/config/analysis/analysis_info_auau3p85_anaFemtoLambda_4He_tree_method6.yaml b/config/analysis/analysis_info_auau3p85_anaFemtoLambda_4He_tree_method6.yaml
+new file mode 100644
+index 0000000..7a1208f
+--- /dev/null
++++ b/config/analysis/analysis_info_auau3p85_anaFemtoLambda_4He_tree_method6.yaml
+@@ -0,0 +1,27 @@
++analysis:
++  anaName: auau3p85_anaFemtoLambda_4He_tree_method6
++  baseAnaMacro: anaFemtoLambda_4He_tree
++  baseRunMacro: run_anaFemtoLambda_4He_tree
++  decayChannel: p+pi-
++  filesPerJob: 18
++  maxEvents: -1
++  mode: fxtmult
++  targetParticle: Lambda-he4
++  type: femto
++  logDir: log/auau3p85_anaFemtoLambda_4He_tree_method6
++  errDir: err/auau3p85_anaFemtoLambda_4He_tree_method6
++dataset:
++  collisionSystem: Au+Au
++  dataFormat: picoDst
++  dataQuality: production
++starTag:
++  collision: auau3p85
++  filenameFilter: st_physics
++  filenameNotFilter: adc
++  filetype: daq_reco_picoDst
++  libraryTag: SL24y
++  productionTag: P24iy
++  storage: local
++  stream: st_physics
++  triggerSets: production_3p85GeV_fixedTarget_2021
++  year: year2021
+diff --git a/config/cuts/kf/kf_auau3p85_lambda_method6_imp5.yaml b/config/cuts/kf/kf_auau3p85_lambda_method6_imp5.yaml
+new file mode 100644
+index 0000000..0028985
+--- /dev/null
++++ b/config/cuts/kf/kf_auau3p85_lambda_method6_imp5.yaml
+@@ -0,0 +1,38 @@
++schemaVersion: 2
++backend: finder_topo
++selectionProfile: lambda_imp5
++pidProfile: pico_nsigma
++imp5MinDCAProton: 0.7
++imp5MinDCAPion: 1.0
++imp5MaxPathLength: 100.0
++minNHitsFit: 15
++minNHitsRatio: 0.52
++useHftTracksOnly: false
++nSigmaProton: 3.0
++nSigmaPion: 3.0
++useTof: false
++strictTofPid: false
++cleanKaonsWithTof: false
++rejectBadCovariance: true
++maxPositionVariance: 100.0
++maxMomentumVariance: 1.0
++interfaceChiPrimaryCut: 3.0
++finderMaxDaughterDistance: 1.5
++finderLCut: 1.0
++finderChiPrimary2D: 3.0
++finderChi2Ndf2D: 10.0
++finderLdL2D: 3.0
++topoChi2NdfCut: 3.0
++applyLambdaGeometryCuts: true
++minMass: 1.05
++maxMass: 1.25
++maxMassError: -1.0
++maxChi2Ndf: -1.0
++maxTopoChi2Ndf: -1.0
++maxDaughterDistance: 0.5
++maxDistanceToPv: 0.5
++minDecayLength: -1.0
++minDecayLengthSignificance: -1.0
++minVertexLineSignificance: -1.0
++minCosPointing: 0.998
++reconstructAntiLambda: false
+diff --git a/config/cuts/kf/kf_auau3p85_lambda_method6_moderate.yaml b/config/cuts/kf/kf_auau3p85_lambda_method6_moderate.yaml
+new file mode 100644
+index 0000000..1ea3d56
+--- /dev/null
++++ b/config/cuts/kf/kf_auau3p85_lambda_method6_moderate.yaml
+@@ -0,0 +1,38 @@
++schemaVersion: 2
++backend: finder_topo
++selectionProfile: lambda_imp5
++pidProfile: pico_nsigma
++imp5MinDCAProton: 1.0
++imp5MinDCAPion: 2.0
++imp5MaxPathLength: 100.0
++minNHitsFit: 20
++minNHitsRatio: 0.52
++useHftTracksOnly: false
++nSigmaProton: 3.0
++nSigmaPion: 3.0
++useTof: false
++strictTofPid: false
++cleanKaonsWithTof: false
++rejectBadCovariance: true
++maxPositionVariance: 100.0
++maxMomentumVariance: 1.0
++interfaceChiPrimaryCut: 3.0
++finderMaxDaughterDistance: 1.5
++finderLCut: 1.0
++finderChiPrimary2D: 3.0
++finderChi2Ndf2D: 10.0
++finderLdL2D: 3.0
++topoChi2NdfCut: 3.0
++applyLambdaGeometryCuts: true
++minMass: 1.05
++maxMass: 1.25
++maxMassError: -1.0
++maxChi2Ndf: -1.0
++maxTopoChi2Ndf: -1.0
++maxDaughterDistance: 0.5
++maxDistanceToPv: 0.5
++minDecayLength: -1.0
++minDecayLengthSignificance: 7.0
++minVertexLineSignificance: -1.0
++minCosPointing: 0.998
++reconstructAntiLambda: false
+diff --git a/config/hist/hist_auau3p85_lambda_he4_method6_lowY.yaml b/config/hist/hist_auau3p85_lambda_he4_method6_lowY.yaml
+new file mode 100644
+index 0000000..06e9d1a
+--- /dev/null
++++ b/config/hist/hist_auau3p85_lambda_he4_method6_lowY.yaml
+@@ -0,0 +1,1294 @@
++axes:
++  Beta: &id026
++    nBins: 200
++    min: 0.0
++    max: 1.0
++  EtaAcceptance: &id025
++    nBins: 200
++    min: -5.0
++    max: 5.0
++  InvMassLambda: &id010
++    nBins: 200
++    min: 1.05
++    max: 1.25
++  Pt: &id011
++    nBins: 200
++    min: 0.0
++    max: 10.0
++  YLab: &id024
++    nBins: 200
++    min: -5.0
++    max: 5.0
++  Y: &id018
++    nBins: 100
++    min: -2.0
++    max: 2.0
++  DecayLength: &id017
++    nBins: 200
++    min: 0.0
++    max: 100.0
++  TransDecayLength: &id019
++    nBins: 200
++    min: 0.0
++    max: 50.0
++  Eta: &id012
++    nBins: 100
++    min: -2.5
++    max: 2.5
++  Phi: &id013
++    nBins: 100
++    min: -3.15
++    max: 3.15
++  DCA: &id014
++    nBins: 200
++    min: 0.0
++    max: 5.0
++  CosPointing: &id015
++    nBins: 100
++    min: 0.99
++    max: 1.01
++  Vz: &id001
++    nBins: 400
++    min: -300.0
++    max: 300.0
++  RefMult: &id002
++    nBins: 1000
++    min: 0.0
++    max: 1000.0
++  NSigmaY: &id016
++    nBins: 100
++    min: -5.0
++    max: 5.0
++  TofMatchMult: &id006
++    nBins: 500
++    min: 0.0
++    max: 500.0
++  Cent9: &id003
++    nBins: 9
++    min: -0.5
++    max: 8.5
++  Cent16: &id004
++    nBins: 16
++    min: -0.5
++    max: 15.5
++  RefMultWeight: &id005
++    nBins: 125
++    min: 0.5
++    max: 3.0
++  NCand: &id008
++    nBins: 200
++    min: 0.0
++    max: 200.0
++  NTracks: &id007
++    nBins: 500
++    min: 0.0
++    max: 2000.0
++  NLambdaPairs: &id009
++    nBins: 200
++    min: 0.0
++    max: 200.0
++  Kstar: &id023
++    nBins: 200
++    min: 0.0
++    max: 1.0
++  MixCounter: &id020
++    nBins: 15
++    min: -0.5
++    max: 14.5
++  Channel: &id021
++    nBins: 8
++    min: -0.5
++    max: 7.5
++  Significance: &id022
++    nBins: 200
++    min: 0
++    max: 100
++  EpdPsi1: &id027
++    nBins: 72
++    min: -3.141592653589793
++    max: 3.141592653589793
++  EpdMixingBin: &id028
++    nBins: 8
++    min: -0.5
++    max: 7.5
++  EpdStatus: &id029
++    nBins: 16
++    min: -0.5
++    max: 15.5
++  PairYLab: &id030
++    nBins: 10
++    min: -1.5
++    max: 0.5
++  EpdBin: &id031
++    nBins: 8
++    min: -0.5
++    max: 7.5
++  He4SingleYLab: &id032
++    nBins: 8
++    min: -1.0
++    max: 0.0
++histograms:
++  hVz:
++    axis: *id001
++    title: Primary Vertex Z;V_{z} [cm];Counts
++  hRefMult:
++    axis: *id002
++    title: RefMult;RefMult;Counts
++  hCentrality:
++    axis: *id003
++    title: Centrality bin (cent9);cent9 (0=70-80%%, 8=0-5%%);Counts
++  hCentralityRaw:
++    axis: *id003
++    title: Centrality bin before bin cut;cent9 (0=70-80%%, 8=0-5%%);Counts
++  hCentrality16:
++    axis: *id004
++    title: Centrality bin (cent16);cent16;Counts
++  hRefMultCorr:
++    axis: *id002
++    title: Corrected multiplicity;refMult_{corr};Counts
++  hRefMultWeight:
++    axis: *id005
++    title: StRefMultCorr event weight;weight;Counts
++  hRefMultVsNTOFMatch:
++    xAxis: *id006
++    yAxis: *id002
++    title: nBTOFMatch vs refMult (before pileup cut);nBTOFMatch;refMult
++  hRefMultVsNTOFMatchAfter:
++    xAxis: *id006
++    yAxis: *id002
++    title: nBTOFMatch vs refMult (after pileup cut);nBTOFMatch;refMult
++  hCentralityVsVz:
++    xAxis: *id001
++    yAxis: *id003
++    title: cent9 vs V_{z};V_{z} [cm];cent9 (0=70-80%%, 8=0-5%%)
++  hRawMult:
++    axis: *id002
++    title: Raw multiplicity (refmult/fxtmult);mult;Counts
++  hRawMult_vs_RefMultCorr:
++    xAxis: *id002
++    yAxis: *id002
++    title: rawMult vs refMult_{corr};refMult_{corr};rawMult
++  hRawMult_vs_Cent9:
++    xAxis: *id003
++    yAxis: *id002
++    title: rawMult vs cent9;cent9 (0=70-80%%, 8=0-5%%);rawMult
++  hRefMultCorr_vs_Cent9:
++    xAxis: *id003
++    yAxis: *id002
++    title: refMult_{corr} vs cent9;cent9 (0=70-80%%, 8=0-5%%);refMult_{corr}
++  hNTracks_vs_Cent9:
++    xAxis: *id003
++    yAxis: *id007
++    title: N_{tracks} vs cent9;cent9 (0=70-80%%, 8=0-5%%);N_{tracks}
++  hTofMatchMult_vs_Cent9:
++    xAxis: *id003
++    yAxis: *id006
++    title: nBTOFMatch vs cent9;cent9 (0=70-80%%, 8=0-5%%);nBTOFMatch
++  hNProtonCand_vs_Cent9:
++    xAxis: *id003
++    yAxis: *id008
++    title: N_{proton cand.} vs cent9;cent9 (0=70-80%%, 8=0-5%%);N_{p}
++  hNPionCand_vs_Cent9:
++    xAxis: *id003
++    yAxis: *id008
++    title: N_{#pi^{-} cand.} vs cent9;cent9 (0=70-80%%, 8=0-5%%);N_{#pi^{-}}
++  hNLambdaPairs_vs_Cent9:
++    xAxis: *id003
++    yAxis: *id009
++    title: KF-selected p#pi^{-} pairs vs cent9;cent9 (0=70-80%%, 8=0-5%%);N_{pairs}
++  hLambda_InvMass_vs_Cent9:
++    xAxis: *id003
++    yAxis: *id010
++    title: M_{p#pi^{-}} vs cent9;cent9 (0=70-80%%, 8=0-5%%);M_{p#pi^{-}} [GeV/c^{2}]
++  hLambda_InvMass_vs_RefMultCorr:
++    xAxis: *id002
++    yAxis: *id010
++    title: M_{p#pi^{-}} vs refMult_{corr};refMult_{corr};M_{p#pi^{-}} [GeV/c^{2}]
++  hLambda_InvMass_CentBin0:
++    axis: *id010
++    title: M_{p#pi^{-}} cent9=0 (70-80%%);M_{p#pi^{-}} [GeV/c^{2}];Counts
++  hLambda_InvMass_CentBin1:
++    axis: *id010
++    title: M_{p#pi^{-}} cent9=1 (60-70%%);M_{p#pi^{-}} [GeV/c^{2}];Counts
++  hLambda_InvMass_CentBin2:
++    axis: *id010
++    title: M_{p#pi^{-}} cent9=2 (50-60%%);M_{p#pi^{-}} [GeV/c^{2}];Counts
++  hLambda_InvMass_CentBin3:
++    axis: *id010
++    title: M_{p#pi^{-}} cent9=3 (40-50%%);M_{p#pi^{-}} [GeV/c^{2}];Counts
++  hLambda_InvMass_CentBin4:
++    axis: *id010
++    title: M_{p#pi^{-}} cent9=4 (30-40%%);M_{p#pi^{-}} [GeV/c^{2}];Counts
++  hLambda_InvMass_CentBin5:
++    axis: *id010
++    title: M_{p#pi^{-}} cent9=5 (20-30%%);M_{p#pi^{-}} [GeV/c^{2}];Counts
++  hLambda_InvMass_CentBin6:
++    axis: *id010
++    title: M_{p#pi^{-}} cent9=6 (10-20%%);M_{p#pi^{-}} [GeV/c^{2}];Counts
++  hLambda_InvMass_CentBin7:
++    axis: *id010
++    title: M_{p#pi^{-}} cent9=7 (5-10%%);M_{p#pi^{-}} [GeV/c^{2}];Counts
++  hLambda_InvMass_CentBin8:
++    axis: *id010
++    title: M_{p#pi^{-}} cent9=8 (0-5%%);M_{p#pi^{-}} [GeV/c^{2}];Counts
++  hLambda_InvMass:
++    axis: *id010
++    title: Lambda invariant mass (KF, unconstrained mass);M_{p#pi^{-}} [GeV/c^{2}];Counts
++  hLambda_Pt:
++    axis: *id011
++    title: Lambda p_{T};p_{T} [GeV/c];Counts
++  hLambda_Eta:
++    axis: *id012
++    title: 'Lambda #eta;#eta;Counts'
++  hLambda_Phi:
++    axis: *id013
++    title: 'Lambda #phi;#phi [rad];Counts'
++  hDCA12:
++    axis: *id014
++    title: 'DCA between p and #pi^{-} at V0;DCA [cm];Counts'
++  hDCAV0:
++    axis: *id014
++    title: DCA of Lambda to PV;DCA [cm];Counts
++  hCosPointing:
++    axis: *id015
++    title: cos(pointing angle);cos(#theta);Counts
++  hNSigmaProton:
++    axis: *id016
++    title: Proton n#sigma_{p};n#sigma_{p};Counts
++  hNSigmaPion:
++    axis: *id016
++    title: Pion n#sigma_{#pi};n#sigma_{#pi};Counts
++  hLambda_InvMass_vs_Pt:
++    xAxis: *id011
++    yAxis: *id010
++    title: M_{p#pi^{-}} vs p_{T};p_{T} [GeV/c];M_{p#pi^{-}} [GeV/c^{2}]
++  hLambda_InvMass_vs_DecayLength:
++    xAxis: *id017
++    yAxis: *id010
++    title: M_{p#pi^{-}} vs Decay Length;Decay Length [cm];M_{p#pi^{-}} [GeV/c^{2}]
++  hLambda_InvMass_vs_Y:
++    xAxis: *id018
++    yAxis: *id010
++    title: M_{p#pi^{-}} vs Rapidity;y;M_{p#pi^{-}} [GeV/c^{2}]
++  hDCAV0_vs_InvMass:
++    xAxis: *id010
++    yAxis: *id014
++    title: DCA_{V0} vs M_{p#pi^{-}};M_{p#pi^{-}} [GeV/c^{2}];DCA [cm]
++  hCosPointing_vs_InvMass:
++    xAxis: *id010
++    yAxis: *id015
++    title: cos(#theta) vs M_{p#pi^{-}};M_{p#pi^{-}} [GeV/c^{2}];cos(#theta)
++  hLambda_InvMass_vs_TransDecayLength:
++    xAxis: *id019
++    yAxis: *id010
++    title: M_{p#pi^{-}} vs Transverse Decay Length;L_{T} [cm];M_{p#pi^{-}} [GeV/c^{2}]
++  hN:
++    nBins: 1
++    min: 0.0
++    max: 1.0
++    title: N processed events;dummy;count
++    type: TH1I
++  hMixSamplerQA:
++    xAxis: *id020
++    yAxis: *id021
++    type: TH2D
++    title: Mix sampler counters;status (FemtoMixingSampler enum);channel index
++  hLambdaKF_DecayLength:
++    axis: *id017
++    title: PV-constrained KF decay length;DecayLength;Counts
++  hLambdaKF_DecayLengthSignificance:
++    axis: *id022
++    title: PV-constrained KF decay length significance;DecayLengthSignificance;Counts
++  hLambdaKF_Chi2Ndf:
++    axis: *id022
++    title: KF fit chi2/NDF;Chi2Ndf;Counts
++  hLambdaKF_TopoChi2Ndf:
++    axis: *id022
++    title: KF topology chi2/NDF;TopoChi2Ndf;Counts
++  hKstarSE_lambda_he4:
++    axis: *id023
++    title: SE lambda_he4;k* [GeV/c];Pairs
++  hKstarSEVsCent_lambda_he4:
++    xAxis: *id023
++    yAxis: *id003
++    title: SE lambda_he4;k* [GeV/c];cent9
++  hKstarSE_lambda_he4_signal:
++    axis: *id023
++    title: SE lambda_he4_signal;k* [GeV/c];Pairs
++  hKstarSEVsCent_lambda_he4_signal:
++    xAxis: *id023
++    yAxis: *id003
++    title: SE lambda_he4_signal;k* [GeV/c];cent9
++  hKstarSE_lambda_he4_leftSB:
++    axis: *id023
++    title: SE lambda_he4_leftSB;k* [GeV/c];Pairs
++  hKstarSEVsCent_lambda_he4_leftSB:
++    xAxis: *id023
++    yAxis: *id003
++    title: SE lambda_he4_leftSB;k* [GeV/c];cent9
++  hKstarSE_lambda_he4_rightSB:
++    axis: *id023
++    title: SE lambda_he4_rightSB;k* [GeV/c];Pairs
++  hKstarSEVsCent_lambda_he4_rightSB:
++    xAxis: *id023
++    yAxis: *id003
++    title: SE lambda_he4_rightSB;k* [GeV/c];cent9
++  hKstarME_lambda_he4:
++    axis: *id023
++    title: ME lambda_he4;k* [GeV/c];Pairs
++  hKstarMEVsCent_lambda_he4:
++    xAxis: *id023
++    yAxis: *id003
++    title: ME lambda_he4;k* [GeV/c];cent9
++  hKstarME_lambda_he4_signal:
++    axis: *id023
++    title: ME lambda_he4_signal;k* [GeV/c];Pairs
++  hKstarMEVsCent_lambda_he4_signal:
++    xAxis: *id023
++    yAxis: *id003
++    title: ME lambda_he4_signal;k* [GeV/c];cent9
++  hKstarME_lambda_he4_leftSB:
++    axis: *id023
++    title: ME lambda_he4_leftSB;k* [GeV/c];Pairs
++  hKstarMEVsCent_lambda_he4_leftSB:
++    xAxis: *id023
++    yAxis: *id003
++    title: ME lambda_he4_leftSB;k* [GeV/c];cent9
++  hKstarME_lambda_he4_rightSB:
++    axis: *id023
++    title: ME lambda_he4_rightSB;k* [GeV/c];Pairs
++  hKstarMEVsCent_lambda_he4_rightSB:
++    xAxis: *id023
++    yAxis: *id003
++    title: ME lambda_he4_rightSB;k* [GeV/c];cent9
++  hLambda_PtVsYLab_signal:
++    xAxis: *id024
++    yAxis: *id011
++    type: TH2D
++    title: 'Signal #Lambda acceptance;y_{lab};p_{T} [GeV/c]'
++  hLambdaProton_PtVsYLab_signal:
++    xAxis: *id024
++    yAxis: *id011
++    type: TH2D
++    title: 'Proton daughter of signal #Lambda acceptance;y_{lab};p_{T} [GeV/c]'
++  hLambdaPion_PtVsYLab_signal:
++    xAxis: *id024
++    yAxis: *id011
++    type: TH2D
++    title: '#pi^{-} daughter of signal #Lambda acceptance;y_{lab};p_{T} [GeV/c]'
++  hNucleus_PtVsYLab_he4:
++    xAxis: *id024
++    yAxis: *id011
++    type: TH2D
++    title: Selected he4 acceptance;y_{lab};p_{T} [GeV/c]
++  hKstarSE_lambda_he4_signalLow:
++    axis: *id023
++    title: SE lambda_he4 [-N#sigma, 0);k* [GeV/c];Pairs
++  hKstarSEVsCent_lambda_he4_signalLow:
++    xAxis: *id023
++    yAxis: *id003
++    title: SE lambda_he4 [-N#sigma, 0);k* [GeV/c];cent9
++  hKstarME_lambda_he4_signalLow:
++    axis: *id023
++    title: ME lambda_he4 [-N#sigma, 0);k* [GeV/c];Pairs
++  hKstarMEVsCent_lambda_he4_signalLow:
++    xAxis: *id023
++    yAxis: *id003
++    title: ME lambda_he4 [-N#sigma, 0);k* [GeV/c];cent9
++  hKstarSE_lambda_he4_signalHigh:
++    axis: *id023
++    title: SE lambda_he4 [0, +N#sigma];k* [GeV/c];Pairs
++  hKstarSEVsCent_lambda_he4_signalHigh:
++    xAxis: *id023
++    yAxis: *id003
++    title: SE lambda_he4 [0, +N#sigma];k* [GeV/c];cent9
++  hKstarME_lambda_he4_signalHigh:
++    axis: *id023
++    title: ME lambda_he4 [0, +N#sigma];k* [GeV/c];Pairs
++  hKstarMEVsCent_lambda_he4_signalHigh:
++    xAxis: *id023
++    yAxis: *id003
++    title: ME lambda_he4 [0, +N#sigma];k* [GeV/c];cent9
++  hKstarSE_lambda_he3:
++    axis: *id023
++    title: SE lambda_he3;k* [GeV/c];Pairs
++  hKstarSEVsCent_lambda_he3:
++    xAxis: *id023
++    yAxis: *id003
++    title: SE lambda_he3;k* [GeV/c];cent9
++  hKstarSE_lambda_he3_signal:
++    axis: *id023
++    title: SE lambda_he3_signal;k* [GeV/c];Pairs
++  hKstarSEVsCent_lambda_he3_signal:
++    xAxis: *id023
++    yAxis: *id003
++    title: SE lambda_he3_signal;k* [GeV/c];cent9
++  hKstarSE_lambda_he3_leftSB:
++    axis: *id023
++    title: SE lambda_he3_leftSB;k* [GeV/c];Pairs
++  hKstarSEVsCent_lambda_he3_leftSB:
++    xAxis: *id023
++    yAxis: *id003
++    title: SE lambda_he3_leftSB;k* [GeV/c];cent9
++  hKstarSE_lambda_he3_rightSB:
++    axis: *id023
++    title: SE lambda_he3_rightSB;k* [GeV/c];Pairs
++  hKstarSEVsCent_lambda_he3_rightSB:
++    xAxis: *id023
++    yAxis: *id003
++    title: SE lambda_he3_rightSB;k* [GeV/c];cent9
++  hKstarME_lambda_he3:
++    axis: *id023
++    title: ME lambda_he3;k* [GeV/c];Pairs
++  hKstarMEVsCent_lambda_he3:
++    xAxis: *id023
++    yAxis: *id003
++    title: ME lambda_he3;k* [GeV/c];cent9
++  hKstarME_lambda_he3_signal:
++    axis: *id023
++    title: ME lambda_he3_signal;k* [GeV/c];Pairs
++  hKstarMEVsCent_lambda_he3_signal:
++    xAxis: *id023
++    yAxis: *id003
++    title: ME lambda_he3_signal;k* [GeV/c];cent9
++  hKstarME_lambda_he3_leftSB:
++    axis: *id023
++    title: ME lambda_he3_leftSB;k* [GeV/c];Pairs
++  hKstarMEVsCent_lambda_he3_leftSB:
++    xAxis: *id023
++    yAxis: *id003
++    title: ME lambda_he3_leftSB;k* [GeV/c];cent9
++  hKstarME_lambda_he3_rightSB:
++    axis: *id023
++    title: ME lambda_he3_rightSB;k* [GeV/c];Pairs
++  hKstarMEVsCent_lambda_he3_rightSB:
++    xAxis: *id023
++    yAxis: *id003
++    title: ME lambda_he3_rightSB;k* [GeV/c];cent9
++  hNucleus_PtVsYLab_he3:
++    xAxis: *id024
++    yAxis: *id011
++    type: TH2D
++    title: Selected he3 acceptance;y_{lab};p_{T} [GeV/c]
++  hKstarSE_lambda_he3_signalLow:
++    axis: *id023
++    title: SE lambda_he3 [-N#sigma, 0);k* [GeV/c];Pairs
++  hKstarSEVsCent_lambda_he3_signalLow:
++    xAxis: *id023
++    yAxis: *id003
++    title: SE lambda_he3 [-N#sigma, 0);k* [GeV/c];cent9
++  hKstarME_lambda_he3_signalLow:
++    axis: *id023
++    title: ME lambda_he3 [-N#sigma, 0);k* [GeV/c];Pairs
++  hKstarMEVsCent_lambda_he3_signalLow:
++    xAxis: *id023
++    yAxis: *id003
++    title: ME lambda_he3 [-N#sigma, 0);k* [GeV/c];cent9
++  hKstarSE_lambda_he3_signalHigh:
++    axis: *id023
++    title: SE lambda_he3 [0, +N#sigma];k* [GeV/c];Pairs
++  hKstarSEVsCent_lambda_he3_signalHigh:
++    xAxis: *id023
++    yAxis: *id003
++    title: SE lambda_he3 [0, +N#sigma];k* [GeV/c];cent9
++  hKstarME_lambda_he3_signalHigh:
++    axis: *id023
++    title: ME lambda_he3 [0, +N#sigma];k* [GeV/c];Pairs
++  hKstarMEVsCent_lambda_he3_signalHigh:
++    xAxis: *id023
++    yAxis: *id003
++    title: ME lambda_he3 [0, +N#sigma];k* [GeV/c];cent9
++  hKstarSE_lambda_he3_as_he4:
++    axis: *id023
++    title: SE lambda_he3_as_he4;k* [GeV/c];Pairs
++  hKstarSEVsCent_lambda_he3_as_he4:
++    xAxis: *id023
++    yAxis: *id003
++    title: SE lambda_he3_as_he4;k* [GeV/c];cent9
++  hKstarSE_lambda_he3_as_he4_signal:
++    axis: *id023
++    title: SE lambda_he3_as_he4_signal;k* [GeV/c];Pairs
++  hKstarSEVsCent_lambda_he3_as_he4_signal:
++    xAxis: *id023
++    yAxis: *id003
++    title: SE lambda_he3_as_he4_signal;k* [GeV/c];cent9
++  hKstarSE_lambda_he3_as_he4_leftSB:
++    axis: *id023
++    title: SE lambda_he3_as_he4_leftSB;k* [GeV/c];Pairs
++  hKstarSEVsCent_lambda_he3_as_he4_leftSB:
++    xAxis: *id023
++    yAxis: *id003
++    title: SE lambda_he3_as_he4_leftSB;k* [GeV/c];cent9
++  hKstarSE_lambda_he3_as_he4_rightSB:
++    axis: *id023
++    title: SE lambda_he3_as_he4_rightSB;k* [GeV/c];Pairs
++  hKstarSEVsCent_lambda_he3_as_he4_rightSB:
++    xAxis: *id023
++    yAxis: *id003
++    title: SE lambda_he3_as_he4_rightSB;k* [GeV/c];cent9
++  hKstarME_lambda_he3_as_he4:
++    axis: *id023
++    title: ME lambda_he3_as_he4;k* [GeV/c];Pairs
++  hKstarMEVsCent_lambda_he3_as_he4:
++    xAxis: *id023
++    yAxis: *id003
++    title: ME lambda_he3_as_he4;k* [GeV/c];cent9
++  hKstarME_lambda_he3_as_he4_signal:
++    axis: *id023
++    title: ME lambda_he3_as_he4_signal;k* [GeV/c];Pairs
++  hKstarMEVsCent_lambda_he3_as_he4_signal:
++    xAxis: *id023
++    yAxis: *id003
++    title: ME lambda_he3_as_he4_signal;k* [GeV/c];cent9
++  hKstarME_lambda_he3_as_he4_leftSB:
++    axis: *id023
++    title: ME lambda_he3_as_he4_leftSB;k* [GeV/c];Pairs
++  hKstarMEVsCent_lambda_he3_as_he4_leftSB:
++    xAxis: *id023
++    yAxis: *id003
++    title: ME lambda_he3_as_he4_leftSB;k* [GeV/c];cent9
++  hKstarME_lambda_he3_as_he4_rightSB:
++    axis: *id023
++    title: ME lambda_he3_as_he4_rightSB;k* [GeV/c];Pairs
++  hKstarMEVsCent_lambda_he3_as_he4_rightSB:
++    xAxis: *id023
++    yAxis: *id003
++    title: ME lambda_he3_as_he4_rightSB;k* [GeV/c];cent9
++  hNucleus_PtVsYLab_he3_as_he4:
++    xAxis: *id024
++    yAxis: *id011
++    type: TH2D
++    title: Selected he3 acceptance;y_{lab};p_{T} [GeV/c]
++  hKstarSE_lambda_he3_as_he4_signalLow:
++    axis: *id023
++    title: SE lambda_he3_as_he4 [-N#sigma, 0);k* [GeV/c];Pairs
++  hKstarSEVsCent_lambda_he3_as_he4_signalLow:
++    xAxis: *id023
++    yAxis: *id003
++    title: SE lambda_he3_as_he4 [-N#sigma, 0);k* [GeV/c];cent9
++  hKstarME_lambda_he3_as_he4_signalLow:
++    axis: *id023
++    title: ME lambda_he3_as_he4 [-N#sigma, 0);k* [GeV/c];Pairs
++  hKstarMEVsCent_lambda_he3_as_he4_signalLow:
++    xAxis: *id023
++    yAxis: *id003
++    title: ME lambda_he3_as_he4 [-N#sigma, 0);k* [GeV/c];cent9
++  hKstarSE_lambda_he3_as_he4_signalHigh:
++    axis: *id023
++    title: SE lambda_he3_as_he4 [0, +N#sigma];k* [GeV/c];Pairs
++  hKstarSEVsCent_lambda_he3_as_he4_signalHigh:
++    xAxis: *id023
++    yAxis: *id003
++    title: SE lambda_he3_as_he4 [0, +N#sigma];k* [GeV/c];cent9
++  hKstarME_lambda_he3_as_he4_signalHigh:
++    axis: *id023
++    title: ME lambda_he3_as_he4 [0, +N#sigma];k* [GeV/c];Pairs
++  hKstarMEVsCent_lambda_he3_as_he4_signalHigh:
++    xAxis: *id023
++    yAxis: *id003
++    title: ME lambda_he3_as_he4 [0, +N#sigma];k* [GeV/c];cent9
++  hLambda_BetaVsEta_signal:
++    xAxis: *id025
++    yAxis: *id026
++    type: TH2D
++    title: 'Signal #Lambda acceptance;#eta_{lab};#beta = |p|/E'
++  hLambda_BetaVsYLab_signal:
++    xAxis: *id024
++    yAxis: *id026
++    type: TH2D
++    title: 'Signal #Lambda acceptance;y_{lab};#beta = |p|/E'
++  hNucleus_BetaVsEta_he4:
++    xAxis: *id025
++    yAxis: *id026
++    type: TH2D
++    title: Selected ^{4}He acceptance;#eta_{lab};#beta = |p|/E
++  hNucleus_BetaVsYLab_he4:
++    xAxis: *id024
++    yAxis: *id026
++    type: TH2D
++    title: Selected ^{4}He acceptance;y_{lab};#beta = |p|/E
++  hNucleus_BetaVsEta_he4_lowR_noTof:
++    xAxis:
++      nBins: 200
++      min: -5.0
++      max: 5.0
++    yAxis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    type: TH2D
++    title: Selected ^{4}He acceptance (R < threshold; no TOF requirement);#eta_{lab};#beta
++      = |p|/E
++  hNucleus_BetaVsYLab_he4_lowR_noTof:
++    xAxis:
++      nBins: 200
++      min: -5.0
++      max: 5.0
++    yAxis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    type: TH2D
++    title: Selected ^{4}He acceptance (R < threshold; no TOF requirement);y_{lab};#beta
++      = |p|/E
++  hNucleus_PtVsYLab_he4_lowR_noTof:
++    xAxis:
++      nBins: 200
++      min: -5.0
++      max: 5.0
++    yAxis:
++      nBins: 200
++      min: 0.0
++      max: 10.0
++    type: TH2D
++    title: Selected he4 acceptance (R < threshold; no TOF requirement);y_{lab};p_{T}
++      [GeV/c]
++  hNucleus_BetaVsEta_he4_lowR_tofMatch:
++    xAxis:
++      nBins: 200
++      min: -5.0
++      max: 5.0
++    yAxis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    type: TH2D
++    title: Selected ^{4}He acceptance (R < threshold; valid TOF; no mass2 cut);#eta_{lab};#beta
++      = |p|/E
++  hNucleus_BetaVsYLab_he4_lowR_tofMatch:
++    xAxis:
++      nBins: 200
++      min: -5.0
++      max: 5.0
++    yAxis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    type: TH2D
++    title: Selected ^{4}He acceptance (R < threshold; valid TOF; no mass2 cut);y_{lab};#beta
++      = |p|/E
++  hNucleus_PtVsYLab_he4_lowR_tofMatch:
++    xAxis:
++      nBins: 200
++      min: -5.0
++      max: 5.0
++    yAxis:
++      nBins: 200
++      min: 0.0
++      max: 10.0
++    type: TH2D
++    title: Selected he4 acceptance (R < threshold; valid TOF; no mass2 cut);y_{lab};p_{T}
++      [GeV/c]
++  hNucleus_BetaVsEta_he4_lowR_tofM2:
++    xAxis:
++      nBins: 200
++      min: -5.0
++      max: 5.0
++    yAxis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    type: TH2D
++    title: Selected ^{4}He acceptance (R < threshold; valid TOF and He4 mass2 window);#eta_{lab};#beta
++      = |p|/E
++  hNucleus_BetaVsYLab_he4_lowR_tofM2:
++    xAxis:
++      nBins: 200
++      min: -5.0
++      max: 5.0
++    yAxis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    type: TH2D
++    title: Selected ^{4}He acceptance (R < threshold; valid TOF and He4 mass2 window);y_{lab};#beta
++      = |p|/E
++  hNucleus_PtVsYLab_he4_lowR_tofM2:
++    xAxis:
++      nBins: 200
++      min: -5.0
++      max: 5.0
++    yAxis:
++      nBins: 200
++      min: 0.0
++      max: 10.0
++    type: TH2D
++    title: Selected he4 acceptance (R < threshold; valid TOF and He4 mass2 window);y_{lab};p_{T}
++      [GeV/c]
++  hNucleus_BetaVsEta_he4_highR_tofM2:
++    xAxis:
++      nBins: 200
++      min: -5.0
++      max: 5.0
++    yAxis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    type: TH2D
++    title: Selected ^{4}He acceptance (R >= threshold; valid TOF and He4 mass2 window);#eta_{lab};#beta
++      = |p|/E
++  hNucleus_BetaVsYLab_he4_highR_tofM2:
++    xAxis:
++      nBins: 200
++      min: -5.0
++      max: 5.0
++    yAxis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    type: TH2D
++    title: Selected ^{4}He acceptance (R >= threshold; valid TOF and He4 mass2 window);y_{lab};#beta
++      = |p|/E
++  hNucleus_PtVsYLab_he4_highR_tofM2:
++    xAxis:
++      nBins: 200
++      min: -5.0
++      max: 5.0
++    yAxis:
++      nBins: 200
++      min: 0.0
++      max: 10.0
++    type: TH2D
++    title: Selected he4 acceptance (R >= threshold; valid TOF and He4 mass2 window);y_{lab};p_{T}
++      [GeV/c]
++  hEpdPsi1VsCent:
++    type: TH2D
++    xAxis: *id027
++    yAxis: *id003
++    title: Valid corrected EPD first-order plane;#Psi_{1} [rad];cent9
++  hEpdMixingBinVsCent:
++    type: TH2D
++    xAxis: *id028
++    yAxis: *id003
++    title: Valid Xialei EPD mixing class;EP bin;cent9
++  hEpdStatus:
++    type: TH1D
++    axis: *id029
++    title: EPD calculation status;Status code;Events
++  hKstarSE_lambda_he4_YLabBelow:
++    axis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    title: SE Lambda-He4, He4 y_{lab} < -0.5;k* [GeV/c];Pairs
++  hKstarSEVsCent_lambda_he4_YLabBelow:
++    xAxis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    yAxis:
++      nBins: 9
++      min: -0.5
++      max: 8.5
++    title: SE Lambda-He4, He4 y_{lab} < -0.5;k* [GeV/c];cent9
++  hKstarSE_lambda_he4_YLabAbove:
++    axis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    title: SE Lambda-He4, He4 y_{lab} > -0.5;k* [GeV/c];Pairs
++  hKstarSEVsCent_lambda_he4_YLabAbove:
++    xAxis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    yAxis:
++      nBins: 9
++      min: -0.5
++      max: 8.5
++    title: SE Lambda-He4, He4 y_{lab} > -0.5;k* [GeV/c];cent9
++  hKstarSE_lambda_he4_signal_YLabBelow:
++    axis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    title: SE Lambda-He4_signal, He4 y_{lab} < -0.5;k* [GeV/c];Pairs
++  hKstarSEVsCent_lambda_he4_signal_YLabBelow:
++    xAxis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    yAxis:
++      nBins: 9
++      min: -0.5
++      max: 8.5
++    title: SE Lambda-He4_signal, He4 y_{lab} < -0.5;k* [GeV/c];cent9
++  hKstarSE_lambda_he4_signal_YLabAbove:
++    axis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    title: SE Lambda-He4_signal, He4 y_{lab} > -0.5;k* [GeV/c];Pairs
++  hKstarSEVsCent_lambda_he4_signal_YLabAbove:
++    xAxis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    yAxis:
++      nBins: 9
++      min: -0.5
++      max: 8.5
++    title: SE Lambda-He4_signal, He4 y_{lab} > -0.5;k* [GeV/c];cent9
++  hKstarSE_lambda_he4_leftSB_YLabBelow:
++    axis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    title: SE Lambda-He4_leftSB, He4 y_{lab} < -0.5;k* [GeV/c];Pairs
++  hKstarSEVsCent_lambda_he4_leftSB_YLabBelow:
++    xAxis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    yAxis:
++      nBins: 9
++      min: -0.5
++      max: 8.5
++    title: SE Lambda-He4_leftSB, He4 y_{lab} < -0.5;k* [GeV/c];cent9
++  hKstarSE_lambda_he4_leftSB_YLabAbove:
++    axis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    title: SE Lambda-He4_leftSB, He4 y_{lab} > -0.5;k* [GeV/c];Pairs
++  hKstarSEVsCent_lambda_he4_leftSB_YLabAbove:
++    xAxis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    yAxis:
++      nBins: 9
++      min: -0.5
++      max: 8.5
++    title: SE Lambda-He4_leftSB, He4 y_{lab} > -0.5;k* [GeV/c];cent9
++  hKstarSE_lambda_he4_rightSB_YLabBelow:
++    axis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    title: SE Lambda-He4_rightSB, He4 y_{lab} < -0.5;k* [GeV/c];Pairs
++  hKstarSEVsCent_lambda_he4_rightSB_YLabBelow:
++    xAxis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    yAxis:
++      nBins: 9
++      min: -0.5
++      max: 8.5
++    title: SE Lambda-He4_rightSB, He4 y_{lab} < -0.5;k* [GeV/c];cent9
++  hKstarSE_lambda_he4_rightSB_YLabAbove:
++    axis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    title: SE Lambda-He4_rightSB, He4 y_{lab} > -0.5;k* [GeV/c];Pairs
++  hKstarSEVsCent_lambda_he4_rightSB_YLabAbove:
++    xAxis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    yAxis:
++      nBins: 9
++      min: -0.5
++      max: 8.5
++    title: SE Lambda-He4_rightSB, He4 y_{lab} > -0.5;k* [GeV/c];cent9
++  hKstarME_lambda_he4_YLabBelow:
++    axis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    title: ME Lambda-He4, He4 y_{lab} < -0.5;k* [GeV/c];Pairs
++  hKstarMEVsCent_lambda_he4_YLabBelow:
++    xAxis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    yAxis:
++      nBins: 9
++      min: -0.5
++      max: 8.5
++    title: ME Lambda-He4, He4 y_{lab} < -0.5;k* [GeV/c];cent9
++  hKstarME_lambda_he4_YLabAbove:
++    axis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    title: ME Lambda-He4, He4 y_{lab} > -0.5;k* [GeV/c];Pairs
++  hKstarMEVsCent_lambda_he4_YLabAbove:
++    xAxis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    yAxis:
++      nBins: 9
++      min: -0.5
++      max: 8.5
++    title: ME Lambda-He4, He4 y_{lab} > -0.5;k* [GeV/c];cent9
++  hKstarME_lambda_he4_signal_YLabBelow:
++    axis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    title: ME Lambda-He4_signal, He4 y_{lab} < -0.5;k* [GeV/c];Pairs
++  hKstarMEVsCent_lambda_he4_signal_YLabBelow:
++    xAxis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    yAxis:
++      nBins: 9
++      min: -0.5
++      max: 8.5
++    title: ME Lambda-He4_signal, He4 y_{lab} < -0.5;k* [GeV/c];cent9
++  hKstarME_lambda_he4_signal_YLabAbove:
++    axis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    title: ME Lambda-He4_signal, He4 y_{lab} > -0.5;k* [GeV/c];Pairs
++  hKstarMEVsCent_lambda_he4_signal_YLabAbove:
++    xAxis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    yAxis:
++      nBins: 9
++      min: -0.5
++      max: 8.5
++    title: ME Lambda-He4_signal, He4 y_{lab} > -0.5;k* [GeV/c];cent9
++  hKstarME_lambda_he4_leftSB_YLabBelow:
++    axis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    title: ME Lambda-He4_leftSB, He4 y_{lab} < -0.5;k* [GeV/c];Pairs
++  hKstarMEVsCent_lambda_he4_leftSB_YLabBelow:
++    xAxis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    yAxis:
++      nBins: 9
++      min: -0.5
++      max: 8.5
++    title: ME Lambda-He4_leftSB, He4 y_{lab} < -0.5;k* [GeV/c];cent9
++  hKstarME_lambda_he4_leftSB_YLabAbove:
++    axis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    title: ME Lambda-He4_leftSB, He4 y_{lab} > -0.5;k* [GeV/c];Pairs
++  hKstarMEVsCent_lambda_he4_leftSB_YLabAbove:
++    xAxis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    yAxis:
++      nBins: 9
++      min: -0.5
++      max: 8.5
++    title: ME Lambda-He4_leftSB, He4 y_{lab} > -0.5;k* [GeV/c];cent9
++  hKstarME_lambda_he4_rightSB_YLabBelow:
++    axis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    title: ME Lambda-He4_rightSB, He4 y_{lab} < -0.5;k* [GeV/c];Pairs
++  hKstarMEVsCent_lambda_he4_rightSB_YLabBelow:
++    xAxis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    yAxis:
++      nBins: 9
++      min: -0.5
++      max: 8.5
++    title: ME Lambda-He4_rightSB, He4 y_{lab} < -0.5;k* [GeV/c];cent9
++  hKstarME_lambda_he4_rightSB_YLabAbove:
++    axis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    title: ME Lambda-He4_rightSB, He4 y_{lab} > -0.5;k* [GeV/c];Pairs
++  hKstarMEVsCent_lambda_he4_rightSB_YLabAbove:
++    xAxis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    yAxis:
++      nBins: 9
++      min: -0.5
++      max: 8.5
++    title: ME Lambda-He4_rightSB, He4 y_{lab} > -0.5;k* [GeV/c];cent9
++  hKstarSEVsPairYVsCent_lambda_he4:
++    type: TH3D
++    xAxis: *id023
++    yAxis: *id030
++    zAxis: *id003
++    title: SE Lambda-He4, lab pair rapidity;k* [GeV/c];y_{pair,lab};cent9
++  hKstarSEVsPairYVsCent_lambda_he4_signal:
++    type: TH3D
++    xAxis: *id023
++    yAxis: *id030
++    zAxis: *id003
++    title: SE Lambda-He4_signal, lab pair rapidity;k* [GeV/c];y_{pair,lab};cent9
++  hKstarSEVsPairYVsCent_lambda_he4_leftSB:
++    type: TH3D
++    xAxis: *id023
++    yAxis: *id030
++    zAxis: *id003
++    title: SE Lambda-He4_leftSB, lab pair rapidity;k* [GeV/c];y_{pair,lab};cent9
++  hKstarSEVsPairYVsCent_lambda_he4_rightSB:
++    type: TH3D
++    xAxis: *id023
++    yAxis: *id030
++    zAxis: *id003
++    title: SE Lambda-He4_rightSB, lab pair rapidity;k* [GeV/c];y_{pair,lab};cent9
++  hKstarMEVsPairYVsCent_lambda_he4:
++    type: TH3D
++    xAxis: *id023
++    yAxis: *id030
++    zAxis: *id003
++    title: ME Lambda-He4, lab pair rapidity;k* [GeV/c];y_{pair,lab};cent9
++  hKstarMEVsPairYVsCent_lambda_he4_signal:
++    type: TH3D
++    xAxis: *id023
++    yAxis: *id030
++    zAxis: *id003
++    title: ME Lambda-He4_signal, lab pair rapidity;k* [GeV/c];y_{pair,lab};cent9
++  hKstarMEVsPairYVsCent_lambda_he4_leftSB:
++    type: TH3D
++    xAxis: *id023
++    yAxis: *id030
++    zAxis: *id003
++    title: ME Lambda-He4_leftSB, lab pair rapidity;k* [GeV/c];y_{pair,lab};cent9
++  hKstarMEVsPairYVsCent_lambda_he4_rightSB:
++    type: TH3D
++    xAxis: *id023
++    yAxis: *id030
++    zAxis: *id003
++    title: ME Lambda-He4_rightSB, lab pair rapidity;k* [GeV/c];y_{pair,lab};cent9
++  hKstarSEVsEpdBinVsCent_lambda_he4:
++    type: TH3D
++    title: 'SE Lambda-he4 (EP8 ME: both events in same bin, EP1 ME: current processing
++      event);k* [GeV/c];current-event EPD bin;cent9'
++    xAxis: *id023
++    yAxis: *id031
++    zAxis: *id003
++  hKstarMEVsEpdBinVsCent_lambda_he4:
++    type: TH3D
++    title: 'ME Lambda-he4 (EP8 ME: both events in same bin, EP1 ME: current processing
++      event);k* [GeV/c];current-event EPD bin;cent9'
++    xAxis: *id023
++    yAxis: *id031
++    zAxis: *id003
++  hKstarSEVsEpdBinVsCent_lambda_he4_signal:
++    type: TH3D
++    title: 'SE Lambda-he4_signal (EP8 ME: both events in same bin, EP1 ME: current
++      processing event);k* [GeV/c];current-event EPD bin;cent9'
++    xAxis: *id023
++    yAxis: *id031
++    zAxis: *id003
++  hKstarMEVsEpdBinVsCent_lambda_he4_signal:
++    type: TH3D
++    title: 'ME Lambda-he4_signal (EP8 ME: both events in same bin, EP1 ME: current
++      processing event);k* [GeV/c];current-event EPD bin;cent9'
++    xAxis: *id023
++    yAxis: *id031
++    zAxis: *id003
++  hKstarSEVsEpdBinVsCent_lambda_he4_leftSB:
++    type: TH3D
++    title: 'SE Lambda-he4_leftSB (EP8 ME: both events in same bin, EP1 ME: current
++      processing event);k* [GeV/c];current-event EPD bin;cent9'
++    xAxis: *id023
++    yAxis: *id031
++    zAxis: *id003
++  hKstarMEVsEpdBinVsCent_lambda_he4_leftSB:
++    type: TH3D
++    title: 'ME Lambda-he4_leftSB (EP8 ME: both events in same bin, EP1 ME: current
++      processing event);k* [GeV/c];current-event EPD bin;cent9'
++    xAxis: *id023
++    yAxis: *id031
++    zAxis: *id003
++  hKstarSEVsEpdBinVsCent_lambda_he4_rightSB:
++    type: TH3D
++    title: 'SE Lambda-he4_rightSB (EP8 ME: both events in same bin, EP1 ME: current
++      processing event);k* [GeV/c];current-event EPD bin;cent9'
++    xAxis: *id023
++    yAxis: *id031
++    zAxis: *id003
++  hKstarMEVsEpdBinVsCent_lambda_he4_rightSB:
++    type: TH3D
++    title: 'ME Lambda-he4_rightSB (EP8 ME: both events in same bin, EP1 ME: current
++      processing event);k* [GeV/c];current-event EPD bin;cent9'
++    xAxis: *id023
++    yAxis: *id031
++    zAxis: *id003
++  hKstarSEVsEpdBinVsCent_lambda_he3:
++    type: TH3D
++    title: 'SE Lambda-he3 (EP8 ME: both events in same bin, EP1 ME: current processing
++      event);k* [GeV/c];current-event EPD bin;cent9'
++    xAxis: *id023
++    yAxis: *id031
++    zAxis: *id003
++  hKstarMEVsEpdBinVsCent_lambda_he3:
++    type: TH3D
++    title: 'ME Lambda-he3 (EP8 ME: both events in same bin, EP1 ME: current processing
++      event);k* [GeV/c];current-event EPD bin;cent9'
++    xAxis: *id023
++    yAxis: *id031
++    zAxis: *id003
++  hKstarSEVsEpdBinVsCent_lambda_he3_signal:
++    type: TH3D
++    title: 'SE Lambda-he3_signal (EP8 ME: both events in same bin, EP1 ME: current
++      processing event);k* [GeV/c];current-event EPD bin;cent9'
++    xAxis: *id023
++    yAxis: *id031
++    zAxis: *id003
++  hKstarMEVsEpdBinVsCent_lambda_he3_signal:
++    type: TH3D
++    title: 'ME Lambda-he3_signal (EP8 ME: both events in same bin, EP1 ME: current
++      processing event);k* [GeV/c];current-event EPD bin;cent9'
++    xAxis: *id023
++    yAxis: *id031
++    zAxis: *id003
++  hKstarSEVsEpdBinVsCent_lambda_he3_leftSB:
++    type: TH3D
++    title: 'SE Lambda-he3_leftSB (EP8 ME: both events in same bin, EP1 ME: current
++      processing event);k* [GeV/c];current-event EPD bin;cent9'
++    xAxis: *id023
++    yAxis: *id031
++    zAxis: *id003
++  hKstarMEVsEpdBinVsCent_lambda_he3_leftSB:
++    type: TH3D
++    title: 'ME Lambda-he3_leftSB (EP8 ME: both events in same bin, EP1 ME: current
++      processing event);k* [GeV/c];current-event EPD bin;cent9'
++    xAxis: *id023
++    yAxis: *id031
++    zAxis: *id003
++  hKstarSEVsEpdBinVsCent_lambda_he3_rightSB:
++    type: TH3D
++    title: 'SE Lambda-he3_rightSB (EP8 ME: both events in same bin, EP1 ME: current
++      processing event);k* [GeV/c];current-event EPD bin;cent9'
++    xAxis: *id023
++    yAxis: *id031
++    zAxis: *id003
++  hKstarMEVsEpdBinVsCent_lambda_he3_rightSB:
++    type: TH3D
++    title: 'ME Lambda-he3_rightSB (EP8 ME: both events in same bin, EP1 ME: current
++      processing event);k* [GeV/c];current-event EPD bin;cent9'
++    xAxis: *id023
++    yAxis: *id031
++    zAxis: *id003
++  hKstarSEVsHe4YLabVsCent_lambda_he4:
++    type: TH3D
++    title: SE physical Lambda-He4 full mass accepted pairs;k* [GeV/c];He4 y_lab;cent9
++    xAxis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    yAxis: *id032
++    zAxis:
++      nBins: 9
++      min: -0.5
++      max: 8.5
++  hKstarSEVsHe4YLabVsCent_lambda_he4_signal:
++    type: TH3D
++    title: SE physical Lambda-He4 _signal accepted pairs;k* [GeV/c];He4 y_lab;cent9
++    xAxis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    yAxis: *id032
++    zAxis:
++      nBins: 9
++      min: -0.5
++      max: 8.5
++  hKstarSEVsHe4YLabVsCent_lambda_he4_leftSB:
++    type: TH3D
++    title: SE physical Lambda-He4 _leftSB accepted pairs;k* [GeV/c];He4 y_lab;cent9
++    xAxis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    yAxis: *id032
++    zAxis:
++      nBins: 9
++      min: -0.5
++      max: 8.5
++  hKstarSEVsHe4YLabVsCent_lambda_he4_rightSB:
++    type: TH3D
++    title: SE physical Lambda-He4 _rightSB accepted pairs;k* [GeV/c];He4 y_lab;cent9
++    xAxis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    yAxis: *id032
++    zAxis:
++      nBins: 9
++      min: -0.5
++      max: 8.5
++  hKstarMEVsHe4YLabVsCent_lambda_he4:
++    type: TH3D
++    title: ME physical Lambda-He4 full mass accepted pairs;k* [GeV/c];He4 y_lab;cent9
++    xAxis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    yAxis: *id032
++    zAxis:
++      nBins: 9
++      min: -0.5
++      max: 8.5
++  hKstarMEVsHe4YLabVsCent_lambda_he4_signal:
++    type: TH3D
++    title: ME physical Lambda-He4 _signal accepted pairs;k* [GeV/c];He4 y_lab;cent9
++    xAxis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    yAxis: *id032
++    zAxis:
++      nBins: 9
++      min: -0.5
++      max: 8.5
++  hKstarMEVsHe4YLabVsCent_lambda_he4_leftSB:
++    type: TH3D
++    title: ME physical Lambda-He4 _leftSB accepted pairs;k* [GeV/c];He4 y_lab;cent9
++    xAxis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    yAxis: *id032
++    zAxis:
++      nBins: 9
++      min: -0.5
++      max: 8.5
++  hKstarMEVsHe4YLabVsCent_lambda_he4_rightSB:
++    type: TH3D
++    title: ME physical Lambda-He4 _rightSB accepted pairs;k* [GeV/c];He4 y_lab;cent9
++    xAxis:
++      nBins: 200
++      min: 0.0
++      max: 1.0
++    yAxis: *id032
++    zAxis:
++      nBins: 9
++      min: -0.5
++      max: 8.5
++  hKstarMassVsCentSE_lambda_he4_YLabBelow:
++    type: TH3D
++    title: SE Lambda-He4, He4 y_lab < -0.5;k* [GeV/c];m(p pi-) [GeV/c^2];cent9
++    xAxis: *id023
++    yAxis: &id033
++      nBins: 200
++      min: 1.05
++      max: 1.25
++    zAxis: *id003
++  hKstarMassVsCentME_lambda_he4_YLabBelow:
++    type: TH3D
++    title: ME Lambda-He4, He4 y_lab < -0.5;k* [GeV/c];m(p pi-) [GeV/c^2];cent9
++    xAxis: *id023
++    yAxis: *id033
++    zAxis: *id003
+diff --git a/config/mainconf/main_auau3p85_anaFemtoLambda_3He_KFParticle_highpurity.yaml b/config/mainconf/main_auau3p85_anaFemtoLambda_3He_KFParticle_highpurity.yaml
+index 9062a83..11c36a2 100644
+--- a/config/mainconf/main_auau3p85_anaFemtoLambda_3He_KFParticle_highpurity.yaml
++++ b/config/mainconf/main_auau3p85_anaFemtoLambda_3He_KFParticle_highpurity.yaml
+@@ -1,10 +1,11 @@
+ # config-generator: manual
+-# Explicit KF provider + original NuclearId-compatible nuclear selection.
++# Explicit KF provider; 2026-10-20 original Git PID, no interpolation calibration.
++# Existing cutoff/veto/TOF values remain historical, not freshly certified purity50 cuts.
+ analysis: analysis/analysis_info_auau3p85_anaFemtoLambda_3He_KFParticle_highpurity.yaml
+ event: cuts/event/event_femtoLambda_imp5.yaml
+ centrality: cuts/centrality/centrality_auau3p85_femtoLambda.yaml
+ kf: cuts/kf/kf_auau3p85_anaLambda_KFParticle_highpurity.yaml
+-nuclearid: cuts/nuclearid/nuclearid_femtoLambda_legacy.yaml
++nuclearid: cuts/nuclearid/nuclearid_femtoLambda_auau3p85_gitpid_restart_20261020.yaml
+ maker: maker/maker_anaFemtoLambda_3He_KFParticle.yaml
+ mixing: cuts/mixing/mixing_femtoLambda_legacy.yaml
+ femtoHist: hist/hist_femtoLambda_he3_kf.yaml
+diff --git a/config/mainconf/main_auau3p85_anaFemtoLambda_4He_KFParticle_highpurity.yaml b/config/mainconf/main_auau3p85_anaFemtoLambda_4He_KFParticle_highpurity.yaml
+index 5568d2f..3972820 100644
+--- a/config/mainconf/main_auau3p85_anaFemtoLambda_4He_KFParticle_highpurity.yaml
++++ b/config/mainconf/main_auau3p85_anaFemtoLambda_4He_KFParticle_highpurity.yaml
+@@ -1,11 +1,13 @@
+ # config-generator: manual
+-# Explicit KF provider + original NuclearId-compatible nuclear selection.
++# Explicit KF provider; 2026-10-20 original Git PID, no interpolation calibration.
++# Existing cutoff/veto/TOF values remain historical, not freshly certified purity50 cuts.
+ analysis: analysis/analysis_info_auau3p85_anaFemtoLambda_4He_KFParticle_highpurity.yaml
+ event: cuts/event/event_femtoLambda_imp5.yaml
+ centrality: cuts/centrality/centrality_auau3p85_femtoLambda.yaml
+ kf: cuts/kf/kf_auau3p85_anaLambda_KFParticle_highpurity.yaml
+-nuclearid: cuts/nuclearid/nuclearid_femtoLambda_legacy.yaml
+-maker: maker/maker_anaFemtoLambda_4He_KFParticle.yaml
++nuclearid: cuts/nuclearid/nuclearid_femtoLambda_auau3p85_gitpid_restart_20261020.yaml
++maker: maker/maker_auau3p85_anaFemtoLambda_4He_KFParticle_he3Control.yaml
+ mixing: cuts/mixing/mixing_femtoLambda_legacy.yaml
+-femtoHist: hist/hist_femtoLambda_he4_kf.yaml
+-nuclearHist: hist/hist_femtoLambda_he4_nuclear.yaml
++femtoHist: hist/hist_auau3p85_femtoLambda_he4_he3_control_kf.yaml
++nuclearHist: hist/hist_auau3p85_femtoLambda_he4_he3_control_nuclear.yaml
++nuclearPidPairQaHist: hist/hist_auau3p85_femtoLambda_he4_he3_pid_pair_qa.yaml
+diff --git a/config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_imp5_replay.yaml b/config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_imp5_replay.yaml
+new file mode 100644
+index 0000000..2d5dc24
+--- /dev/null
++++ b/config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_imp5_replay.yaml
+@@ -0,0 +1,12 @@
++analysis: analysis/analysis_info_auau3p85_anaFemtoLambda_4He_tree_method6.yaml
++event: cuts/event/event_femtoLambda_imp5.yaml
++centrality: cuts/centrality/centrality_auau3p85_femtoLambda.yaml
++kf: cuts/kf/kf_auau3p85_lambda_method6_imp5.yaml
++nuclearid: cuts/nuclearid/nuclearid_femtoLambda_auau3p85_he4_accepted_20261022.yaml
++maker: maker/maker_auau3p85_anaFemtoLambda_4He_tree_he4YLab8_mix100.yaml
++mixing: cuts/mixing/mixing_femtoLambda_epd8_pool100.yaml
++femtoHist: hist/hist_auau3p85_lambda_he4_method6_lowY.yaml
++nuclearHist: hist/hist_auau3p85_femtoLambda_he4_he3_control_epdPairY10YLabMerging20261113_nuclear.yaml
++eventPlane: event_plane/lambda_he4_xialei_epd8.yaml
++reducedTree: reduced_tree/lambda_he4_period_mix.yaml
++nuclearPidPairQaHist: hist/hist_auau3p85_femtoLambda_he4_he3_pid_pair_qa_selectedOnly.yaml
+diff --git a/config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_imp5_write.yaml b/config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_imp5_write.yaml
+new file mode 100644
+index 0000000..e329cf5
+--- /dev/null
++++ b/config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_imp5_write.yaml
+@@ -0,0 +1,12 @@
++analysis: analysis/analysis_info_auau3p85_anaFemtoLambda_4He_tree_method6.yaml
++event: cuts/event/event_femtoLambda_imp5.yaml
++centrality: cuts/centrality/centrality_auau3p85_femtoLambda.yaml
++kf: cuts/kf/kf_auau3p85_lambda_method6_imp5.yaml
++nuclearid: cuts/nuclearid/nuclearid_femtoLambda_auau3p85_he4_accepted_20261022.yaml
++maker: maker/maker_auau3p85_anaFemtoLambda_4He_KFParticle_epdPairY10YLabMerging20261113.yaml
++mixing: cuts/mixing/mixing_femtoLambda_epd8.yaml
++femtoHist: hist/hist_auau3p85_femtoLambda_tree_producer_kf.yaml
++nuclearHist: hist/hist_auau3p85_femtoLambda_tree_producer_nuclear.yaml
++eventPlane: event_plane/lambda_he4_xialei_epd8.yaml
++reducedTree: reduced_tree/lambda_he4_write.yaml
++nuclearPidPairQaHist: hist/hist_auau3p85_femtoLambda_he4_he3_pid_pair_qa_selectedOnly.yaml
+diff --git a/config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_moderate_replay.yaml b/config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_moderate_replay.yaml
+new file mode 100644
+index 0000000..85ec663
+--- /dev/null
++++ b/config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_moderate_replay.yaml
+@@ -0,0 +1,12 @@
++analysis: analysis/analysis_info_auau3p85_anaFemtoLambda_4He_tree_method6.yaml
++event: cuts/event/event_femtoLambda_imp5.yaml
++centrality: cuts/centrality/centrality_auau3p85_femtoLambda.yaml
++kf: cuts/kf/kf_auau3p85_lambda_method6_moderate.yaml
++nuclearid: cuts/nuclearid/nuclearid_femtoLambda_auau3p85_he4_accepted_20261022.yaml
++maker: maker/maker_auau3p85_anaFemtoLambda_4He_tree_he4YLab8_mix100.yaml
++mixing: cuts/mixing/mixing_femtoLambda_epd8_pool100.yaml
++femtoHist: hist/hist_auau3p85_lambda_he4_method6_lowY.yaml
++nuclearHist: hist/hist_auau3p85_femtoLambda_he4_he3_control_epdPairY10YLabMerging20261113_nuclear.yaml
++eventPlane: event_plane/lambda_he4_xialei_epd8.yaml
++reducedTree: reduced_tree/lambda_he4_period_mix.yaml
++nuclearPidPairQaHist: hist/hist_auau3p85_femtoLambda_he4_he3_pid_pair_qa_selectedOnly.yaml
+diff --git a/config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_moderate_write.yaml b/config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_moderate_write.yaml
+new file mode 100644
+index 0000000..37b9319
+--- /dev/null
++++ b/config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_moderate_write.yaml
+@@ -0,0 +1,12 @@
++analysis: analysis/analysis_info_auau3p85_anaFemtoLambda_4He_tree_method6.yaml
++event: cuts/event/event_femtoLambda_imp5.yaml
++centrality: cuts/centrality/centrality_auau3p85_femtoLambda.yaml
++kf: cuts/kf/kf_auau3p85_lambda_method6_moderate.yaml
++nuclearid: cuts/nuclearid/nuclearid_femtoLambda_auau3p85_he4_accepted_20261022.yaml
++maker: maker/maker_auau3p85_anaFemtoLambda_4He_KFParticle_epdPairY10YLabMerging20261113.yaml
++mixing: cuts/mixing/mixing_femtoLambda_epd8.yaml
++femtoHist: hist/hist_auau3p85_femtoLambda_tree_producer_kf.yaml
++nuclearHist: hist/hist_auau3p85_femtoLambda_tree_producer_nuclear.yaml
++eventPlane: event_plane/lambda_he4_xialei_epd8.yaml
++reducedTree: reduced_tree/lambda_he4_write.yaml
++nuclearPidPairQaHist: hist/hist_auau3p85_femtoLambda_he4_he3_pid_pair_qa_selectedOnly.yaml
+diff --git a/config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_tight_replay.yaml b/config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_tight_replay.yaml
+new file mode 100644
+index 0000000..3768959
+--- /dev/null
++++ b/config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_tight_replay.yaml
+@@ -0,0 +1,12 @@
++analysis: analysis/analysis_info_auau3p85_anaFemtoLambda_4He_tree_method6.yaml
++event: cuts/event/event_femtoLambda_imp5.yaml
++centrality: cuts/centrality/centrality_auau3p85_femtoLambda.yaml
++kf: cuts/kf/kf_auau3p85_anaLambda_KFParticle_highpurity.yaml
++nuclearid: cuts/nuclearid/nuclearid_femtoLambda_auau3p85_he4_accepted_20261022.yaml
++maker: maker/maker_auau3p85_anaFemtoLambda_4He_tree_he4YLab8_mix100.yaml
++mixing: cuts/mixing/mixing_femtoLambda_epd8_pool100.yaml
++femtoHist: hist/hist_auau3p85_lambda_he4_method6_lowY.yaml
++nuclearHist: hist/hist_auau3p85_femtoLambda_he4_he3_control_epdPairY10YLabMerging20261113_nuclear.yaml
++eventPlane: event_plane/lambda_he4_xialei_epd8.yaml
++reducedTree: reduced_tree/lambda_he4_period_mix.yaml
++nuclearPidPairQaHist: hist/hist_auau3p85_femtoLambda_he4_he3_pid_pair_qa_selectedOnly.yaml
+diff --git a/config/mainconf/main_auau3p85_anaFemtoLambda_d_KFParticle_highpurity.yaml b/config/mainconf/main_auau3p85_anaFemtoLambda_d_KFParticle_highpurity.yaml
+index 8477db1..4bbffcf 100644
+--- a/config/mainconf/main_auau3p85_anaFemtoLambda_d_KFParticle_highpurity.yaml
++++ b/config/mainconf/main_auau3p85_anaFemtoLambda_d_KFParticle_highpurity.yaml
+@@ -1,10 +1,11 @@
+ # config-generator: manual
+-# Explicit KF provider + original NuclearId-compatible nuclear selection.
++# Explicit KF provider; 2026-10-20 original Git PID, no interpolation calibration.
++# Existing cutoff/veto/TOF values remain historical, not freshly certified purity50 cuts.
+ analysis: analysis/analysis_info_auau3p85_anaFemtoLambda_d_KFParticle_highpurity.yaml
+ event: cuts/event/event_femtoLambda_imp5.yaml
+ centrality: cuts/centrality/centrality_auau3p85_femtoLambda.yaml
+ kf: cuts/kf/kf_auau3p85_anaLambda_KFParticle_highpurity.yaml
+-nuclearid: cuts/nuclearid/nuclearid_femtoLambda_legacy.yaml
++nuclearid: cuts/nuclearid/nuclearid_femtoLambda_auau3p85_gitpid_restart_20261020.yaml
+ maker: maker/maker_anaFemtoLambda_d_KFParticle.yaml
+ mixing: cuts/mixing/mixing_femtoLambda_legacy.yaml
+ femtoHist: hist/hist_femtoLambda_deuteron_kf.yaml
+diff --git a/config/mainconf/main_auau3p85_anaFemtoLambda_t_KFParticle_highpurity.yaml b/config/mainconf/main_auau3p85_anaFemtoLambda_t_KFParticle_highpurity.yaml
+index 12bc9c4..8e6f197 100644
+--- a/config/mainconf/main_auau3p85_anaFemtoLambda_t_KFParticle_highpurity.yaml
++++ b/config/mainconf/main_auau3p85_anaFemtoLambda_t_KFParticle_highpurity.yaml
+@@ -1,10 +1,11 @@
+ # config-generator: manual
+-# Explicit KF provider + original NuclearId-compatible nuclear selection.
++# Explicit KF provider; 2026-10-20 original Git PID, no interpolation calibration.
++# Existing cutoff/veto/TOF values remain historical, not freshly certified purity50 cuts.
+ analysis: analysis/analysis_info_auau3p85_anaFemtoLambda_t_KFParticle_highpurity.yaml
+ event: cuts/event/event_femtoLambda_imp5.yaml
+ centrality: cuts/centrality/centrality_auau3p85_femtoLambda.yaml
+ kf: cuts/kf/kf_auau3p85_anaLambda_KFParticle_highpurity.yaml
+-nuclearid: cuts/nuclearid/nuclearid_femtoLambda_legacy.yaml
++nuclearid: cuts/nuclearid/nuclearid_femtoLambda_auau3p85_gitpid_restart_20261020.yaml
+ maker: maker/maker_anaFemtoLambda_t_KFParticle.yaml
+ mixing: cuts/mixing/mixing_femtoLambda_legacy.yaml
+ femtoHist: hist/hist_femtoLambda_triton_kf.yaml
+diff --git a/docs/ai/AGENT_RULES.md b/docs/ai/AGENT_RULES.md
+index 44862c9..1cf08a1 100644
+--- a/docs/ai/AGENT_RULES.md
++++ b/docs/ai/AGENT_RULES.md
+@@ -23,7 +23,7 @@ Framework-level design principles remain in `../../PHILOSOPHY.md`.
+   as it is now. `docs/REFERENCE.md`: commands and entry points. Decisions, studies and their history: analysis notes and
+   commit messages, not these files.
+ - **analysis_info sync**: Keep `anaName`, macro base names, output naming, and `starTag` consistent.
+-- **Todo updates (user decision, 2026-10-13)**: When a task has a record under `Todo/`, keep its Markdown plan/report and directory index current as analysis results, code, or YAML settings change. Record what is implemented versus only proposed, links to current plots and settings, validation results, limitations, and remaining work. Preserve historical results and mark superseded conclusions rather than silently erasing them; update the task record during the work, not only at the final handoff.
++- **Todo and daily analysis notes**: During every analysis or analysis-operations session, update both the relevant `Todo/` task and its date index, and `analysisnote/YYYYMMDD/summaryYYYYMMDD.md`. Record plans, submissions, progress, interruptions, recovery, and results as they occur. Use Todo for work status, validation, limitations, and remaining work. Use the dated note for what ran, results, and reproducibility evidence. Cross-link the records, and record artifact paths and job IDs or config snapshots when applicable. Append to an existing daily note and preserve task history when decisions change. Before ending a session, verify that both records reflect the latest known state. Follow [daily-analysis-log](skills/daily-analysis-log.md) for the dated note.
+ - **Build environment for debug/repro**: For debug work and any build used for farm submission, use a **batch-matched STAR toolchain** before submit. **Either** (a) interactive SL7: `sl7`, then `source ./script/setup.sh <mainconf>` and `make`, **or** (b) from any host with Singularity: **`./script/singularity_make.sh <mainconf>`** — option (b) runs `make` inside `star-bnl/star-sw:latest` with the same `sl73_*` / `sl74_*` `STAR_HOST_SYS` resolution as batch and **counts as the SL7-class build** for agents and reproducibility. Do not rely on host-only `make` for farm-bound libraries or heap/exit-crash diagnosis. For `root4star` / QA on fragile login nodes, use the other **`script/singularity_*`** wrappers in `../../docs/REFERENCE.md`.
+ 
+ ## Batch safety: how values reach a job, and what happens when they do not
+diff --git a/star_local b/star_local
+--- a/star_local
++++ b/star_local
+@@ -1 +1 @@
+-Subproject commit 1d945f8796771143a162a1ea8e17a805decdbaf3
++Subproject commit 1d945f8796771143a162a1ea8e17a805decdbaf3-dirty
+diff --git a/tools/auau3p85GeV/Draw_LambdaInvMass.C b/tools/auau3p85GeV/Draw_LambdaInvMass.C
+index 4e69001..804b0ef 100644
+--- a/tools/auau3p85GeV/Draw_LambdaInvMass.C
++++ b/tools/auau3p85GeV/Draw_LambdaInvMass.C
+@@ -8,49 +8,36 @@
+ #include <iostream>
+ 
+ void Draw_LambdaInvMass() {
+-  // 스タイルの設定
+-  gStyle->SetOptStat(0); // エントリー数、平均、RMS等を表示しない
++  gStyle->SetOptStat(0);
+   gStyle->SetOptTitle(1);
+ 
+-  // 入力ファイル
+-  TString inputFile =
+-    "/star/u/yichikawa/pwg/git_STAR_3/star-analyzer/rootfile/"
+-    //      "auau3p85_anaLambdaNuclearId/auau3p85_all1.root";
+-    "auau3p85_anaLambdaNuclearId/auau3p85_all1.root";
++  TString inputFile = "rootfile/auau3p85_anaLambdaNuclearId/auau3p85_all1.root";
+   TFile *fIn = TFile::Open(inputFile, "READ");
+   if (!fIn || fIn->IsZombie()) {
+     std::cerr << "Error: Cannot open input file " << inputFile << std::endl;
+     return;
+   }
+ 
+-  // 出力ディレクトリの作成
+-  TString outDir = "/star/u/yichikawa/pwg/git_STAR_3/star-analyzer/rootfile/"
+-                   "auau3p85_anaLambdaNuclearId/pdf";
++  TString outDir = "rootfile/auau3p85_anaLambdaNuclearId/pdf";
+   gSystem->mkdir(outDir, kTRUE);
+ 
+-  // ヒストグラムの取得
+   TString histName = "hLambda_InvMass";
+   TH1 *h = (TH1 *)fIn->Get(histName);
+ 
+-  // もしlambdaディレクトリに入っている場合などにも対応
+   if (!h) {
+     TDirectory *dir = (TDirectory *)fIn->Get("lambda");
+-    if (dir) {
+-      h = (TH1 *)dir->Get(histName);
+-    }
++    if (dir) h = (TH1 *)dir->Get(histName);
+   }
+ 
+   if (!h) {
+-    std::cerr << "Error: Histogram " << histName << " not found." << std::endl;
++    std::cerr << "Error: histogram not found" << std::endl;
+     fIn->Close();
+     return;
+   }
+ 
+-  // キャンバスの作成
+   TCanvas *c1 = new TCanvas("c1", "Lambda Invariant Mass", 800, 600);
+   c1->SetLeftMargin(0.15);
+ 
+-  // 描画
+   h->SetLineColor(kBlack);
+   h->SetLineWidth(2);
+   h->GetXaxis()->SetTitle("M_{p#pi^{-}} [GeV/c^{2}]");
+@@ -58,11 +45,6 @@ void Draw_LambdaInvMass() {
+   h->GetYaxis()->SetTitleOffset(1.5);
+   h->Draw("HIST");
+ 
+-  // カット領域のパラメータ
+-  // yamlファイルの値:
+-  // MeanLambda: 1.11596
+-  // sigmaLambda: 2.96e-03
+-  // nsigmaLambda: 3.0
+   double mean = 1.11596;
+   double sigma = 2.96e-03;
+   double nsigma = 3.0;
+@@ -78,20 +60,18 @@ void Draw_LambdaInvMass() {
+ 
+   double yMax = h->GetMaximum();
+ 
+-  // TLineでSignal領域を描画 (赤色)
+   TLine *lineMin = new TLine(massMin, 0, massMin, yMax);
+   lineMin->SetLineColor(kRed);
+-  lineMin->SetLineStyle(2); // 破線
++  lineMin->SetLineStyle(2);
+   lineMin->SetLineWidth(2);
+   lineMin->Draw("SAME");
+ 
+   TLine *lineMax = new TLine(massMax, 0, massMax, yMax);
+   lineMax->SetLineColor(kRed);
+-  lineMax->SetLineStyle(2); // 破線
++  lineMax->SetLineStyle(2);
+   lineMax->SetLineWidth(2);
+   lineMax->Draw("SAME");
+ 
+-  // TLineでSideband領域を描画 (青色)
+   TLine *lineSB1Min = new TLine(massSB1Min, 0, massSB1Min, yMax);
+   lineSB1Min->SetLineColor(kBlue);
+   lineSB1Min->SetLineStyle(2);
+@@ -104,11 +84,8 @@ void Draw_LambdaInvMass() {
+   lineSB2Max->SetLineWidth(2);
+   lineSB2Max->Draw("SAME");
+ 
+-  // PDFとして保存
+   TString outFile = Form("%s/Lambda_InvMass.pdf", outDir.Data());
+   c1->Print(outFile);
+-
+-  std::cout << "Drawing completed. PDF file saved to: " << outFile << std::endl;
+-
++  std::cout << "Saved " << outFile << std::endl;
+   fIn->Close();
+-}
++}
+\ No newline at end of file
+diff --git a/tools/auau3p85GeV/check_Lambda_SN.C b/tools/auau3p85GeV/check_Lambda_SN.C
+index 7c87ed8..fa98c2b 100644
+--- a/tools/auau3p85GeV/check_Lambda_SN.C
++++ b/tools/auau3p85GeV/check_Lambda_SN.C
+@@ -41,5 +41,4 @@ void check_Lambda_SN() {
+   std::cout << "S/N ratio: " << (sig_region - sb_region) / sb_region << std::endl;
+   std::cout << "S/B height ratio (visual peak / background): " << sig_region / sb_region << std::endl;
+ }
+-EOF
+ root -l -b -q tools/check_Lambda_SN.C
+diff --git a/tools/auau3p85GeV/draw_LambdaNuclearId_relamom_sum_CFsub.C b/tools/auau3p85GeV/draw_LambdaNuclearId_relamom_sum_CFsub.C
+index cb7d056..b3bbbeb 100644
+--- a/tools/auau3p85GeV/draw_LambdaNuclearId_relamom_sum_CFsub.C
++++ b/tools/auau3p85GeV/draw_LambdaNuclearId_relamom_sum_CFsub.C
+@@ -1,8 +1,11 @@
+ #include "TCanvas.h"
++#include "TF1.h"
+ #include "TFile.h"
+ #include "TH1.h"
+ #include "TLegend.h"
++#include "TLine.h"
+ #include "TMath.h"
++#include "TPaveText.h"
+ #include "TString.h"
+ #include "TStyle.h"
+ #include "TSystem.h"
+@@ -30,6 +33,11 @@ void draw_LambdaNuclearId_relamom_sum_CFsub() {
+                    "auau3p85_anaLambdaNuclearId/pdf";
+   gSystem->mkdir(outDir, kTRUE);
+ 
++  // Lambda S/N for AuAu 3.85 GeV
++  // Obtained by fitting hLambda_InvMass (pol2+gaus, +-3sigma window)
++  // using Fit_LambdaInvMass_SN_3p85.C  ->  S/N = 2.172, Purity = 0.685
++  double sn_global = 2.172;
++
+   const char *species[] = {"d", "t", "3He", "4He"};
+   int nSpecies = 4;
+ 
+@@ -48,6 +56,7 @@ void draw_LambdaNuclearId_relamom_sum_CFsub() {
+ 
+     TString outFile = Form("%s/kstar_sum_CFsub_%s.pdf", outDir.Data(), sp.Data());
+ 
++
+     for (int groupSet = 0; groupSet < 2; ++groupSet) {
+       int nGroups = (groupSet == 0) ? 2 : 3;
+ 
+@@ -495,7 +504,8 @@ void draw_LambdaNuclearId_relamom_sum_CFsub() {
+           // --- 6ページ目: Correlation Function (Constant Purity Corrected) ---
+           c6->cd(group + 1);
+           if (hCF_sig && hCF_bg && h && hSB_tot_true) {
+-            double sn = 5.217;
++            // S/N for AuAu 3.85 GeV (from Fit_LambdaInvMass_SN_3p85.C)
++            double sn = sn_global;
+             double purity = sn / (sn + 1.0);
+             
+             TH1 *hCF_sub = (TH1 *)hCF_sig->Clone(Form("hCF_sub_%s_groupSet%d_Group%d", sp.Data(), groupSet, group));
+diff --git a/tools/auau3p85GeV/draw_LambdaNuclearId_relamom_sum_CFsub_method5.C b/tools/auau3p85GeV/draw_LambdaNuclearId_relamom_sum_CFsub_method5.C
+index c015566..2214d78 100644
+--- a/tools/auau3p85GeV/draw_LambdaNuclearId_relamom_sum_CFsub_method5.C
++++ b/tools/auau3p85GeV/draw_LambdaNuclearId_relamom_sum_CFsub_method5.C
+@@ -1,330 +1,420 @@
+ #include "TCanvas.h"
++#include "TF1.h"
+ #include "TFile.h"
++#include "TFitResult.h"
++#include "TFitResultPtr.h"
+ #include "TH1D.h"
+ #include "TH2D.h"
+ #include "TLegend.h"
++#include "TLine.h"
+ #include "TMath.h"
++#include "TMatrixDSym.h"
++#include "TPaveText.h"
+ #include "TString.h"
+ #include "TStyle.h"
+ #include "TSystem.h"
+-#include "TF1.h"
+-#include "TLine.h"
+-#include "TFitResult.h"
+-#include "TFitResultPtr.h"
+-#include "TMatrixDSym.h"
+-#include "TPaveText.h"
+ #include <iostream>
+ 
+-void getPurity(TH1D* hY, double minM, double maxM, double &P, double &err_P, double &N_sig, double &err_N_sig, double &N_tot, double &err_N_tot) {
+-    if (!hY || hY->GetEntries() < 10) {
+-        P = 0; err_P = 0; N_sig = 0; err_N_sig = 0; N_tot = 0; err_N_tot = 0;
+-        return;
+-    }
+-    
+-    TF1 *fTotal = new TF1("fTotal", "gaus(0) + pol2(3)", 1.08, 1.15);
+-    fTotal->SetParameters(hY->GetMaximum(), 1.11596, 0.003, 0, 0, 0);
+-    fTotal->SetParLimits(1, 1.11, 1.12);
+-    fTotal->SetParLimits(2, 0.001, 0.008);
+-    
+-    TFitResultPtr r = hY->Fit(fTotal, "S Q N", "", 1.08, 1.15);
+-    
+-    int binMin = hY->FindBin(minM);
+-    int binMax = hY->FindBin(maxM);
+-    double exactMinM = hY->GetBinLowEdge(binMin);
+-    double exactMaxM = hY->GetBinLowEdge(binMax) + hY->GetBinWidth(binMax);
+-    
+-    N_tot = hY->IntegralAndError(binMin, binMax, err_N_tot);
+-    
+-    if (r->IsValid() && r->Status() == 0) {
+-        TF1 *fBg = new TF1("fBg", "pol2", 1.08, 1.15);
+-        fBg->SetParameters(fTotal->GetParameter(3), fTotal->GetParameter(4), fTotal->GetParameter(5));
+-        
+-        double covBg[9];
+-        TMatrixDSym cov = r->GetCovarianceMatrix();
+-        covBg[0] = cov(3,3); covBg[1] = cov(3,4); covBg[2] = cov(3,5);
+-        covBg[3] = cov(4,3); covBg[4] = cov(4,4); covBg[5] = cov(4,5);
+-        covBg[6] = cov(5,3); covBg[7] = cov(5,4); covBg[8] = cov(5,5);
+-        
+-        double binW = hY->GetBinWidth(binMin);
+-        double N_bg = fBg->Integral(exactMinM, exactMaxM) / binW;
+-        double err_N_bg = fBg->IntegralError(exactMinM, exactMaxM, fBg->GetParameters(), covBg) / binW;
+-        
+-        N_sig = N_tot - N_bg;
+-        err_N_sig = TMath::Sqrt(err_N_tot*err_N_tot + err_N_bg*err_N_bg);
+-        
+-        if (N_tot > 0) {
+-            P = N_sig / N_tot;
+-            if (N_bg > 0 && N_tot > 0) {
+-                err_P = (N_bg / N_tot) * TMath::Sqrt( TMath::Power(err_N_bg/N_bg, 2) + TMath::Power(err_N_tot/N_tot, 2) );
+-            } else {
+-                err_P = 0;
+-            }
+-        } else {
+-            P = 0; err_P = 0;
+-        }
+-        delete fBg;
++void getPurity(TH1D *hY, double minM, double maxM, double &P, double &err_P,
++               double &N_sig, double &err_N_sig, double &N_tot,
++               double &err_N_tot) {
++  if (!hY || hY->GetEntries() < 10) {
++    P = 0;
++    err_P = 0;
++    N_sig = 0;
++    err_N_sig = 0;
++    N_tot = 0;
++    err_N_tot = 0;
++    return;
++  }
++
++  TF1 *fTotal = new TF1("fTotal", "gaus(0) + pol2(3)", 1.08, 1.15);
++  fTotal->SetParameters(hY->GetMaximum(), 1.11596, 0.003, 0, 0, 0);
++  fTotal->SetParLimits(1, 1.11, 1.12);
++  fTotal->SetParLimits(2, 0.001, 0.008);
++
++  TFitResultPtr r = hY->Fit(fTotal, "S Q N", "", 1.08, 1.15);
++
++  int binMin = hY->FindBin(minM);
++  int binMax = hY->FindBin(maxM);
++  double exactMinM = hY->GetBinLowEdge(binMin);
++  double exactMaxM = hY->GetBinLowEdge(binMax) + hY->GetBinWidth(binMax);
++
++  N_tot = hY->IntegralAndError(binMin, binMax, err_N_tot);
++
++  if (r->IsValid() && r->Status() == 0) {
++    TF1 *fBg = new TF1("fBg", "pol2", 1.08, 1.15);
++    fBg->SetParameters(fTotal->GetParameter(3), fTotal->GetParameter(4),
++                       fTotal->GetParameter(5));
++
++    double covBg[9];
++    TMatrixDSym cov = r->GetCovarianceMatrix();
++    covBg[0] = cov(3, 3);
++    covBg[1] = cov(3, 4);
++    covBg[2] = cov(3, 5);
++    covBg[3] = cov(4, 3);
++    covBg[4] = cov(4, 4);
++    covBg[5] = cov(4, 5);
++    covBg[6] = cov(5, 3);
++    covBg[7] = cov(5, 4);
++    covBg[8] = cov(5, 5);
++
++    double binW = hY->GetBinWidth(binMin);
++    double N_bg = fBg->Integral(exactMinM, exactMaxM) / binW;
++    double err_N_bg =
++        fBg->IntegralError(exactMinM, exactMaxM, fBg->GetParameters(), covBg) /
++        binW;
++
++    N_sig = N_tot - N_bg;
++    err_N_sig = TMath::Sqrt(err_N_tot * err_N_tot + err_N_bg * err_N_bg);
++
++    if (N_tot > 0) {
++      P = N_sig / N_tot;
++      if (N_bg > 0 && N_tot > 0) {
++        err_P =
++            (N_bg / N_tot) * TMath::Sqrt(TMath::Power(err_N_bg / N_bg, 2) +
++                                         TMath::Power(err_N_tot / N_tot, 2));
++      } else {
++        err_P = 0;
++      }
+     } else {
+-        P = 0; err_P = 0; N_sig = 0; err_N_sig = 0;
++      P = 0;
++      err_P = 0;
+     }
+-    delete fTotal;
++    delete fBg;
++  } else {
++    P = 0;
++    err_P = 0;
++    N_sig = 0;
++    err_N_sig = 0;
++  }
++  delete fTotal;
+ }
+ 
+ void draw_LambdaNuclearId_relamom_sum_CFsub_method5() {
+-    gStyle->SetOptStat(0);
+-    gStyle->SetOptTitle(1);
+-
+-    TString inputFile = "/star/u/yichikawa/pwg/git_STAR_3/star-analyzer/rootfile/auau3p85_anaLambdaNuclearId/auau3p85_all1.root";
+-    TFile *fIn = TFile::Open(inputFile, "READ");
+-    if (!fIn || fIn->IsZombie()) {
+-        std::cerr << "Error: Cannot open input file " << inputFile << std::endl;
+-        return;
+-    }
++  gStyle->SetOptStat(0);
++  gStyle->SetOptTitle(1);
++
++  TString inputFile = "/star/u/yichikawa/pwg/git_STAR_3/star-analyzer/rootfile/"
++                      "auau3p85_anaLambdaNuclearId/auau3p85_all1.root";
++  TFile *fIn = TFile::Open(inputFile, "READ");
++  if (!fIn || fIn->IsZombie()) {
++    std::cerr << "Error: Cannot open input file " << inputFile << std::endl;
++    return;
++  }
++
++  TString outDir = "/star/u/yichikawa/pwg/git_STAR_3/star-analyzer/rootfile/"
++                   "auau3p85_anaLambdaNuclearId/pdf";
++  gSystem->mkdir(outDir, kTRUE);
++
++  const char *species[] = {"d", "t", "3He", "4He"};
++  int nSpecies = 4;
++
++  double meanLambda = 1.11596;
++  double sigmaLambda = 2.96e-03;
++  double minM = meanLambda - 3.0 * sigmaLambda;
++  double maxM = meanLambda + 3.0 * sigmaLambda;
++
++  TDirectory *dirNuc = (TDirectory *)fIn->Get("true");
++  TDirectory *dirMix = (TDirectory *)fIn->Get("mix");
++
++  for (int i = 0; i < nSpecies; ++i) {
++    TString sp = species[i];
++
++    int nRebin = 1;
++    if (sp == "t" || sp == "3He")
++      nRebin = 4;
++    else if (sp == "4He")
++      nRebin = 10;
++
++    TString outFile =
++        Form("%s/kstar_sum_CFsub_method5_%s.pdf", outDir.Data(), sp.Data());
++
++    TCanvas *c_start = new TCanvas("c_start");
++    c_start->Print(outFile + "[");
++
++    for (int groupSet = 0; groupSet < 2; ++groupSet) {
++      int nGroups = (groupSet == 0) ? 2 : 3;
++
++      TCanvas *cCF = new TCanvas(Form("cCF_%s_groupSet%d", sp.Data(), groupSet),
++                                 Form("CF(k*) - %s", sp.Data()), 1200, 600);
++      cCF->Divide(nGroups, 1);
++
++      TCanvas *cPurity =
++          new TCanvas(Form("cPurity_%s_groupSet%d", sp.Data(), groupSet),
++                      Form("Purity(k*) - %s", sp.Data()), 1200, 600);
++      cPurity->Divide(nGroups, 1);
++
++      TCanvas *cNSig =
++          new TCanvas(Form("cNSig_%s_groupSet%d", sp.Data(), groupSet),
++                      Form("NSig(k*) - %s", sp.Data()), 1200, 600);
++      cNSig->Divide(nGroups, 1);
++
++      for (int group = 0; group < nGroups; ++group) {
++        TString centLabel;
++        int jStart, jEnd;
++        if (groupSet == 0) {
++          centLabel = (group == 0) ? "20-80%" : "0-20%";
++          jStart = (group == 0) ? 0 : 6;
++          jEnd = (group == 0) ? 5 : 8;
++        } else {
++          if (group == 0) {
++            centLabel = "0-10%";
++            jStart = 7;
++            jEnd = 8;
++          } else if (group == 1) {
++            centLabel = "10-20%";
++            jStart = 6;
++            jEnd = 6;
++          } else if (group == 2) {
++            centLabel = "20-80%";
++            jStart = 0;
++            jEnd = 5;
++          }
++        }
++
++        TH2D *h2True_sum = 0;
++        TH2D *h2Mix_sum = 0;
++
++        for (int j = jStart; j <= jEnd; ++j) {
++          TString hNameTrue = Form("hKstarMass_%s_CentBin%d", sp.Data(), j);
++          TString hNameMix =
++              Form("hKstarMass_Mixed_%s_CentBin%d", sp.Data(), j);
++
++          TH2D *h2True = 0;
++          TH2D *h2Mix = 0;
++
++          if (dirNuc)
++            h2True = (TH2D *)dirNuc->Get(hNameTrue);
++          if (dirMix)
++            h2Mix = (TH2D *)dirMix->Get(hNameMix);
++
++          if (!h2True)
++            h2True = (TH2D *)fIn->Get(hNameTrue);
++          if (!h2Mix)
++            h2Mix = (TH2D *)fIn->Get(hNameMix);
++
++          if (h2True) {
++            if (!h2True_sum) {
++              h2True_sum = (TH2D *)h2True->Clone(
++                  Form("h2True_sum_%s_GS%d_G%d", sp.Data(), groupSet, group));
++            } else {
++              h2True_sum->Add(h2True);
++            }
++          }
++          if (h2Mix) {
++            if (!h2Mix_sum) {
++              h2Mix_sum = (TH2D *)h2Mix->Clone(
++                  Form("h2Mix_sum_%s_GS%d_G%d", sp.Data(), groupSet, group));
++            } else {
++              h2Mix_sum->Add(h2Mix);
++            }
++          }
++        }
++
++        if (!h2True_sum || !h2Mix_sum)
++          continue;
++
++        h2True_sum->RebinX(nRebin);
++        h2Mix_sum->RebinX(nRebin);
++
++        int nBinsX = h2True_sum->GetNbinsX();
++
++        TH1D *hCF = new TH1D(
++            Form("hCF_%s_GS%d_G%d", sp.Data(), groupSet, group),
++            Form("%s %s CF;k* (GeV/c);CF", sp.Data(), centLabel.Data()), nBinsX,
++            h2True_sum->GetXaxis()->GetXmin(),
++            h2True_sum->GetXaxis()->GetXmax());
++        TH1D *hPTrue = new TH1D(
++            Form("hPTrue_%s_GS%d_G%d", sp.Data(), groupSet, group),
++            Form("%s %s Purity;k* (GeV/c);Purity", sp.Data(), centLabel.Data()),
++            nBinsX, h2True_sum->GetXaxis()->GetXmin(),
++            h2True_sum->GetXaxis()->GetXmax());
++        TH1D *hPMix = new TH1D(
++            Form("hPMix_%s_GS%d_G%d", sp.Data(), groupSet, group),
++            Form("%s %s Purity;k* (GeV/c);Purity", sp.Data(), centLabel.Data()),
++            nBinsX, h2True_sum->GetXaxis()->GetXmin(),
++            h2True_sum->GetXaxis()->GetXmax());
++
++        TH1D *hSigTrue =
++            new TH1D(Form("hSigTrue_%s_GS%d_G%d", sp.Data(), groupSet, group),
++                     Form("%s %s N_{sig};k* (GeV/c);Counts", sp.Data(),
++                          centLabel.Data()),
++                     nBinsX, h2True_sum->GetXaxis()->GetXmin(),
++                     h2True_sum->GetXaxis()->GetXmax());
++        TH1D *hSigMix =
++            new TH1D(Form("hSigMix_%s_GS%d_G%d", sp.Data(), groupSet, group),
++                     Form("%s %s N_{sig};k* (GeV/c);Counts", sp.Data(),
++                          centLabel.Data()),
++                     nBinsX, h2True_sum->GetXaxis()->GetXmin(),
++                     h2True_sum->GetXaxis()->GetXmax());
++
++        int W = 2; // Sliding window half-width (merges 2*W + 1 bins)
++
++        for (int bx = 1; bx <= nBinsX; ++bx) {
++          int bx_start = TMath::Max(1, bx - W);
++          int bx_end = TMath::Min(nBinsX, bx + W);
++
++          // Sliding window projection for Purity
++          TH1D *hYTrue_window = h2True_sum->ProjectionY(
++              Form("hYTrue_w_GS%d_G%d_B%d", groupSet, group, bx), bx_start,
++              bx_end);
++          TH1D *hYMix_window = h2Mix_sum->ProjectionY(
++              Form("hYMix_w_GS%d_G%d_B%d", groupSet, group, bx), bx_start,
++              bx_end);
++
++          double Pt, ePt, Nsigt_w, eNsigt_w, Ntott_w, eNtott_w;
++          double Pm, ePm, Nsigm_w, eNsigm_w, Ntotm_w, eNtotm_w;
++
++          getPurity(hYTrue_window, minM, maxM, Pt, ePt, Nsigt_w, eNsigt_w,
++                    Ntott_w, eNtott_w);
++          getPurity(hYMix_window, minM, maxM, Pm, ePm, Nsigm_w, eNsigm_w,
++                    Ntotm_w, eNtotm_w);
++
++          // Fallback to 0 if fit failed horribly
++          if (Pt < 0 || Pt > 1) {
++            Pt = 0;
++            ePt = 0;
++          }
++          if (Pm < 0 || Pm > 1) {
++            Pm = 0;
++            ePm = 0;
++          }
++
++          hPTrue->SetBinContent(bx, Pt);
++          hPTrue->SetBinError(bx, ePt);
++          hPMix->SetBinContent(bx, Pm);
++          hPMix->SetBinError(bx, ePm);
++
++          delete hYTrue_window;
++          delete hYMix_window;
++
++          // Single fine bin projection for N_tot
++          TH1D *hYTrue = h2True_sum->ProjectionY(
++              Form("hYTrue_GS%d_G%d_B%d", groupSet, group, bx), bx, bx);
++          TH1D *hYMix = h2Mix_sum->ProjectionY(
++              Form("hYMix_GS%d_G%d_B%d", groupSet, group, bx), bx, bx);
++
++          int binMin = hYTrue->FindBin(minM);
++          int binMax = hYTrue->FindBin(maxM);
++
++          double err_Ntott;
++          double Ntott = hYTrue->IntegralAndError(binMin, binMax, err_Ntott);
++
++          double err_Ntotm;
++          double Ntotm = hYMix->IntegralAndError(binMin, binMax, err_Ntotm);
++
++          double N_sig_t = Ntott * Pt;
++          double err_N_sig_t = TMath::Sqrt(TMath::Power(err_Ntott * Pt, 2) +
++                                           TMath::Power(Ntott * ePt, 2));
++
++          double N_sig_m = Ntotm * Pm;
++          double err_N_sig_m = TMath::Sqrt(TMath::Power(err_Ntotm * Pm, 2) +
++                                           TMath::Power(Ntotm * ePm, 2));
++
++          hSigTrue->SetBinContent(bx, N_sig_t);
++          hSigTrue->SetBinError(bx, err_N_sig_t);
++          hSigMix->SetBinContent(bx, N_sig_m);
++          hSigMix->SetBinError(bx, err_N_sig_m);
++
++          delete hYTrue;
++          delete hYMix;
++        }
++
++        int bin1 = hSigTrue->FindBin(0.40001);
++        int bin2 = hSigTrue->FindBin(0.59999);
++        double intTrue = hSigTrue->Integral(bin1, bin2);
++        double intMix = hSigMix->Integral(bin1, bin2);
++
++        if (intMix > 0) {
++          hSigMix->Scale(intTrue / intMix);
++        }
++
++        for (int bx = 1; bx <= nBinsX; ++bx) {
++          double nt = hSigTrue->GetBinContent(bx);
++          double et = hSigTrue->GetBinError(bx);
++          double nm = hSigMix->GetBinContent(bx);
++          double em = hSigMix->GetBinError(bx);
++
++          if (nm > 0) {
++            double cf = nt / nm;
++            double err_cf = cf * TMath::Sqrt(TMath::Power(et / nt, 2) +
++                                             TMath::Power(em / nm, 2));
++            hCF->SetBinContent(bx, cf);
++            hCF->SetBinError(bx, err_cf);
++          }
++        }
++
++        cNSig->cd(group + 1);
++        hSigTrue->SetTitle(
++            Form("%s (%s) N_{sig}", sp.Data(), centLabel.Data()));
++        hSigTrue->SetMarkerStyle(20);
++        hSigTrue->SetMarkerColor(kRed);
++        hSigTrue->SetLineColor(kRed);
++        hSigTrue->GetXaxis()->SetRangeUser(0.0, 0.6);
++        double maxH = hSigTrue->GetMaximum();
++        double maxMh = hSigMix->GetMaximum();
++        hSigTrue->SetMaximum(TMath::Max(maxH, maxMh) * 1.2);
++        hSigTrue->SetMinimum(0);
++        hSigTrue->Draw("E1");
++
++        hSigMix->SetMarkerStyle(24);
++        hSigMix->SetMarkerColor(kBlue);
++        hSigMix->SetLineColor(kBlue);
++        hSigMix->Draw("E1 SAME");
++
++        if (group == 0) {
++          TLegend *legSig = new TLegend(0.4, 0.75, 0.88, 0.88);
++          legSig->AddEntry(hSigTrue, "True N_{sig}", "pl");
++          legSig->AddEntry(hSigMix, "Mixed N_{sig} (Scaled)", "pl");
++          legSig->Draw();
++        }
++
++        cPurity->cd(group + 1);
++        hPTrue->SetTitle(Form("%s (%s) Purity", sp.Data(), centLabel.Data()));
++        hPTrue->SetMarkerStyle(20);
++        hPTrue->SetMarkerColor(kRed);
++        hPTrue->SetLineColor(kRed);
++        hPTrue->SetMinimum(0.0);
++        hPTrue->SetMaximum(1.2);
++        hPTrue->GetXaxis()->SetRangeUser(0.0, 0.6);
++        hPTrue->Draw("E1");
++
++        hPMix->SetMarkerStyle(24);
++        hPMix->SetMarkerColor(kBlue);
++        hPMix->SetLineColor(kBlue);
++        hPMix->Draw("E1 SAME");
++
++        if (group == 0) {
++          TLegend *legP = new TLegend(0.4, 0.75, 0.88, 0.88);
++          legP->AddEntry(hPTrue, "True Purity", "pl");
++          legP->AddEntry(hPMix, "Mixed Purity", "pl");
++          legP->Draw();
++        }
++
++        cCF->cd(group + 1);
++        hCF->SetTitle(Form("%s (%s) CF", sp.Data(), centLabel.Data()));
++        hCF->SetMarkerStyle(20);
++        hCF->SetMarkerColor(kBlack);
++        hCF->SetLineColor(kBlack);
++        hCF->SetMinimum(0.0);
++        hCF->SetMaximum(2.0);
++        hCF->GetXaxis()->SetRangeUser(0.0, 0.6);
++        hCF->Draw("E1");
++
++        TLine *l1 = new TLine(0.0, 1.0, 0.6, 1.0);
++        l1->SetLineStyle(2);
++        l1->Draw("SAME");
++      } // end group loop
++
++      cNSig->Print(outFile);
++      cPurity->Print(outFile);
++      cCF->Print(outFile);
++    } // end groupSet loop
++
++    TCanvas *c_end = new TCanvas("c_end");
++    c_end->Print(outFile + "]");
+ 
+-    TString outDir = "/star/u/yichikawa/pwg/git_STAR_3/star-analyzer/rootfile/auau3p85_anaLambdaNuclearId/pdf";
+-    gSystem->mkdir(outDir, kTRUE);
+-    
+-    const char *species[] = {"d", "t", "3He", "4He"};
+-    int nSpecies = 4;
+-    
+-    double meanLambda = 1.11596;
+-    double sigmaLambda = 2.96e-03;
+-    double minM = meanLambda - 3.0 * sigmaLambda;
+-    double maxM = meanLambda + 3.0 * sigmaLambda;
+-
+-    TDirectory *dirNuc = (TDirectory *)fIn->Get("true");
+-    TDirectory *dirMix = (TDirectory *)fIn->Get("mix");
+-
+-    for (int i = 0; i < nSpecies; ++i) {
+-        TString sp = species[i];
+-        
+-        int nRebin = 1;
+-        if (sp == "t" || sp == "3He") nRebin = 4;
+-        else if (sp == "4He") nRebin = 10;
+-        
+-        TString outFile = Form("%s/kstar_sum_CFsub_method5_%s.pdf", outDir.Data(), sp.Data());
+-        
+-        TCanvas *c_start = new TCanvas("c_start");
+-        c_start->Print(outFile + "[");
+-
+-        for (int groupSet = 0; groupSet < 2; ++groupSet) {
+-            int nGroups = (groupSet == 0) ? 2 : 3;
+-
+-            TCanvas *cCF = new TCanvas(Form("cCF_%s_groupSet%d", sp.Data(), groupSet), Form("CF(k*) - %s", sp.Data()), 1200, 600);
+-            cCF->Divide(nGroups, 1);
+-            
+-            TCanvas *cPurity = new TCanvas(Form("cPurity_%s_groupSet%d", sp.Data(), groupSet), Form("Purity(k*) - %s", sp.Data()), 1200, 600);
+-            cPurity->Divide(nGroups, 1);
+-            
+-            TCanvas *cNSig = new TCanvas(Form("cNSig_%s_groupSet%d", sp.Data(), groupSet), Form("NSig(k*) - %s", sp.Data()), 1200, 600);
+-            cNSig->Divide(nGroups, 1);
+-
+-            for (int group = 0; group < nGroups; ++group) {
+-                TString centLabel;
+-                int jStart, jEnd;
+-                if (groupSet == 0) {
+-                    centLabel = (group == 0) ? "20-80%" : "0-20%";
+-                    jStart = (group == 0) ? 0 : 6;
+-                    jEnd = (group == 0) ? 5 : 8;
+-                } else {
+-                    if (group == 0) { centLabel = "0-10%"; jStart = 7; jEnd = 8; }
+-                    else if (group == 1) { centLabel = "10-20%"; jStart = 6; jEnd = 6; }
+-                    else if (group == 2) { centLabel = "20-80%"; jStart = 0; jEnd = 5; }
+-                }
+-
+-                TH2D *h2True_sum = 0;
+-                TH2D *h2Mix_sum = 0;
+-
+-                for (int j = jStart; j <= jEnd; ++j) {
+-                    TString hNameTrue = Form("hKstarMass_%s_CentBin%d", sp.Data(), j);
+-                    TString hNameMix = Form("hKstarMass_Mixed_%s_CentBin%d", sp.Data(), j);
+-                    
+-                    TH2D *h2True = 0;
+-                    TH2D *h2Mix = 0;
+-                    
+-                    if (dirNuc) h2True = (TH2D*)dirNuc->Get(hNameTrue);
+-                    if (dirMix) h2Mix = (TH2D*)dirMix->Get(hNameMix);
+-                    
+-                    if (!h2True) h2True = (TH2D*)fIn->Get(hNameTrue);
+-                    if (!h2Mix) h2Mix = (TH2D*)fIn->Get(hNameMix);
+-
+-                    if (h2True) {
+-                        if (!h2True_sum) {
+-                            h2True_sum = (TH2D*)h2True->Clone(Form("h2True_sum_%s_GS%d_G%d", sp.Data(), groupSet, group));
+-                        } else {
+-                            h2True_sum->Add(h2True);
+-                        }
+-                    }
+-                    if (h2Mix) {
+-                        if (!h2Mix_sum) {
+-                            h2Mix_sum = (TH2D*)h2Mix->Clone(Form("h2Mix_sum_%s_GS%d_G%d", sp.Data(), groupSet, group));
+-                        } else {
+-                            h2Mix_sum->Add(h2Mix);
+-                        }
+-                    }
+-                }
+-
+-                if (!h2True_sum || !h2Mix_sum) continue;
+-                
+-                h2True_sum->RebinX(nRebin);
+-                h2Mix_sum->RebinX(nRebin);
+-                
+-                int nBinsX = h2True_sum->GetNbinsX();
+-                
+-                TH1D *hCF = new TH1D(Form("hCF_%s_GS%d_G%d", sp.Data(), groupSet, group), Form("%s %s CF;k* (GeV/c);CF", sp.Data(), centLabel.Data()), nBinsX, h2True_sum->GetXaxis()->GetXmin(), h2True_sum->GetXaxis()->GetXmax());
+-                TH1D *hPTrue = new TH1D(Form("hPTrue_%s_GS%d_G%d", sp.Data(), groupSet, group), Form("%s %s Purity;k* (GeV/c);Purity", sp.Data(), centLabel.Data()), nBinsX, h2True_sum->GetXaxis()->GetXmin(), h2True_sum->GetXaxis()->GetXmax());
+-                TH1D *hPMix = new TH1D(Form("hPMix_%s_GS%d_G%d", sp.Data(), groupSet, group), Form("%s %s Purity;k* (GeV/c);Purity", sp.Data(), centLabel.Data()), nBinsX, h2True_sum->GetXaxis()->GetXmin(), h2True_sum->GetXaxis()->GetXmax());
+-                
+-                TH1D *hSigTrue = new TH1D(Form("hSigTrue_%s_GS%d_G%d", sp.Data(), groupSet, group), Form("%s %s N_{sig};k* (GeV/c);Counts", sp.Data(), centLabel.Data()), nBinsX, h2True_sum->GetXaxis()->GetXmin(), h2True_sum->GetXaxis()->GetXmax());
+-                TH1D *hSigMix = new TH1D(Form("hSigMix_%s_GS%d_G%d", sp.Data(), groupSet, group), Form("%s %s N_{sig};k* (GeV/c);Counts", sp.Data(), centLabel.Data()), nBinsX, h2True_sum->GetXaxis()->GetXmin(), h2True_sum->GetXaxis()->GetXmax());
+-                
+-                int W = 2; // Sliding window half-width (merges 2*W + 1 bins)
+-                
+-                for (int bx = 1; bx <= nBinsX; ++bx) {
+-                    int bx_start = TMath::Max(1, bx - W);
+-                    int bx_end = TMath::Min(nBinsX, bx + W);
+-                    
+-                    // Sliding window projection for Purity
+-                    TH1D *hYTrue_window = h2True_sum->ProjectionY(Form("hYTrue_w_GS%d_G%d_B%d", groupSet, group, bx), bx_start, bx_end);
+-                    TH1D *hYMix_window = h2Mix_sum->ProjectionY(Form("hYMix_w_GS%d_G%d_B%d", groupSet, group, bx), bx_start, bx_end);
+-                    
+-                    double Pt, ePt, Nsigt_w, eNsigt_w, Ntott_w, eNtott_w;
+-                    double Pm, ePm, Nsigm_w, eNsigm_w, Ntotm_w, eNtotm_w;
+-                    
+-                    getPurity(hYTrue_window, minM, maxM, Pt, ePt, Nsigt_w, eNsigt_w, Ntott_w, eNtott_w);
+-                    getPurity(hYMix_window, minM, maxM, Pm, ePm, Nsigm_w, eNsigm_w, Ntotm_w, eNtotm_w);
+-                    
+-                    // Fallback to 0 if fit failed horribly
+-                    if (Pt < 0 || Pt > 1) { Pt = 0; ePt = 0; }
+-                    if (Pm < 0 || Pm > 1) { Pm = 0; ePm = 0; }
+-                    
+-                    hPTrue->SetBinContent(bx, Pt);
+-                    hPTrue->SetBinError(bx, ePt);
+-                    hPMix->SetBinContent(bx, Pm);
+-                    hPMix->SetBinError(bx, ePm);
+-                    
+-                    delete hYTrue_window;
+-                    delete hYMix_window;
+-                    
+-                    // Single fine bin projection for N_tot
+-                    TH1D *hYTrue = h2True_sum->ProjectionY(Form("hYTrue_GS%d_G%d_B%d", groupSet, group, bx), bx, bx);
+-                    TH1D *hYMix = h2Mix_sum->ProjectionY(Form("hYMix_GS%d_G%d_B%d", groupSet, group, bx), bx, bx);
+-                    
+-                    int binMin = hYTrue->FindBin(minM);
+-                    int binMax = hYTrue->FindBin(maxM);
+-                    
+-                    double err_Ntott;
+-                    double Ntott = hYTrue->IntegralAndError(binMin, binMax, err_Ntott);
+-                    
+-                    double err_Ntotm;
+-                    double Ntotm = hYMix->IntegralAndError(binMin, binMax, err_Ntotm);
+-                    
+-                    double N_sig_t = Ntott * Pt;
+-                    double err_N_sig_t = TMath::Sqrt(TMath::Power(err_Ntott * Pt, 2) + TMath::Power(Ntott * ePt, 2));
+-                    
+-                    double N_sig_m = Ntotm * Pm;
+-                    double err_N_sig_m = TMath::Sqrt(TMath::Power(err_Ntotm * Pm, 2) + TMath::Power(Ntotm * ePm, 2));
+-                    
+-                    hSigTrue->SetBinContent(bx, N_sig_t);
+-                    hSigTrue->SetBinError(bx, err_N_sig_t);
+-                    hSigMix->SetBinContent(bx, N_sig_m);
+-                    hSigMix->SetBinError(bx, err_N_sig_m);
+-                    
+-                    delete hYTrue;
+-                    delete hYMix;
+-                }
+-                
+-                int bin1 = hSigTrue->FindBin(0.40001);
+-                int bin2 = hSigTrue->FindBin(0.59999);
+-                double intTrue = hSigTrue->Integral(bin1, bin2);
+-                double intMix = hSigMix->Integral(bin1, bin2);
+-                
+-                if (intMix > 0) {
+-                    hSigMix->Scale(intTrue / intMix);
+-                }
+-                
+-                for (int bx = 1; bx <= nBinsX; ++bx) {
+-                    double nt = hSigTrue->GetBinContent(bx);
+-                    double et = hSigTrue->GetBinError(bx);
+-                    double nm = hSigMix->GetBinContent(bx);
+-                    double em = hSigMix->GetBinError(bx);
+-                    
+-                    if (nm > 0) {
+-                        double cf = nt / nm;
+-                        double err_cf = cf * TMath::Sqrt( TMath::Power(et/nt, 2) + TMath::Power(em/nm, 2) );
+-                        hCF->SetBinContent(bx, cf);
+-                        hCF->SetBinError(bx, err_cf);
+-                    }
+-                }
+-                
+-                cNSig->cd(group + 1);
+-                hSigTrue->SetTitle(Form("%s (%s) N_{sig}", sp.Data(), centLabel.Data()));
+-                hSigTrue->SetMarkerStyle(20);
+-                hSigTrue->SetMarkerColor(kRed);
+-                hSigTrue->SetLineColor(kRed);
+-                hSigTrue->GetXaxis()->SetRangeUser(0.0, 0.6);
+-                double maxH = hSigTrue->GetMaximum();
+-                double maxMh = hSigMix->GetMaximum();
+-                hSigTrue->SetMaximum(TMath::Max(maxH, maxMh) * 1.2);
+-                hSigTrue->SetMinimum(0);
+-                hSigTrue->Draw("E1");
+-                
+-                hSigMix->SetMarkerStyle(24);
+-                hSigMix->SetMarkerColor(kBlue);
+-                hSigMix->SetLineColor(kBlue);
+-                hSigMix->Draw("E1 SAME");
+-                
+-                if (group == 0) {
+-                    TLegend *legSig = new TLegend(0.4, 0.75, 0.88, 0.88);
+-                    legSig->AddEntry(hSigTrue, "True N_{sig}", "pl");
+-                    legSig->AddEntry(hSigMix, "Mixed N_{sig} (Scaled)", "pl");
+-                    legSig->Draw();
+-                }
+-                
+-                cPurity->cd(group + 1);
+-                hPTrue->SetTitle(Form("%s (%s) Purity", sp.Data(), centLabel.Data()));
+-                hPTrue->SetMarkerStyle(20);
+-                hPTrue->SetMarkerColor(kRed);
+-                hPTrue->SetLineColor(kRed);
+-                hPTrue->SetMinimum(0.0);
+-                hPTrue->SetMaximum(1.2);
+-                hPTrue->GetXaxis()->SetRangeUser(0.0, 0.6);
+-                hPTrue->Draw("E1");
+-                
+-                hPMix->SetMarkerStyle(24);
+-                hPMix->SetMarkerColor(kBlue);
+-                hPMix->SetLineColor(kBlue);
+-                hPMix->Draw("E1 SAME");
+-                
+-                if (group == 0) {
+-                    TLegend *legP = new TLegend(0.4, 0.75, 0.88, 0.88);
+-                    legP->AddEntry(hPTrue, "True Purity", "pl");
+-                    legP->AddEntry(hPMix, "Mixed Purity", "pl");
+-                    legP->Draw();
+-                }
+-                
+-                cCF->cd(group + 1);
+-                hCF->SetTitle(Form("%s (%s) CF", sp.Data(), centLabel.Data()));
+-                hCF->SetMarkerStyle(20);
+-                hCF->SetMarkerColor(kBlack);
+-                hCF->SetLineColor(kBlack);
+-                hCF->SetMinimum(0.0);
+-                hCF->SetMaximum(3.0);
+-                hCF->GetXaxis()->SetRangeUser(0.0, 0.6);
+-                hCF->Draw("E1");
+-                
+-                TLine *l1 = new TLine(0.0, 1.0, 0.6, 1.0);
+-                l1->SetLineStyle(2);
+-                l1->Draw("SAME");
+-            } // end group loop
+-            
+-            cNSig->Print(outFile);
+-            cPurity->Print(outFile);
+-            cCF->Print(outFile);
+-        } // end groupSet loop
+-        
+-        TCanvas *c_end = new TCanvas("c_end");
+-        c_end->Print(outFile + "]");
+-        
+-        std::cout << "Successfully created " << outFile << std::endl;
+-    } // end species loop
++    std::cout << "Successfully created " << outFile << std::endl;
++  } // end species loop
+ }
+diff --git a/tools/draw_LambdaNuclearId_relamom_sum_CFsub_method5.C b/tools/draw_LambdaNuclearId_relamom_sum_CFsub_method5.C
+index c2b8469..81ddec7 100644
+--- a/tools/draw_LambdaNuclearId_relamom_sum_CFsub_method5.C
++++ b/tools/draw_LambdaNuclearId_relamom_sum_CFsub_method5.C
+@@ -1,330 +1,422 @@
+ #include "TCanvas.h"
++#include "TF1.h"
+ #include "TFile.h"
++#include "TFitResult.h"
++#include "TFitResultPtr.h"
+ #include "TH1D.h"
+ #include "TH2D.h"
+ #include "TLegend.h"
++#include "TLine.h"
+ #include "TMath.h"
++#include "TMatrixDSym.h"
++#include "TPaveText.h"
+ #include "TString.h"
+ #include "TStyle.h"
+ #include "TSystem.h"
+-#include "TF1.h"
+-#include "TLine.h"
+-#include "TFitResult.h"
+-#include "TFitResultPtr.h"
+-#include "TMatrixDSym.h"
+-#include "TPaveText.h"
+ #include <iostream>
+ 
+-void getPurity(TH1D* hY, double minM, double maxM, double &P, double &err_P, double &N_sig, double &err_N_sig, double &N_tot, double &err_N_tot) {
+-    if (!hY || hY->GetEntries() < 10) {
+-        P = 0; err_P = 0; N_sig = 0; err_N_sig = 0; N_tot = 0; err_N_tot = 0;
+-        return;
+-    }
+-    
+-    TF1 *fTotal = new TF1("fTotal", "gaus(0) + pol2(3)", 1.08, 1.15);
+-    fTotal->SetParameters(hY->GetMaximum(), 1.11596, 0.003, 0, 0, 0);
+-    fTotal->SetParLimits(1, 1.11, 1.12);
+-    fTotal->SetParLimits(2, 0.001, 0.008);
+-    
+-    TFitResultPtr r = hY->Fit(fTotal, "S Q N", "", 1.08, 1.15);
+-    
+-    int binMin = hY->FindBin(minM);
+-    int binMax = hY->FindBin(maxM);
+-    double exactMinM = hY->GetBinLowEdge(binMin);
+-    double exactMaxM = hY->GetBinLowEdge(binMax) + hY->GetBinWidth(binMax);
+-    
+-    N_tot = hY->IntegralAndError(binMin, binMax, err_N_tot);
+-    
+-    if (r->IsValid() && r->Status() == 0) {
+-        TF1 *fBg = new TF1("fBg", "pol2", 1.08, 1.15);
+-        fBg->SetParameters(fTotal->GetParameter(3), fTotal->GetParameter(4), fTotal->GetParameter(5));
+-        
+-        double covBg[9];
+-        TMatrixDSym cov = r->GetCovarianceMatrix();
+-        covBg[0] = cov(3,3); covBg[1] = cov(3,4); covBg[2] = cov(3,5);
+-        covBg[3] = cov(4,3); covBg[4] = cov(4,4); covBg[5] = cov(4,5);
+-        covBg[6] = cov(5,3); covBg[7] = cov(5,4); covBg[8] = cov(5,5);
+-        
+-        double binW = hY->GetBinWidth(binMin);
+-        double N_bg = fBg->Integral(exactMinM, exactMaxM) / binW;
+-        double err_N_bg = fBg->IntegralError(exactMinM, exactMaxM, fBg->GetParameters(), covBg) / binW;
+-        
+-        N_sig = N_tot - N_bg;
+-        err_N_sig = TMath::Sqrt(err_N_tot*err_N_tot + err_N_bg*err_N_bg);
+-        
+-        if (N_tot > 0) {
+-            P = N_sig / N_tot;
+-            if (N_bg > 0 && N_tot > 0) {
+-                err_P = (N_bg / N_tot) * TMath::Sqrt( TMath::Power(err_N_bg/N_bg, 2) + TMath::Power(err_N_tot/N_tot, 2) );
+-            } else {
+-                err_P = 0;
+-            }
+-        } else {
+-            P = 0; err_P = 0;
+-        }
+-        delete fBg;
++void getPurity(TH1D *hY, double minM, double maxM, double &P, double &err_P,
++               double &N_sig, double &err_N_sig, double &N_tot,
++               double &err_N_tot) {
++  if (!hY || hY->GetEntries() < 10) {
++    P = 0;
++    err_P = 0;
++    N_sig = 0;
++    err_N_sig = 0;
++    N_tot = 0;
++    err_N_tot = 0;
++    return;
++  }
++
++  TF1 *fTotal = new TF1("fTotal", "gaus(0) + pol2(3)", 1.08, 1.15);
++  fTotal->SetParameters(hY->GetMaximum(), 1.11596, 0.003, 0, 0, 0);
++  fTotal->SetParLimits(1, 1.11, 1.12);
++  fTotal->SetParLimits(2, 0.001, 0.008);
++
++  TFitResultPtr r = hY->Fit(fTotal, "S Q N", "", 1.08, 1.15);
++
++  int binMin = hY->FindBin(minM);
++  int binMax = hY->FindBin(maxM);
++  double exactMinM = hY->GetBinLowEdge(binMin);
++  double exactMaxM = hY->GetBinLowEdge(binMax) + hY->GetBinWidth(binMax);
++
++  N_tot = hY->IntegralAndError(binMin, binMax, err_N_tot);
++
++  if (r->IsValid() && r->Status() == 0) {
++    TF1 *fBg = new TF1("fBg", "pol2", 1.08, 1.15);
++    fBg->SetParameters(fTotal->GetParameter(3), fTotal->GetParameter(4),
++                       fTotal->GetParameter(5));
++
++    double covBg[9];
++    TMatrixDSym cov = r->GetCovarianceMatrix();
++    covBg[0] = cov(3, 3);
++    covBg[1] = cov(3, 4);
++    covBg[2] = cov(3, 5);
++    covBg[3] = cov(4, 3);
++    covBg[4] = cov(4, 4);
++    covBg[5] = cov(4, 5);
++    covBg[6] = cov(5, 3);
++    covBg[7] = cov(5, 4);
++    covBg[8] = cov(5, 5);
++
++    double binW = hY->GetBinWidth(binMin);
++    double N_bg = fBg->Integral(exactMinM, exactMaxM) / binW;
++    double err_N_bg =
++        fBg->IntegralError(exactMinM, exactMaxM, fBg->GetParameters(), covBg) /
++        binW;
++
++    N_sig = N_tot - N_bg;
++    err_N_sig = TMath::Sqrt(err_N_tot * err_N_tot + err_N_bg * err_N_bg);
++
++    if (N_tot > 0) {
++      P = N_sig / N_tot;
++      if (N_bg > 0 && N_tot > 0) {
++        err_P =
++            (N_bg / N_tot) * TMath::Sqrt(TMath::Power(err_N_bg / N_bg, 2) +
++                                         TMath::Power(err_N_tot / N_tot, 2));
++      } else {
++        err_P = 0;
++      }
+     } else {
+-        P = 0; err_P = 0; N_sig = 0; err_N_sig = 0;
++      P = 0;
++      err_P = 0;
+     }
+-    delete fTotal;
++    delete fBg;
++  } else {
++    P = 0;
++    err_P = 0;
++    N_sig = 0;
++    err_N_sig = 0;
++  }
++  delete fTotal;
+ }
+ 
+ void draw_LambdaNuclearId_relamom_sum_CFsub_method5() {
+-    gStyle->SetOptStat(0);
+-    gStyle->SetOptTitle(1);
+-
+-    TString inputFile = "/star/u/yichikawa/pwg/git_STAR_3/star-analyzer/rootfile/auau13p5_anaLambdaNuclearId/auau13p5_anaLambdaNuclearId_all_LambdaImprove_WideSide_2D.root";
+-    TFile *fIn = TFile::Open(inputFile, "READ");
+-    if (!fIn || fIn->IsZombie()) {
+-        std::cerr << "Error: Cannot open input file " << inputFile << std::endl;
+-        return;
+-    }
++  gStyle->SetOptStat(0);
++  gStyle->SetOptTitle(1);
++
++  TString inputFile =
++      "/star/u/yichikawa/pwg/git_STAR_3/star-analyzer/rootfile/"
++      "auau13p5_anaLambdaNuclearId/"
++      "auau13p5_anaLambdaNuclearId_all_LambdaImprove_WideSide_2D.root";
++  TFile *fIn = TFile::Open(inputFile, "READ");
++  if (!fIn || fIn->IsZombie()) {
++    std::cerr << "Error: Cannot open input file " << inputFile << std::endl;
++    return;
++  }
++
++  TString outDir = "/star/u/yichikawa/pwg/git_STAR_3/star-analyzer/rootfile/"
++                   "auau13p5_anaLambdaNuclearId/pdf";
++  gSystem->mkdir(outDir, kTRUE);
++
++  const char *species[] = {"d", "t", "3He", "4He"};
++  int nSpecies = 4;
++
++  double meanLambda = 1.11596;
++  double sigmaLambda = 2.96e-03;
++  double minM = meanLambda - 3.0 * sigmaLambda;
++  double maxM = meanLambda + 3.0 * sigmaLambda;
++
++  TDirectory *dirNuc = (TDirectory *)fIn->Get("nuclearid");
++  TDirectory *dirMix = (TDirectory *)fIn->Get("mix");
++
++  for (int i = 0; i < nSpecies; ++i) {
++    TString sp = species[i];
++
++    int nRebin = 1;
++    if (sp == "t" || sp == "3He")
++      nRebin = 4;
++    else if (sp == "4He")
++      nRebin = 10;
++
++    TString outFile =
++        Form("%s/kstar_sum_CFsub_method5_%s.pdf", outDir.Data(), sp.Data());
++
++    TCanvas *c_start = new TCanvas("c_start");
++    c_start->Print(outFile + "[");
++
++    for (int groupSet = 0; groupSet < 2; ++groupSet) {
++      int nGroups = (groupSet == 0) ? 2 : 3;
++
++      TCanvas *cCF = new TCanvas(Form("cCF_%s_groupSet%d", sp.Data(), groupSet),
++                                 Form("CF(k*) - %s", sp.Data()), 1200, 600);
++      cCF->Divide(nGroups, 1);
++
++      TCanvas *cPurity =
++          new TCanvas(Form("cPurity_%s_groupSet%d", sp.Data(), groupSet),
++                      Form("Purity(k*) - %s", sp.Data()), 1200, 600);
++      cPurity->Divide(nGroups, 1);
++
++      TCanvas *cNSig =
++          new TCanvas(Form("cNSig_%s_groupSet%d", sp.Data(), groupSet),
++                      Form("NSig(k*) - %s", sp.Data()), 1200, 600);
++      cNSig->Divide(nGroups, 1);
++
++      for (int group = 0; group < nGroups; ++group) {
++        TString centLabel;
++        int jStart, jEnd;
++        if (groupSet == 0) {
++          centLabel = (group == 0) ? "20-80%" : "0-20%";
++          jStart = (group == 0) ? 0 : 6;
++          jEnd = (group == 0) ? 5 : 8;
++        } else {
++          if (group == 0) {
++            centLabel = "0-10%";
++            jStart = 7;
++            jEnd = 8;
++          } else if (group == 1) {
++            centLabel = "10-20%";
++            jStart = 6;
++            jEnd = 6;
++          } else if (group == 2) {
++            centLabel = "20-80%";
++            jStart = 0;
++            jEnd = 5;
++          }
++        }
++
++        TH2D *h2True_sum = 0;
++        TH2D *h2Mix_sum = 0;
++
++        for (int j = jStart; j <= jEnd; ++j) {
++          TString hNameTrue = Form("hKstarMass_%s_CentBin%d", sp.Data(), j);
++          TString hNameMix =
++              Form("hKstarMass_Mixed_%s_CentBin%d", sp.Data(), j);
++
++          TH2D *h2True = 0;
++          TH2D *h2Mix = 0;
++
++          if (dirNuc)
++            h2True = (TH2D *)dirNuc->Get(hNameTrue);
++          if (dirMix)
++            h2Mix = (TH2D *)dirMix->Get(hNameMix);
++
++          if (!h2True)
++            h2True = (TH2D *)fIn->Get(hNameTrue);
++          if (!h2Mix)
++            h2Mix = (TH2D *)fIn->Get(hNameMix);
++
++          if (h2True) {
++            if (!h2True_sum) {
++              h2True_sum = (TH2D *)h2True->Clone(
++                  Form("h2True_sum_%s_GS%d_G%d", sp.Data(), groupSet, group));
++            } else {
++              h2True_sum->Add(h2True);
++            }
++          }
++          if (h2Mix) {
++            if (!h2Mix_sum) {
++              h2Mix_sum = (TH2D *)h2Mix->Clone(
++                  Form("h2Mix_sum_%s_GS%d_G%d", sp.Data(), groupSet, group));
++            } else {
++              h2Mix_sum->Add(h2Mix);
++            }
++          }
++        }
++
++        if (!h2True_sum || !h2Mix_sum)
++          continue;
++
++        h2True_sum->RebinX(nRebin);
++        h2Mix_sum->RebinX(nRebin);
++
++        int nBinsX = h2True_sum->GetNbinsX();
++
++        TH1D *hCF = new TH1D(
++            Form("hCF_%s_GS%d_G%d", sp.Data(), groupSet, group),
++            Form("%s %s CF;k* (GeV/c);CF", sp.Data(), centLabel.Data()), nBinsX,
++            h2True_sum->GetXaxis()->GetXmin(),
++            h2True_sum->GetXaxis()->GetXmax());
++        TH1D *hPTrue = new TH1D(
++            Form("hPTrue_%s_GS%d_G%d", sp.Data(), groupSet, group),
++            Form("%s %s Purity;k* (GeV/c);Purity", sp.Data(), centLabel.Data()),
++            nBinsX, h2True_sum->GetXaxis()->GetXmin(),
++            h2True_sum->GetXaxis()->GetXmax());
++        TH1D *hPMix = new TH1D(
++            Form("hPMix_%s_GS%d_G%d", sp.Data(), groupSet, group),
++            Form("%s %s Purity;k* (GeV/c);Purity", sp.Data(), centLabel.Data()),
++            nBinsX, h2True_sum->GetXaxis()->GetXmin(),
++            h2True_sum->GetXaxis()->GetXmax());
++
++        TH1D *hSigTrue =
++            new TH1D(Form("hSigTrue_%s_GS%d_G%d", sp.Data(), groupSet, group),
++                     Form("%s %s N_{sig};k* (GeV/c);Counts", sp.Data(),
++                          centLabel.Data()),
++                     nBinsX, h2True_sum->GetXaxis()->GetXmin(),
++                     h2True_sum->GetXaxis()->GetXmax());
++        TH1D *hSigMix =
++            new TH1D(Form("hSigMix_%s_GS%d_G%d", sp.Data(), groupSet, group),
++                     Form("%s %s N_{sig};k* (GeV/c);Counts", sp.Data(),
++                          centLabel.Data()),
++                     nBinsX, h2True_sum->GetXaxis()->GetXmin(),
++                     h2True_sum->GetXaxis()->GetXmax());
++
++        int W = 2; // Sliding window half-width (merges 2*W + 1 bins)
++
++        for (int bx = 1; bx <= nBinsX; ++bx) {
++          int bx_start = TMath::Max(1, bx - W);
++          int bx_end = TMath::Min(nBinsX, bx + W);
++
++          // Sliding window projection for Purity
++          TH1D *hYTrue_window = h2True_sum->ProjectionY(
++              Form("hYTrue_w_GS%d_G%d_B%d", groupSet, group, bx), bx_start,
++              bx_end);
++          TH1D *hYMix_window = h2Mix_sum->ProjectionY(
++              Form("hYMix_w_GS%d_G%d_B%d", groupSet, group, bx), bx_start,
++              bx_end);
++
++          double Pt, ePt, Nsigt_w, eNsigt_w, Ntott_w, eNtott_w;
++          double Pm, ePm, Nsigm_w, eNsigm_w, Ntotm_w, eNtotm_w;
++
++          getPurity(hYTrue_window, minM, maxM, Pt, ePt, Nsigt_w, eNsigt_w,
++                    Ntott_w, eNtott_w);
++          getPurity(hYMix_window, minM, maxM, Pm, ePm, Nsigm_w, eNsigm_w,
++                    Ntotm_w, eNtotm_w);
++
++          // Fallback to 0 if fit failed horribly
++          if (Pt < 0 || Pt > 1) {
++            Pt = 0;
++            ePt = 0;
++          }
++          if (Pm < 0 || Pm > 1) {
++            Pm = 0;
++            ePm = 0;
++          }
++
++          hPTrue->SetBinContent(bx, Pt);
++          hPTrue->SetBinError(bx, ePt);
++          hPMix->SetBinContent(bx, Pm);
++          hPMix->SetBinError(bx, ePm);
++
++          delete hYTrue_window;
++          delete hYMix_window;
++
++          // Single fine bin projection for N_tot
++          TH1D *hYTrue = h2True_sum->ProjectionY(
++              Form("hYTrue_GS%d_G%d_B%d", groupSet, group, bx), bx, bx);
++          TH1D *hYMix = h2Mix_sum->ProjectionY(
++              Form("hYMix_GS%d_G%d_B%d", groupSet, group, bx), bx, bx);
++
++          int binMin = hYTrue->FindBin(minM);
++          int binMax = hYTrue->FindBin(maxM);
++
++          double err_Ntott;
++          double Ntott = hYTrue->IntegralAndError(binMin, binMax, err_Ntott);
++
++          double err_Ntotm;
++          double Ntotm = hYMix->IntegralAndError(binMin, binMax, err_Ntotm);
++
++          double N_sig_t = Ntott * Pt;
++          double err_N_sig_t = TMath::Sqrt(TMath::Power(err_Ntott * Pt, 2) +
++                                           TMath::Power(Ntott * ePt, 2));
++
++          double N_sig_m = Ntotm * Pm;
++          double err_N_sig_m = TMath::Sqrt(TMath::Power(err_Ntotm * Pm, 2) +
++                                           TMath::Power(Ntotm * ePm, 2));
++
++          hSigTrue->SetBinContent(bx, N_sig_t);
++          hSigTrue->SetBinError(bx, err_N_sig_t);
++          hSigMix->SetBinContent(bx, N_sig_m);
++          hSigMix->SetBinError(bx, err_N_sig_m);
++
++          delete hYTrue;
++          delete hYMix;
++        }
++
++        int bin1 = hSigTrue->FindBin(0.40001);
++        int bin2 = hSigTrue->FindBin(0.59999);
++        double intTrue = hSigTrue->Integral(bin1, bin2);
++        double intMix = hSigMix->Integral(bin1, bin2);
++
++        if (intMix > 0) {
++          hSigMix->Scale(intTrue / intMix);
++        }
++
++        for (int bx = 1; bx <= nBinsX; ++bx) {
++          double nt = hSigTrue->GetBinContent(bx);
++          double et = hSigTrue->GetBinError(bx);
++          double nm = hSigMix->GetBinContent(bx);
++          double em = hSigMix->GetBinError(bx);
++
++          if (nm > 0) {
++            double cf = nt / nm;
++            double err_cf = cf * TMath::Sqrt(TMath::Power(et / nt, 2) +
++                                             TMath::Power(em / nm, 2));
++            hCF->SetBinContent(bx, cf);
++            hCF->SetBinError(bx, err_cf);
++          }
++        }
++
++        cNSig->cd(group + 1);
++        hSigTrue->SetTitle(
++            Form("%s (%s) N_{sig}", sp.Data(), centLabel.Data()));
++        hSigTrue->SetMarkerStyle(20);
++        hSigTrue->SetMarkerColor(kRed);
++        hSigTrue->SetLineColor(kRed);
++        hSigTrue->GetXaxis()->SetRangeUser(0.0, 0.6);
++        double maxH = hSigTrue->GetMaximum();
++        double maxMh = hSigMix->GetMaximum();
++        hSigTrue->SetMaximum(TMath::Max(maxH, maxMh) * 1.2);
++        hSigTrue->SetMinimum(0);
++        hSigTrue->Draw("E1");
++
++        hSigMix->SetMarkerStyle(24);
++        hSigMix->SetMarkerColor(kBlue);
++        hSigMix->SetLineColor(kBlue);
++        hSigMix->Draw("E1 SAME");
++
++        if (group == 0) {
++          TLegend *legSig = new TLegend(0.4, 0.75, 0.88, 0.88);
++          legSig->AddEntry(hSigTrue, "True N_{sig}", "pl");
++          legSig->AddEntry(hSigMix, "Mixed N_{sig} (Scaled)", "pl");
++          legSig->Draw();
++        }
++
++        cPurity->cd(group + 1);
++        hPTrue->SetTitle(Form("%s (%s) Purity", sp.Data(), centLabel.Data()));
++        hPTrue->SetMarkerStyle(20);
++        hPTrue->SetMarkerColor(kRed);
++        hPTrue->SetLineColor(kRed);
++        hPTrue->SetMinimum(0.0);
++        hPTrue->SetMaximum(1.2);
++        hPTrue->GetXaxis()->SetRangeUser(0.0, 0.6);
++        hPTrue->Draw("E1");
++
++        hPMix->SetMarkerStyle(24);
++        hPMix->SetMarkerColor(kBlue);
++        hPMix->SetLineColor(kBlue);
++        hPMix->Draw("E1 SAME");
++
++        if (group == 0) {
++          TLegend *legP = new TLegend(0.4, 0.75, 0.88, 0.88);
++          legP->AddEntry(hPTrue, "True Purity", "pl");
++          legP->AddEntry(hPMix, "Mixed Purity", "pl");
++          legP->Draw();
++        }
++
++        cCF->cd(group + 1);
++        hCF->SetTitle(Form("%s (%s) CF", sp.Data(), centLabel.Data()));
++        hCF->SetMarkerStyle(20);
++        hCF->SetMarkerColor(kBlack);
++        hCF->SetLineColor(kBlack);
++        hCF->SetMinimum(0.0);
++        hCF->SetMaximum(2.0);
++        hCF->GetXaxis()->SetRangeUser(0.0, 0.6);
++        hCF->Draw("E1");
++
++        TLine *l1 = new TLine(0.0, 1.0, 0.6, 1.0);
++        l1->SetLineStyle(2);
++        l1->Draw("SAME");
++      } // end group loop
++
++      cNSig->Print(outFile);
++      cPurity->Print(outFile);
++      cCF->Print(outFile);
++    } // end groupSet loop
++
++    TCanvas *c_end = new TCanvas("c_end");
++    c_end->Print(outFile + "]");
+ 
+-    TString outDir = "/star/u/yichikawa/pwg/git_STAR_3/star-analyzer/rootfile/auau13p5_anaLambdaNuclearId/pdf";
+-    gSystem->mkdir(outDir, kTRUE);
+-    
+-    const char *species[] = {"d", "t", "3He", "4He"};
+-    int nSpecies = 4;
+-    
+-    double meanLambda = 1.11596;
+-    double sigmaLambda = 2.96e-03;
+-    double minM = meanLambda - 3.0 * sigmaLambda;
+-    double maxM = meanLambda + 3.0 * sigmaLambda;
+-
+-    TDirectory *dirNuc = (TDirectory *)fIn->Get("nuclearid");
+-    TDirectory *dirMix = (TDirectory *)fIn->Get("mix");
+-
+-    for (int i = 0; i < nSpecies; ++i) {
+-        TString sp = species[i];
+-        
+-        int nRebin = 1;
+-        if (sp == "t" || sp == "3He") nRebin = 4;
+-        else if (sp == "4He") nRebin = 10;
+-        
+-        TString outFile = Form("%s/kstar_sum_CFsub_method5_%s.pdf", outDir.Data(), sp.Data());
+-        
+-        TCanvas *c_start = new TCanvas("c_start");
+-        c_start->Print(outFile + "[");
+-
+-        for (int groupSet = 0; groupSet < 2; ++groupSet) {
+-            int nGroups = (groupSet == 0) ? 2 : 3;
+-
+-            TCanvas *cCF = new TCanvas(Form("cCF_%s_groupSet%d", sp.Data(), groupSet), Form("CF(k*) - %s", sp.Data()), 1200, 600);
+-            cCF->Divide(nGroups, 1);
+-            
+-            TCanvas *cPurity = new TCanvas(Form("cPurity_%s_groupSet%d", sp.Data(), groupSet), Form("Purity(k*) - %s", sp.Data()), 1200, 600);
+-            cPurity->Divide(nGroups, 1);
+-            
+-            TCanvas *cNSig = new TCanvas(Form("cNSig_%s_groupSet%d", sp.Data(), groupSet), Form("NSig(k*) - %s", sp.Data()), 1200, 600);
+-            cNSig->Divide(nGroups, 1);
+-
+-            for (int group = 0; group < nGroups; ++group) {
+-                TString centLabel;
+-                int jStart, jEnd;
+-                if (groupSet == 0) {
+-                    centLabel = (group == 0) ? "20-80%" : "0-20%";
+-                    jStart = (group == 0) ? 0 : 6;
+-                    jEnd = (group == 0) ? 5 : 8;
+-                } else {
+-                    if (group == 0) { centLabel = "0-10%"; jStart = 7; jEnd = 8; }
+-                    else if (group == 1) { centLabel = "10-20%"; jStart = 6; jEnd = 6; }
+-                    else if (group == 2) { centLabel = "20-80%"; jStart = 0; jEnd = 5; }
+-                }
+-
+-                TH2D *h2True_sum = 0;
+-                TH2D *h2Mix_sum = 0;
+-
+-                for (int j = jStart; j <= jEnd; ++j) {
+-                    TString hNameTrue = Form("hKstarMass_%s_CentBin%d", sp.Data(), j);
+-                    TString hNameMix = Form("hKstarMass_Mixed_%s_CentBin%d", sp.Data(), j);
+-                    
+-                    TH2D *h2True = 0;
+-                    TH2D *h2Mix = 0;
+-                    
+-                    if (dirNuc) h2True = (TH2D*)dirNuc->Get(hNameTrue);
+-                    if (dirMix) h2Mix = (TH2D*)dirMix->Get(hNameMix);
+-                    
+-                    if (!h2True) h2True = (TH2D*)fIn->Get(hNameTrue);
+-                    if (!h2Mix) h2Mix = (TH2D*)fIn->Get(hNameMix);
+-
+-                    if (h2True) {
+-                        if (!h2True_sum) {
+-                            h2True_sum = (TH2D*)h2True->Clone(Form("h2True_sum_%s_GS%d_G%d", sp.Data(), groupSet, group));
+-                        } else {
+-                            h2True_sum->Add(h2True);
+-                        }
+-                    }
+-                    if (h2Mix) {
+-                        if (!h2Mix_sum) {
+-                            h2Mix_sum = (TH2D*)h2Mix->Clone(Form("h2Mix_sum_%s_GS%d_G%d", sp.Data(), groupSet, group));
+-                        } else {
+-                            h2Mix_sum->Add(h2Mix);
+-                        }
+-                    }
+-                }
+-
+-                if (!h2True_sum || !h2Mix_sum) continue;
+-                
+-                h2True_sum->RebinX(nRebin);
+-                h2Mix_sum->RebinX(nRebin);
+-                
+-                int nBinsX = h2True_sum->GetNbinsX();
+-                
+-                TH1D *hCF = new TH1D(Form("hCF_%s_GS%d_G%d", sp.Data(), groupSet, group), Form("%s %s CF;k* (GeV/c);CF", sp.Data(), centLabel.Data()), nBinsX, h2True_sum->GetXaxis()->GetXmin(), h2True_sum->GetXaxis()->GetXmax());
+-                TH1D *hPTrue = new TH1D(Form("hPTrue_%s_GS%d_G%d", sp.Data(), groupSet, group), Form("%s %s Purity;k* (GeV/c);Purity", sp.Data(), centLabel.Data()), nBinsX, h2True_sum->GetXaxis()->GetXmin(), h2True_sum->GetXaxis()->GetXmax());
+-                TH1D *hPMix = new TH1D(Form("hPMix_%s_GS%d_G%d", sp.Data(), groupSet, group), Form("%s %s Purity;k* (GeV/c);Purity", sp.Data(), centLabel.Data()), nBinsX, h2True_sum->GetXaxis()->GetXmin(), h2True_sum->GetXaxis()->GetXmax());
+-                
+-                TH1D *hSigTrue = new TH1D(Form("hSigTrue_%s_GS%d_G%d", sp.Data(), groupSet, group), Form("%s %s N_{sig};k* (GeV/c);Counts", sp.Data(), centLabel.Data()), nBinsX, h2True_sum->GetXaxis()->GetXmin(), h2True_sum->GetXaxis()->GetXmax());
+-                TH1D *hSigMix = new TH1D(Form("hSigMix_%s_GS%d_G%d", sp.Data(), groupSet, group), Form("%s %s N_{sig};k* (GeV/c);Counts", sp.Data(), centLabel.Data()), nBinsX, h2True_sum->GetXaxis()->GetXmin(), h2True_sum->GetXaxis()->GetXmax());
+-                
+-                int W = 2; // Sliding window half-width (merges 2*W + 1 bins)
+-                
+-                for (int bx = 1; bx <= nBinsX; ++bx) {
+-                    int bx_start = TMath::Max(1, bx - W);
+-                    int bx_end = TMath::Min(nBinsX, bx + W);
+-                    
+-                    // Sliding window projection for Purity
+-                    TH1D *hYTrue_window = h2True_sum->ProjectionY(Form("hYTrue_w_GS%d_G%d_B%d", groupSet, group, bx), bx_start, bx_end);
+-                    TH1D *hYMix_window = h2Mix_sum->ProjectionY(Form("hYMix_w_GS%d_G%d_B%d", groupSet, group, bx), bx_start, bx_end);
+-                    
+-                    double Pt, ePt, Nsigt_w, eNsigt_w, Ntott_w, eNtott_w;
+-                    double Pm, ePm, Nsigm_w, eNsigm_w, Ntotm_w, eNtotm_w;
+-                    
+-                    getPurity(hYTrue_window, minM, maxM, Pt, ePt, Nsigt_w, eNsigt_w, Ntott_w, eNtott_w);
+-                    getPurity(hYMix_window, minM, maxM, Pm, ePm, Nsigm_w, eNsigm_w, Ntotm_w, eNtotm_w);
+-                    
+-                    // Fallback to 0 if fit failed horribly
+-                    if (Pt < 0 || Pt > 1) { Pt = 0; ePt = 0; }
+-                    if (Pm < 0 || Pm > 1) { Pm = 0; ePm = 0; }
+-                    
+-                    hPTrue->SetBinContent(bx, Pt);
+-                    hPTrue->SetBinError(bx, ePt);
+-                    hPMix->SetBinContent(bx, Pm);
+-                    hPMix->SetBinError(bx, ePm);
+-                    
+-                    delete hYTrue_window;
+-                    delete hYMix_window;
+-                    
+-                    // Single fine bin projection for N_tot
+-                    TH1D *hYTrue = h2True_sum->ProjectionY(Form("hYTrue_GS%d_G%d_B%d", groupSet, group, bx), bx, bx);
+-                    TH1D *hYMix = h2Mix_sum->ProjectionY(Form("hYMix_GS%d_G%d_B%d", groupSet, group, bx), bx, bx);
+-                    
+-                    int binMin = hYTrue->FindBin(minM);
+-                    int binMax = hYTrue->FindBin(maxM);
+-                    
+-                    double err_Ntott;
+-                    double Ntott = hYTrue->IntegralAndError(binMin, binMax, err_Ntott);
+-                    
+-                    double err_Ntotm;
+-                    double Ntotm = hYMix->IntegralAndError(binMin, binMax, err_Ntotm);
+-                    
+-                    double N_sig_t = Ntott * Pt;
+-                    double err_N_sig_t = TMath::Sqrt(TMath::Power(err_Ntott * Pt, 2) + TMath::Power(Ntott * ePt, 2));
+-                    
+-                    double N_sig_m = Ntotm * Pm;
+-                    double err_N_sig_m = TMath::Sqrt(TMath::Power(err_Ntotm * Pm, 2) + TMath::Power(Ntotm * ePm, 2));
+-                    
+-                    hSigTrue->SetBinContent(bx, N_sig_t);
+-                    hSigTrue->SetBinError(bx, err_N_sig_t);
+-                    hSigMix->SetBinContent(bx, N_sig_m);
+-                    hSigMix->SetBinError(bx, err_N_sig_m);
+-                    
+-                    delete hYTrue;
+-                    delete hYMix;
+-                }
+-                
+-                int bin1 = hSigTrue->FindBin(0.40001);
+-                int bin2 = hSigTrue->FindBin(0.59999);
+-                double intTrue = hSigTrue->Integral(bin1, bin2);
+-                double intMix = hSigMix->Integral(bin1, bin2);
+-                
+-                if (intMix > 0) {
+-                    hSigMix->Scale(intTrue / intMix);
+-                }
+-                
+-                for (int bx = 1; bx <= nBinsX; ++bx) {
+-                    double nt = hSigTrue->GetBinContent(bx);
+-                    double et = hSigTrue->GetBinError(bx);
+-                    double nm = hSigMix->GetBinContent(bx);
+-                    double em = hSigMix->GetBinError(bx);
+-                    
+-                    if (nm > 0) {
+-                        double cf = nt / nm;
+-                        double err_cf = cf * TMath::Sqrt( TMath::Power(et/nt, 2) + TMath::Power(em/nm, 2) );
+-                        hCF->SetBinContent(bx, cf);
+-                        hCF->SetBinError(bx, err_cf);
+-                    }
+-                }
+-                
+-                cNSig->cd(group + 1);
+-                hSigTrue->SetTitle(Form("%s (%s) N_{sig}", sp.Data(), centLabel.Data()));
+-                hSigTrue->SetMarkerStyle(20);
+-                hSigTrue->SetMarkerColor(kRed);
+-                hSigTrue->SetLineColor(kRed);
+-                hSigTrue->GetXaxis()->SetRangeUser(0.0, 0.6);
+-                double maxH = hSigTrue->GetMaximum();
+-                double maxMh = hSigMix->GetMaximum();
+-                hSigTrue->SetMaximum(TMath::Max(maxH, maxMh) * 1.2);
+-                hSigTrue->SetMinimum(0);
+-                hSigTrue->Draw("E1");
+-                
+-                hSigMix->SetMarkerStyle(24);
+-                hSigMix->SetMarkerColor(kBlue);
+-                hSigMix->SetLineColor(kBlue);
+-                hSigMix->Draw("E1 SAME");
+-                
+-                if (group == 0) {
+-                    TLegend *legSig = new TLegend(0.4, 0.75, 0.88, 0.88);
+-                    legSig->AddEntry(hSigTrue, "True N_{sig}", "pl");
+-                    legSig->AddEntry(hSigMix, "Mixed N_{sig} (Scaled)", "pl");
+-                    legSig->Draw();
+-                }
+-                
+-                cPurity->cd(group + 1);
+-                hPTrue->SetTitle(Form("%s (%s) Purity", sp.Data(), centLabel.Data()));
+-                hPTrue->SetMarkerStyle(20);
+-                hPTrue->SetMarkerColor(kRed);
+-                hPTrue->SetLineColor(kRed);
+-                hPTrue->SetMinimum(0.0);
+-                hPTrue->SetMaximum(1.2);
+-                hPTrue->GetXaxis()->SetRangeUser(0.0, 0.6);
+-                hPTrue->Draw("E1");
+-                
+-                hPMix->SetMarkerStyle(24);
+-                hPMix->SetMarkerColor(kBlue);
+-                hPMix->SetLineColor(kBlue);
+-                hPMix->Draw("E1 SAME");
+-                
+-                if (group == 0) {
+-                    TLegend *legP = new TLegend(0.4, 0.75, 0.88, 0.88);
+-                    legP->AddEntry(hPTrue, "True Purity", "pl");
+-                    legP->AddEntry(hPMix, "Mixed Purity", "pl");
+-                    legP->Draw();
+-                }
+-                
+-                cCF->cd(group + 1);
+-                hCF->SetTitle(Form("%s (%s) CF", sp.Data(), centLabel.Data()));
+-                hCF->SetMarkerStyle(20);
+-                hCF->SetMarkerColor(kBlack);
+-                hCF->SetLineColor(kBlack);
+-                hCF->SetMinimum(0.0);
+-                hCF->SetMaximum(3.0);
+-                hCF->GetXaxis()->SetRangeUser(0.0, 0.6);
+-                hCF->Draw("E1");
+-                
+-                TLine *l1 = new TLine(0.0, 1.0, 0.6, 1.0);
+-                l1->SetLineStyle(2);
+-                l1->Draw("SAME");
+-            } // end group loop
+-            
+-            cNSig->Print(outFile);
+-            cPurity->Print(outFile);
+-            cCF->Print(outFile);
+-        } // end groupSet loop
+-        
+-        TCanvas *c_end = new TCanvas("c_end");
+-        c_end->Print(outFile + "]");
+-        
+-        std::cout << "Successfully created " << outFile << std::endl;
+-    } // end species loop
++    std::cout << "Successfully created " << outFile << std::endl;
++  } // end species loop
+ }

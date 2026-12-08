@@ -1,0 +1,13 @@
+{
+  "phase": "blocked_input_counts",
+  "utc": "2026-12-06T12:46:10.331214+00:00",
+  "cut": "imp5",
+  "period": 5,
+  "missing": [
+    "imp5_05_083",
+    "imp5_05_122",
+    "imp5_05_134",
+    "imp5_05_197"
+  ],
+  "error": "imp5_05: 4 incomplete original input shards"
+}

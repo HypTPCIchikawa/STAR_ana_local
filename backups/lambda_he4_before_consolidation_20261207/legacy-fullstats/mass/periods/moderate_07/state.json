@@ -1,0 +1,31 @@
+{
+  "phase": "blocked_input_counts",
+  "utc": "2026-12-06T12:46:10.305611+00:00",
+  "cut": "moderate",
+  "period": 7,
+  "missing": [
+    "moderate_07_002",
+    "moderate_07_014",
+    "moderate_07_015",
+    "moderate_07_029",
+    "moderate_07_034",
+    "moderate_07_044",
+    "moderate_07_046",
+    "moderate_07_048",
+    "moderate_07_049",
+    "moderate_07_060",
+    "moderate_07_076",
+    "moderate_07_079",
+    "moderate_07_087",
+    "moderate_07_090",
+    "moderate_07_092",
+    "moderate_07_100",
+    "moderate_07_103",
+    "moderate_07_109",
+    "moderate_07_129",
+    "moderate_07_171",
+    "moderate_07_176",
+    "moderate_07_183"
+  ],
+  "error": "moderate_07: 22 incomplete original input shards"
+}

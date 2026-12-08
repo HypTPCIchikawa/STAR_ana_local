@@ -1,0 +1,10 @@
+{
+  "phase": "complete_verified",
+  "checkedUTC": "2026-11-30T07:55:10.469269+00:00",
+  "table": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/method6_cut_study_20261127/rootfile/method6_cut_20261127_001/matched_early81/cf_cut_comparison.tsv",
+  "validPoints0_60": {
+    "tight": 50,
+    "moderate": 50,
+    "imp5": 50
+  }
+}

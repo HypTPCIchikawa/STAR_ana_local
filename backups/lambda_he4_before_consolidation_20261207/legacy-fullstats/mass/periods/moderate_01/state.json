@@ -1,0 +1,8 @@
+{
+  "phase": "complete_verified",
+  "utc": "2026-12-02T11:14:00.641687+00:00",
+  "period": 1,
+  "cut": "moderate",
+  "root": "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201/mass/periods/moderate_01/outputs/moderate_01.root",
+  "rightSized": true
+}

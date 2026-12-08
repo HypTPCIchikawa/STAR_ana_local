@@ -1,0 +1,9 @@
+{
+  "utc": "2026-12-08T01:25:21.335290+00:00",
+  "sourceFolders": [
+    "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/method6_cut_study_20261127",
+    "/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/lambda_he4_fullstats_synthesis_20261201"
+  ],
+  "condor": [],
+  "rootData": "Retain original data and archive locally on GPFS."
+}
