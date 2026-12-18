@@ -1,96 +1,96 @@
 {
   "schemaVersion": 1,
-  "parentBaseCommit": "00bf4bdd07d247a344bb126a6c2f84112706e099",
+  "parentBaseCommit": "e4ce1477930c5675a63e8827e54b66c0b7579b7d",
   "files": {
     "AGENTS.md": {
-      "sha256": "a7f775be18131990ab52189f7c28c77d48961ff059276a1241600bea0c5c481d",
-      "bytes": 2937,
+      "sha256": "fe0dedd9f48a7dc68d8eafa8bb683e766e786b6090cce848a0af99558a85aaae",
+      "bytes": 3073,
       "kind": "personal_document"
     },
     "Makefile": {
-      "sha256": "1fa7c04cb27d20cd7841bf0df39cab87123c54b7bdcc2b2f3366432f18a4a592",
-      "bytes": 20965,
+      "sha256": "a95136a43184825f9e98d8d532ed0f526a7d2efbfa1dd3415f44101f64d36130",
+      "bytes": 21529,
       "kind": "personal_document"
     },
     "StMaker/StFemtoMaker/README.md": {
-      "sha256": "4a0f2691d88a1e0731561ffdb09ed0643dbfad39b9325c91ba8d9eaea29ba685",
-      "bytes": 54692,
-      "kind": "local_override"
+      "sha256": "8e22d736aed458bc8634918ddaa72e00e42866de9afe1fa06909fd1d73ee4585",
+      "bytes": 63731,
+      "kind": "personal_document"
     },
     "StMaker/StFemtoMaker/StFemtoMaker.cxx": {
-      "sha256": "c3416600e8201d5fcd803dabca5e3981e7ec0f1dfcc5671c70437088fe660f3f",
-      "bytes": 163621,
-      "kind": "local_override"
+      "sha256": "9fa9f73637c586a692a48bf110fb8b392938574dc66037b1083907a599c3f3e5",
+      "bytes": 181625,
+      "kind": "personal_document"
     },
     "StMaker/StFemtoMaker/StFemtoMaker.h": {
-      "sha256": "062481050311c1407360f4799b08308bbed45456d85cc2733a37ec1f8c354a8d",
-      "bytes": 15251,
-      "kind": "local_override"
+      "sha256": "5e4bec11c498cc39fc684c9d3eacea5e35cae503a3812155a45570dffcb81e1e",
+      "bytes": 16403,
+      "kind": "personal_document"
     },
     "StMaker/StLambdaNuclearMaker/StLambdaNuclearMaker.cxx": {
       "sha256": "5f84563b82a091bdde122836ecce3c8248228ed9b7079da11091b238224ec1c6",
       "bytes": 28142,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "StMaker/StLambdaNuclearMaker/StLambdaNuclearMaker.h": {
       "sha256": "9e4da0b66cf9aac2b3f88b9ff4ef403f31a99ccb3738ebce046b54033f27d6e3",
       "bytes": 4218,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "StMaker/common/FemtoEpdEventPlane.cxx": {
       "sha256": "d389144e320cec1b6246910f782e2124760936e7fe53fc512116e808ab0e9d03",
       "bytes": 16018,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "StMaker/common/FemtoLambdaLegacy.cxx": {
-      "sha256": "0977205269c9740082ad9852f03c77a1bae32d398a0a541dded98dcf009159fe",
-      "bytes": 75856,
-      "kind": "local_override"
+      "sha256": "e12c665ccf891c2c303cb2f8e77a379e945d077a133bcb9c0e8b517d413968cd",
+      "bytes": 102861,
+      "kind": "personal_document"
     },
     "StMaker/common/FemtoLambdaLegacy.h": {
-      "sha256": "d2aaa08812666a5239110bfb155e7dba54533d07d96ffd5bf18da529be54552b",
-      "bytes": 6215,
-      "kind": "local_override"
+      "sha256": "cd4361cee915c52a564cb1fad1e4a303e469d80acfef292716a1b47ea3c2b285",
+      "bytes": 9143,
+      "kind": "personal_document"
     },
     "StMaker/common/StLambdaV0Reconstruction.cxx": {
       "sha256": "22b30eadbe76019af45ef65ae3f42346be8301f8665dc3aca891fcaec41b95be",
       "bytes": 4387,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "StMaker/common/StLambdaV0Reconstruction.h": {
       "sha256": "3baf2daae70d52efbbe68a1b3d96a4d6078e8e7d8c674dceef6790e0c788a0ac",
       "bytes": 2669,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "analysis/FemtoLambdaRunSupport.h": {
       "sha256": "53efa40dddf9fe1035ce6917a9e585313c9eb714a41176622ce8e45a0f7b5eb6",
       "bytes": 10041,
-      "kind": "local_override"
+      "kind": "personal_document"
     },
     "analysis/anaFemtoLambda_4He.C": {
       "sha256": "1e754d8974e1815b4750779b1e8167825852ff51b4e2817706c963da3b26db82",
       "bytes": 6076,
-      "kind": "local_override"
+      "kind": "personal_document"
     },
     "analysis/run_anaFemtoLambda_3He.C": {
       "sha256": "550f4dd7f94296cd55fd0c132e40e3a92b11bde77a273aef905cce9bc8d0cb0b",
       "bytes": 3265,
-      "kind": "local_override"
+      "kind": "personal_document"
     },
     "analysis/run_anaFemtoLambda_4He.C": {
       "sha256": "7c0ba89ebce7657291a623c36413f015a844df6f4829dc6d18ed5e0671c478f7",
       "bytes": 3354,
-      "kind": "local_override"
+      "kind": "personal_document"
     },
     "analysis/run_anaFemtoLambda_d.C": {
       "sha256": "cf1b091e679bfa4799478f2e7b9bd4e9cfb034dd9a1d45b2394f59d6accedbda",
       "bytes": 3249,
-      "kind": "local_override"
+      "kind": "personal_document"
     },
     "analysis/run_anaFemtoLambda_t.C": {
       "sha256": "fa62c2036479490a9a0b112bb52cdf122500125082434735041d4c632e25d7a8",
       "bytes": 3249,
-      "kind": "local_override"
+      "kind": "personal_document"
     },
     "analysisnote/20260904/summary20260904.md": {
       "sha256": "24c18c35d87fd5efa432810b3a2b7deefa2aa46b9991723a2902cdf19eb5cdc5",
@@ -105,117 +105,117 @@
     "common/macro/checkHistAnaFemtoLambda.C": {
       "sha256": "27b23231412546192f1998bd42efe316d04075d4de09b76dcc2a6149e19e5dea",
       "bytes": 25471,
-      "kind": "local_override"
+      "kind": "personal_document"
     },
     "common/macro/checkLambdaKfPurityBackground.C": {
       "sha256": "9fe7b25cf8734213cdd49d04b125357391230acf3108a8fcb4b49b832818c8e0",
       "bytes": 3565,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "common/macro/checkLambdaPurityRefinement.C": {
       "sha256": "d9dce9111da518f9b9d023d580c5a355de0fe5ddfc1153bb486d48a400fedd95",
       "bytes": 25359,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "common/macro/compareLambdaKfFrozenPurity.py": {
       "sha256": "4c060b11443e4be676076cdb2da34b862dee394abeaf637b39047460181be881",
       "bytes": 16772,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "common/macro/compareLambdaKfSpecificCuts.C": {
       "sha256": "16cc81eeef29fb26f6d80ab407a48f22067586f6cce497a78174b15c22e66575",
       "bytes": 24902,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "common/macro/drawLambdaKfFrozenComparison.C": {
       "sha256": "6c7332f9c494d76eb34ab54f132c24c75abd3c2385e1302af2ac9d724c475cf9",
       "bytes": 11040,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "common/macro/drawLambdaOverlayCombined.C": {
       "sha256": "0882225c1730e3dffc8e4062053716aba79e8ddabf653462571788c365ac0244",
       "bytes": 12597,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "common/macro/drawLambdaOverlayReadable.C": {
       "sha256": "bb00c55c0a9e5b8e183541191d329b4a40ca7e514360571b7e26af848898344c",
       "bytes": 11000,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "common/macro/drawLambdaPurityStudy.C": {
       "sha256": "27cce17c3e464dd9cba34c0ef8e993dcfff0f42257159ff43e872eb7a4262660",
       "bytes": 27836,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "common/macro/exportLambdaKfUpstreamStudy.C": {
       "sha256": "417c9913f399f904c0a5bcb3f37fb0f2cf053965fe5d47a3b85c05473ee01d8c",
       "bytes": 1366,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "common/macro/exportLambdaPurityCandidates.C": {
       "sha256": "515ca7193fd01606a063a7003bace5bf9096928a91484b14e8cbc73686966491",
       "bytes": 2848,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "common/macro/fitLambdaKfScanMass.C": {
       "sha256": "2b67ef7ee41244c2dda6d7840974d8451e0c409b722b996b4eef21c669e11bc2",
       "bytes": 21973,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "common/macro/freezeLambdaKfUpstreamStudy.py": {
       "sha256": "45afab611f5ab9544d20d13e529d0c42c5afd52aa46598131bb98afd2e01c7b4",
       "bytes": 5753,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "common/macro/postprocessLambdaKfUpstreamStudy.py": {
       "sha256": "5797b21b2b6b1d4900c348ea41176dfcf1b7deed43205912dbe137d2faccf211",
       "bytes": 6283,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "common/macro/prepareLambdaKfImp5Scan.py": {
       "sha256": "b50f7e0ef5e6d5513ed3b094a159fc9132d8d4a99f0693c130104b6ebd21e56c",
       "bytes": 6819,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "common/macro/prepareLambdaKfUpstreamStudy.py": {
       "sha256": "569d3b70b8759a4da174fd27f055b4b3a6dacd6415b3f0717859c7230ff425c7",
       "bytes": 4614,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "common/macro/refineLambdaKfPurity.py": {
       "sha256": "d9bafc77a5ecbde1014c30cf7c1cef9c931bb0b3d6912989e440e2f0576f0cf0",
       "bytes": 22749,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "common/macro/runLambdaKfPurityQa.C": {
       "sha256": "dd738086d46b435b455dd49efcbfb145fd18e5d43e6d338e91670d13783e014a",
       "bytes": 589,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "common/macro/runLambdaKfUpstreamStudy.py": {
       "sha256": "cd6e02b634cb79684cc6996fd010710ae823f1cdf77182b6b162c31c2265322e",
       "bytes": 4524,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "common/macro/scanLambdaKfImp5Cuts.C": {
       "sha256": "0025fbc07bac393bf7accef6afb7b1313604e4055e749ea4b0777cdb8c5e312f",
       "bytes": 28887,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "common/macro/scanLambdaKfUpstreamPurity.py": {
       "sha256": "fd3b9e849b85ddbb11660105245b4076190263b2f959aa41e5513203928ba7ff",
       "bytes": 26028,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "common/macro/studyLambdaKfPurity.py": {
       "sha256": "30249b0c99b1a9b2ef09a8d7d96f83f34e9266674a24cf3d88c661d8d28572f2",
       "bytes": 40800,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "common/macro/verifyLambdaKfFrozenReplay.py": {
       "sha256": "383be0471b8f6dd44ef92f2068edab6a4121aff486dda90672c4ca2d54dc772e",
       "bytes": 11015,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "config/analysis/analysis_info_auau13p5_anaFemtoLambda_4He_KFParticle.yaml": {
       "sha256": "4cc05fb149744b0363d1213154bbf339e5ee502381ec706d0f58f67d3542223f",
@@ -307,6 +307,106 @@
       "bytes": 1318,
       "kind": "private_source"
     },
+    "config/analysis/analysis_info_auau3p85_anaFemtoLambda_4He_tree.yaml": {
+      "sha256": "487aa936664f6d1f1f5d4ddaf44ba2e4757ec13cda8c6580476b67e2f1546671",
+      "bytes": 1421,
+      "kind": "private_source"
+    },
+    "config/analysis/analysis_info_auau3p85_anaFemtoLambda_4He_tree_early81EP1Mix100.yaml": {
+      "sha256": "843cad39d6382f19ee2115322fcc9afc699b33e1943877b57f2d3b8070598c86",
+      "bytes": 1596,
+      "kind": "private_source"
+    },
+    "config/analysis/analysis_info_auau3p85_anaFemtoLambda_4He_tree_early81EP8.yaml": {
+      "sha256": "484267832904f3aa6115939579df9fd6467fcde0b04f7ddbfa0fe099c65c7204",
+      "bytes": 1551,
+      "kind": "private_source"
+    },
+    "config/analysis/analysis_info_auau3p85_anaFemtoLambda_4He_tree_early81EP8Mix100.yaml": {
+      "sha256": "6e3cb1336a4280e95f11a709fd8272555248c52f3bd092f922ab7532de0bb4b7",
+      "bytes": 1596,
+      "kind": "private_source"
+    },
+    "config/analysis/analysis_info_auau3p85_anaFemtoLambda_4He_tree_ep16_mergingOff_mix100.yaml": {
+      "sha256": "db5641e59f56db99c98ff754c5fceb86a80c4f7fa7c2644adf185941bd8632f0",
+      "bytes": 1440,
+      "kind": "private_source"
+    },
+    "config/analysis/analysis_info_auau3p85_anaFemtoLambda_4He_tree_ep16_mergingOn_mix100.yaml": {
+      "sha256": "f7b4f98c62d143b0c8f1e6097069b4b9125da0c341240e043299d7c9d39ce52b",
+      "bytes": 1433,
+      "kind": "private_source"
+    },
+    "config/analysis/analysis_info_auau3p85_anaFemtoLambda_4He_tree_ep1_mergingOff_mix100.yaml": {
+      "sha256": "40a08bc1e8ee5794890ba2a7d2ac7b565bfba24b24b447531de69b31430b2e2c",
+      "bytes": 1433,
+      "kind": "private_source"
+    },
+    "config/analysis/analysis_info_auau3p85_anaFemtoLambda_4He_tree_ep1_mergingOn_mix100.yaml": {
+      "sha256": "11afb670fc015282af3eea7589766d843deee10d36fc183d5e967e35751aaea2",
+      "bytes": 1426,
+      "kind": "private_source"
+    },
+    "config/analysis/analysis_info_auau3p85_anaFemtoLambda_4He_tree_ep32_mergingOff_mix100.yaml": {
+      "sha256": "dd453f824d4c5ac3598d5be1057d44c0268f7cdc803f99e90899eae74d51a5a6",
+      "bytes": 1440,
+      "kind": "private_source"
+    },
+    "config/analysis/analysis_info_auau3p85_anaFemtoLambda_4He_tree_ep32_mergingOn_mix100.yaml": {
+      "sha256": "df6bbea193f9e780b1cbadb55911d0f07379adf61cec539401d676885fb0a789",
+      "bytes": 1433,
+      "kind": "private_source"
+    },
+    "config/analysis/analysis_info_auau3p85_anaFemtoLambda_4He_tree_ep8_mergingOff_mix100.yaml": {
+      "sha256": "e701cb20b1d5f593361974c351c10464342151d433f8bb07db3019d70c0f54bd",
+      "bytes": 1433,
+      "kind": "private_source"
+    },
+    "config/analysis/analysis_info_auau3p85_anaFemtoLambda_4He_tree_ep8_mergingOn_mix100.yaml": {
+      "sha256": "6db6bff5691affdbdaff80c232a9a7105a01e0af7996926107916f2fa7191fa5",
+      "bytes": 1426,
+      "kind": "private_source"
+    },
+    "config/analysis/analysis_info_auau3p85_anaFemtoLambda_4He_tree_fullControl.yaml": {
+      "sha256": "d15efe6b3a740ed88571bd5262d31bba44a5b1ebc14aaed7abe2f436612b7688",
+      "bytes": 1573,
+      "kind": "private_source"
+    },
+    "config/analysis/analysis_info_auau3p85_anaFemtoLambda_4He_tree_he4YLab8_mix100.yaml": {
+      "sha256": "9fe7f470c81b358d57f0e379e5f0d96e3adcd0c75700bfa62aca67624c41ef6b",
+      "bytes": 1391,
+      "kind": "private_source"
+    },
+    "config/analysis/analysis_info_auau3p85_anaFemtoLambda_4He_tree_method6.yaml": {
+      "sha256": "cfee828aaa365d85ed96cc94536c43daa1dd045b2ad8e69dc7e6c4cb98702e28",
+      "bytes": 716,
+      "kind": "local_override"
+    },
+    "config/analysis/analysis_info_auau3p85_anaFemtoLambda_4He_tree_periodMix100.yaml": {
+      "sha256": "bf539bf780a09d6449343f1e5aa0bab72ada8a23ab295ed3e989a12857ce4c01",
+      "bytes": 1370,
+      "kind": "private_source"
+    },
+    "config/analysis/analysis_info_auau3p85_anaFemtoLambda_4He_tree_replay.yaml": {
+      "sha256": "ee3153c70a1e64ff55d1d40768129d3db85463b6f68865901e74db1caa2518fe",
+      "bytes": 1329,
+      "kind": "private_source"
+    },
+    "config/analysis/analysis_info_auau3p85_anaFemtoLambda_4He_tree_replay_ep1.yaml": {
+      "sha256": "1fd6d56d8152703b044e7432e2c5ccd86876a920d277dfa951476a624a526627",
+      "bytes": 1357,
+      "kind": "private_source"
+    },
+    "config/analysis/analysis_info_auau3p85_anaFemtoLambda_4He_tree_replay_fullControl.yaml": {
+      "sha256": "d3d774de0fb5b89add9e0c7500b6494265b20bc425ea7e691b964c3c596ecacd",
+      "bytes": 1481,
+      "kind": "private_source"
+    },
+    "config/analysis/analysis_info_auau3p85_anaFemtoLambda_4He_tree_replay_pairY5.yaml": {
+      "sha256": "bed87d6517055fe9292a0fed87c667b53d7de13d8797a0d534d35abfbb8a0a6b",
+      "bytes": 1443,
+      "kind": "private_source"
+    },
     "config/analysis/analysis_info_auau3p85_anaFemtoLambda_d.yaml": {
       "sha256": "ff0a1062d34d48a65fc516e09b493318617da9577f06ba994576b35033ee24b7",
       "bytes": 1457,
@@ -325,6 +425,21 @@
     "config/analysis/analysis_info_auau3p85_anaNuclearId.yaml": {
       "sha256": "bc96b8d2a5b7ecce9a53bd78c0d7322652c2220e6668a1d5003841b93d962eaf",
       "bytes": 1268,
+      "kind": "private_source"
+    },
+    "config/analysis/analysis_info_auau3p85_epdCalibEarly81.yaml": {
+      "sha256": "e929e5cfa34b79e6f65646b71ea4150b1cabd7f9d69ce0c6e1596aec0e04c665",
+      "bytes": 1356,
+      "kind": "private_source"
+    },
+    "config/analysis/analysis_info_auau3p85_epdCalibEarly81Pilot.yaml": {
+      "sha256": "6bea5d9b71189bddf35df5055c6d4b2070d0bb5e0e91679161111984d236c278",
+      "bytes": 1381,
+      "kind": "private_source"
+    },
+    "config/analysis/analysis_info_auau3p85_epdEarly81Headers.yaml": {
+      "sha256": "37c0b126aff2f6a5584d37b13f9fe5b7ae2bb8e1b7522bc8a7ef534f06e89be9",
+      "bytes": 1378,
       "kind": "private_source"
     },
     "config/analysis/analysis_info_auau7p3GeV_anaNuclearId.yaml": {
@@ -462,6 +577,16 @@
       "bytes": 851,
       "kind": "private_source"
     },
+    "config/cuts/kf/kf_auau3p85_lambda_method6_imp5.yaml": {
+      "sha256": "b58440df44c82650af10e61ee95902e1fb7b98819d66affae7458da6e6ed9994",
+      "bytes": 846,
+      "kind": "local_override"
+    },
+    "config/cuts/kf/kf_auau3p85_lambda_method6_moderate.yaml": {
+      "sha256": "4f658197db05e6497cc3f9d495ef59b5db2fb2793915bdfcddfb0f10950fcb38",
+      "bytes": 845,
+      "kind": "local_override"
+    },
     "config/cuts/mixing/mixing_auau13p5_anaNuclearId.yaml": {
       "sha256": "8b4ab12c0a5d7d976c82c3fe080d86399bac426d72972ad334fb819a7c728415",
       "bytes": 299,
@@ -482,6 +607,46 @@
       "bytes": 299,
       "kind": "private_source"
     },
+    "config/cuts/mixing/mixing_auau3p85_anaFemtoLambda_4He_tree_ep16_mergingOff_mix100.yaml": {
+      "sha256": "ef5cef4886b5dc9325a8ed07dbdc0f9be6abb092833158d52ebea8362786cf4f",
+      "bytes": 183,
+      "kind": "private_source"
+    },
+    "config/cuts/mixing/mixing_auau3p85_anaFemtoLambda_4He_tree_ep16_mergingOn_mix100.yaml": {
+      "sha256": "ef5cef4886b5dc9325a8ed07dbdc0f9be6abb092833158d52ebea8362786cf4f",
+      "bytes": 183,
+      "kind": "private_source"
+    },
+    "config/cuts/mixing/mixing_auau3p85_anaFemtoLambda_4He_tree_ep1_mergingOff_mix100.yaml": {
+      "sha256": "0c3767bcd8092fa7b6c556d08e87d5e76f539b79089561a0d1cc6ee12c10c57f",
+      "bytes": 182,
+      "kind": "private_source"
+    },
+    "config/cuts/mixing/mixing_auau3p85_anaFemtoLambda_4He_tree_ep1_mergingOn_mix100.yaml": {
+      "sha256": "0c3767bcd8092fa7b6c556d08e87d5e76f539b79089561a0d1cc6ee12c10c57f",
+      "bytes": 182,
+      "kind": "private_source"
+    },
+    "config/cuts/mixing/mixing_auau3p85_anaFemtoLambda_4He_tree_ep32_mergingOff_mix100.yaml": {
+      "sha256": "fbe1eae90b67bde90351823920b071aacd1c0bdba5d9308d0a82e78a96412907",
+      "bytes": 183,
+      "kind": "private_source"
+    },
+    "config/cuts/mixing/mixing_auau3p85_anaFemtoLambda_4He_tree_ep32_mergingOn_mix100.yaml": {
+      "sha256": "fbe1eae90b67bde90351823920b071aacd1c0bdba5d9308d0a82e78a96412907",
+      "bytes": 183,
+      "kind": "private_source"
+    },
+    "config/cuts/mixing/mixing_auau3p85_anaFemtoLambda_4He_tree_ep8_mergingOff_mix100.yaml": {
+      "sha256": "e96b3c321b40b936b6e9dc63336393f208b1b9c5d273886e12e7c9b7db3a453d",
+      "bytes": 182,
+      "kind": "private_source"
+    },
+    "config/cuts/mixing/mixing_auau3p85_anaFemtoLambda_4He_tree_ep8_mergingOn_mix100.yaml": {
+      "sha256": "e96b3c321b40b936b6e9dc63336393f208b1b9c5d273886e12e7c9b7db3a453d",
+      "bytes": 182,
+      "kind": "private_source"
+    },
     "config/cuts/mixing/mixing_auau3p85_anaLambda.yaml": {
       "sha256": "8b4ab12c0a5d7d976c82c3fe080d86399bac426d72972ad334fb819a7c728415",
       "bytes": 299,
@@ -495,7 +660,12 @@
     "config/cuts/mixing/mixing_femtoLambda_epd8.yaml": {
       "sha256": "ef360422435c5a43245d8ae53e180439ba2dad27a635ac2b96b8d6f3eb23a95a",
       "bytes": 343,
-      "kind": "private_source"
+      "kind": "local_override"
+    },
+    "config/cuts/mixing/mixing_femtoLambda_epd8_pool100.yaml": {
+      "sha256": "cbd844f023548aa3988fc022d9d7d6a9dfae87645f4f210fff2b0b0ff2f7c385",
+      "bytes": 251,
+      "kind": "local_override"
     },
     "config/cuts/mixing/mixing_femtoLambda_replay_fineVz.yaml": {
       "sha256": "a30853ea8830f0a6eaac3743c8c46e9125d53bf614c1fd738cc18568173e8d55",
@@ -672,25 +842,45 @@
       "bytes": 609,
       "kind": "private_source"
     },
+    "config/event_plane/epd_early81_20261124/calibration_inputs.tsv": {
+      "sha256": "e48f9d35d8ab0f8125ea11bcc7b521274a0e72666d8ae61c9f21b39410614e82",
+      "bytes": 56992,
+      "kind": "private_source"
+    },
+    "config/event_plane/epd_early81_20261124/pilot_inputs.tsv": {
+      "sha256": "50d2123e2bfeb43457c76397ab819cc0dd8e6001a5054ea2ded53df1d157ee27",
+      "bytes": 61,
+      "kind": "private_source"
+    },
+    "config/event_plane/epd_early81_20261124/validated_001/epd8.yaml": {
+      "sha256": "3e912438c0e88690abd9717a144a1dd0335b4a0300a75b79f5b7f09d7496d19f",
+      "bytes": 1179,
+      "kind": "private_source"
+    },
+    "config/event_plane/epd_early81_20261124/validated_001/runs.txt": {
+      "sha256": "a5050749be31c63cd56671bf660f7a78605fabc9b22d2c6473f10cec2ae7fc5a",
+      "bytes": 729,
+      "kind": "private_source"
+    },
     "config/event_plane/lambda_he4_xialei_epd8.yaml": {
       "sha256": "ccc0a0868f0fb40d0d75c622a2e133392a5b591458c2336f11ec7d813e58d64d",
       "bytes": 1100,
-      "kind": "private_source"
+      "kind": "local_override"
     },
     "config/event_plane/xialei_epd_2021P24iy/PROVENANCE.json": {
       "sha256": "b1c85f410546c76f904dc1d09a8b58ea82186a898bdd4f7c23cec88916355bae",
       "bytes": 6963,
-      "kind": "private_source"
+      "kind": "local_override"
     },
     "config/event_plane/xialei_epd_2021P24iy/README.md": {
       "sha256": "01a1dba5fe0214fea961c7ea77b0d12e8a8e75c884abee38e19de5da0e0fac64",
       "bytes": 4055,
-      "kind": "private_source"
+      "kind": "local_override"
     },
     "config/event_plane/xialei_epd_2021P24iy/runs_2021.txt": {
       "sha256": "ebeb32e590666fe8db88eb9b458755a07313644a72ca1301fb65658df48be840",
       "bytes": 3492,
-      "kind": "private_source"
+      "kind": "local_override"
     },
     "config/hist/hist_anaLambda.yaml": {
       "sha256": "642a76ff0a979b9b6c29ed008ac2265a00a81c1fd5f0117ad2c4e26b5379b1cc",
@@ -717,6 +907,91 @@
       "bytes": 28079,
       "kind": "private_source"
     },
+    "config/hist/hist_auau3p85_anaFemtoLambda_4He_tree_ep16_mergingOff_mix100_kf.yaml": {
+      "sha256": "6b8e12376fbf94acc9c1e90d52b3948f4522e964af34bcf332eb4b8f31262808",
+      "bytes": 33054,
+      "kind": "private_source"
+    },
+    "config/hist/hist_auau3p85_anaFemtoLambda_4He_tree_ep16_mergingOff_mix100_nuclear.yaml": {
+      "sha256": "e64c1f1c2e890fa5df982e536d6e99f33c8b08747ff9322fefea7b8553121327",
+      "bytes": 94753,
+      "kind": "private_source"
+    },
+    "config/hist/hist_auau3p85_anaFemtoLambda_4He_tree_ep16_mergingOn_mix100_kf.yaml": {
+      "sha256": "6b8e12376fbf94acc9c1e90d52b3948f4522e964af34bcf332eb4b8f31262808",
+      "bytes": 33054,
+      "kind": "private_source"
+    },
+    "config/hist/hist_auau3p85_anaFemtoLambda_4He_tree_ep16_mergingOn_mix100_nuclear.yaml": {
+      "sha256": "e64c1f1c2e890fa5df982e536d6e99f33c8b08747ff9322fefea7b8553121327",
+      "bytes": 94753,
+      "kind": "private_source"
+    },
+    "config/hist/hist_auau3p85_anaFemtoLambda_4He_tree_ep1_mergingOff_mix100_kf.yaml": {
+      "sha256": "ffb9dfb9c9fbe8530ab3560ed31f76ece3318b8c229f69b30784f4fe35f480df",
+      "bytes": 33035,
+      "kind": "private_source"
+    },
+    "config/hist/hist_auau3p85_anaFemtoLambda_4He_tree_ep1_mergingOff_mix100_nuclear.yaml": {
+      "sha256": "e64c1f1c2e890fa5df982e536d6e99f33c8b08747ff9322fefea7b8553121327",
+      "bytes": 94753,
+      "kind": "private_source"
+    },
+    "config/hist/hist_auau3p85_anaFemtoLambda_4He_tree_ep1_mergingOn_mix100_kf.yaml": {
+      "sha256": "ffb9dfb9c9fbe8530ab3560ed31f76ece3318b8c229f69b30784f4fe35f480df",
+      "bytes": 33035,
+      "kind": "private_source"
+    },
+    "config/hist/hist_auau3p85_anaFemtoLambda_4He_tree_ep1_mergingOn_mix100_nuclear.yaml": {
+      "sha256": "e64c1f1c2e890fa5df982e536d6e99f33c8b08747ff9322fefea7b8553121327",
+      "bytes": 94753,
+      "kind": "private_source"
+    },
+    "config/hist/hist_auau3p85_anaFemtoLambda_4He_tree_ep32_mergingOff_mix100_kf.yaml": {
+      "sha256": "7bdd0c37b8dc83a619453e113b2b3d67aa4d483b960be5b08c7bff8550eb8930",
+      "bytes": 33054,
+      "kind": "private_source"
+    },
+    "config/hist/hist_auau3p85_anaFemtoLambda_4He_tree_ep32_mergingOff_mix100_nuclear.yaml": {
+      "sha256": "e64c1f1c2e890fa5df982e536d6e99f33c8b08747ff9322fefea7b8553121327",
+      "bytes": 94753,
+      "kind": "private_source"
+    },
+    "config/hist/hist_auau3p85_anaFemtoLambda_4He_tree_ep32_mergingOn_mix100_kf.yaml": {
+      "sha256": "7bdd0c37b8dc83a619453e113b2b3d67aa4d483b960be5b08c7bff8550eb8930",
+      "bytes": 33054,
+      "kind": "private_source"
+    },
+    "config/hist/hist_auau3p85_anaFemtoLambda_4He_tree_ep32_mergingOn_mix100_nuclear.yaml": {
+      "sha256": "e64c1f1c2e890fa5df982e536d6e99f33c8b08747ff9322fefea7b8553121327",
+      "bytes": 94753,
+      "kind": "private_source"
+    },
+    "config/hist/hist_auau3p85_anaFemtoLambda_4He_tree_ep8_mergingOff_mix100_kf.yaml": {
+      "sha256": "f54bc737366be39d0fb08b0f36e6b1d595fdf0e1a2cabe7830ffb0efd50da624",
+      "bytes": 33035,
+      "kind": "private_source"
+    },
+    "config/hist/hist_auau3p85_anaFemtoLambda_4He_tree_ep8_mergingOff_mix100_nuclear.yaml": {
+      "sha256": "e64c1f1c2e890fa5df982e536d6e99f33c8b08747ff9322fefea7b8553121327",
+      "bytes": 94753,
+      "kind": "private_source"
+    },
+    "config/hist/hist_auau3p85_anaFemtoLambda_4He_tree_ep8_mergingOn_mix100_kf.yaml": {
+      "sha256": "f54bc737366be39d0fb08b0f36e6b1d595fdf0e1a2cabe7830ffb0efd50da624",
+      "bytes": 33035,
+      "kind": "private_source"
+    },
+    "config/hist/hist_auau3p85_anaFemtoLambda_4He_tree_ep8_mergingOn_mix100_nuclear.yaml": {
+      "sha256": "e64c1f1c2e890fa5df982e536d6e99f33c8b08747ff9322fefea7b8553121327",
+      "bytes": 94753,
+      "kind": "private_source"
+    },
+    "config/hist/hist_auau3p85_anaFemtoLambda_4He_tree_he4YLab8_mix100_kf.yaml": {
+      "sha256": "49072a22315c1f3d62dbea406e07d160e8066563a10551de22a11cf071db246b",
+      "bytes": 35238,
+      "kind": "private_source"
+    },
     "config/hist/hist_auau3p85_anaNuclearId.yaml": {
       "sha256": "7b4f1dcf2e922edfd99d1b5e27e90c3ad7c08a8a23bd07d6b322605def801ccf",
       "bytes": 28079,
@@ -735,7 +1010,7 @@
     "config/hist/hist_auau3p85_femtoLambda_he4_he3_control_epdPairY10YLabMerging20261113_nuclear.yaml": {
       "sha256": "0272779ba55203d1e90a77ede46d88123b811085c728270aed9d9263a7864102",
       "bytes": 92588,
-      "kind": "private_source"
+      "kind": "local_override"
     },
     "config/hist/hist_auau3p85_femtoLambda_he4_he3_control_epdYLabMerging20261112_kf.yaml": {
       "sha256": "162a4c8f194097446e9a085610a627a10556e684a00a3dfa0ca1506b47f91155",
@@ -756,6 +1031,41 @@
       "sha256": "5630bb7cc31be49831dfd87f07793e4fd01fed37232214def552db2ce81f4b5d",
       "bytes": 180403,
       "kind": "private_source"
+    },
+    "config/hist/hist_auau3p85_femtoLambda_he4_he3_pid_pair_qa_selectedOnly.yaml": {
+      "sha256": "40cb6be15fbc71000ff1dbb8860902317114e4f71ee8762a5acf2111547ef763",
+      "bytes": 88721,
+      "kind": "local_override"
+    },
+    "config/hist/hist_auau3p85_femtoLambda_tree_producer_kf.yaml": {
+      "sha256": "6414b6904808bf1f5cf7b2ba4796e06b2b865643c9c2c8493955e9059fb1dadb",
+      "bytes": 12672,
+      "kind": "local_override"
+    },
+    "config/hist/hist_auau3p85_femtoLambda_tree_producer_nuclear.yaml": {
+      "sha256": "0f6af833062ea765dbab555d69de421d00e75ae2a647308056153b4e954e5b55",
+      "bytes": 5254,
+      "kind": "local_override"
+    },
+    "config/hist/hist_auau3p85_femtoLambda_tree_replay_kf.yaml": {
+      "sha256": "909d65bf358185ad481257022c4eb8b0ef3919f8ccf110474c86fd57ba20668e",
+      "bytes": 33038,
+      "kind": "private_source"
+    },
+    "config/hist/hist_auau3p85_femtoLambda_tree_replay_pairY5_kf.yaml": {
+      "sha256": "5d599eb0c0c80dfc1c75c64251788d16cea99f0c11fe0dbe2fceed2ab3e9aaff",
+      "bytes": 33032,
+      "kind": "private_source"
+    },
+    "config/hist/hist_auau3p85_femtoLambda_tree_replay_pairY5_nuclear.yaml": {
+      "sha256": "ffa317a463397ac7456d25b19a64173b8dfa799dab60182d808373c36d965521",
+      "bytes": 92630,
+      "kind": "private_source"
+    },
+    "config/hist/hist_auau3p85_lambda_he4_method6_lowY.yaml": {
+      "sha256": "3a613f4563653d93fccf83641a845aa0ba07fe95471592cc185f74adab00047f",
+      "bytes": 35669,
+      "kind": "local_override"
     },
     "config/hist/hist_auau7p3_anaNuclearId.yaml": {
       "sha256": "7b4f1dcf2e922edfd99d1b5e27e90c3ad7c08a8a23bd07d6b322605def801ccf",
@@ -820,7 +1130,7 @@
     "config/mainconf/main_auau3p85_anaFemtoLambda_3He_KFParticle_highpurity.yaml": {
       "sha256": "54f3e66d877deec1af5d4b4fd08b72ced8da9990c1f8bda1227a8efd5480fd40",
       "bytes": 748,
-      "kind": "local_override"
+      "kind": "personal_document"
     },
     "config/mainconf/main_auau3p85_anaFemtoLambda_3He_KFParticle_highpurity_logpolyStudy20261019.yaml": {
       "sha256": "7dfad8bdb44d0de73d2c62659fd4309bd88ba9ddb1e02688711527fd2c4efb66",
@@ -930,7 +1240,7 @@
     "config/mainconf/main_auau3p85_anaFemtoLambda_4He_KFParticle_highpurity.yaml": {
       "sha256": "2ae9496c9d46ac606474c29a0db2b174a987b41675d5a709943d6f136c73dec5",
       "bytes": 888,
-      "kind": "local_override"
+      "kind": "personal_document"
     },
     "config/mainconf/main_auau3p85_anaFemtoLambda_4He_KFParticle_highpurity_logpolyStudy20261019.yaml": {
       "sha256": "f069338c05012a0954aeccc6f68a23da44ec200129f21a2daf6217bb03f81fdf",
@@ -1012,10 +1322,170 @@
       "bytes": 734,
       "kind": "private_source"
     },
+    "config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree.yaml": {
+      "sha256": "911a4fc65a25ca540060b7429a8008f560878d47c4bc39ea32fe54dbf7cbbbc2",
+      "bytes": 889,
+      "kind": "private_source"
+    },
+    "config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_early81EP1Mix100.yaml": {
+      "sha256": "888388b12684ef7fd1f86146c59a3da7a49c31467169c5cc393c5c82afce533b",
+      "bytes": 898,
+      "kind": "private_source"
+    },
+    "config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_early81EP8.yaml": {
+      "sha256": "c2b8088d36b41dcf9f210540ca5d9cac4fb9e234ae348eef19aa28acc01e6fe1",
+      "bytes": 823,
+      "kind": "private_source"
+    },
+    "config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_early81EP8Mix100.yaml": {
+      "sha256": "a60f214ff9c11c9f5729e744287bcb7c739573ec43efa76e31c25dbc79734552",
+      "bytes": 868,
+      "kind": "private_source"
+    },
+    "config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_ep16_mergingOff_mix100.yaml": {
+      "sha256": "9128fddf3d358f4676e119e6959715079bf92827246b08ed9b4a870535f7d65e",
+      "bytes": 891,
+      "kind": "private_source"
+    },
+    "config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_ep16_mergingOn_mix100.yaml": {
+      "sha256": "f06a2a2dc4b19d8b6f52fc783d64f09e3c99c92e00a4c9b95296b1d3d3252db8",
+      "bytes": 886,
+      "kind": "private_source"
+    },
+    "config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_ep1_mergingOff_mix100.yaml": {
+      "sha256": "01f29b7fd5eeed2c55bf4429b051c4ad3fe59c7dddc70175cf9565f16b055e2f",
+      "bytes": 886,
+      "kind": "private_source"
+    },
+    "config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_ep1_mergingOn_mix100.yaml": {
+      "sha256": "c500e2f2835ed2fdf49a9b5440dd8389bd630bbaca446fcc56a4441debd3ce26",
+      "bytes": 881,
+      "kind": "private_source"
+    },
+    "config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_ep32_mergingOff_mix100.yaml": {
+      "sha256": "59f0985d0784de9024c1330ccf79c1f047cb6d199d83d9597224f9b2153d3b2e",
+      "bytes": 891,
+      "kind": "private_source"
+    },
+    "config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_ep32_mergingOn_mix100.yaml": {
+      "sha256": "b4ea1504af05cc44df9ffaa2e149e4e0404eee4f6baa29897cbb688cec3afa32",
+      "bytes": 886,
+      "kind": "private_source"
+    },
+    "config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_ep8_mergingOff_mix100.yaml": {
+      "sha256": "15a34fe85cc6f15ca33da55918653a1bd474d2a5f16e02001229b2ddd7dfb135",
+      "bytes": 886,
+      "kind": "private_source"
+    },
+    "config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_ep8_mergingOn_mix100.yaml": {
+      "sha256": "b8eb1e423117c27bb537d92c9d2899bff41c83e6285ddca515be9c7d95bab1ba",
+      "bytes": 881,
+      "kind": "private_source"
+    },
+    "config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_fullControl.yaml": {
+      "sha256": "a9a04584f38295aaf05eb135156182ab7ca54884fbcf263d15dfac8a1d9bcf1f",
+      "bytes": 898,
+      "kind": "private_source"
+    },
+    "config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_he4YLab8_mix100.yaml": {
+      "sha256": "092c911556e0ad677220216fa32999512a6d54224fd487167dfa2c382a1e43ff",
+      "bytes": 850,
+      "kind": "private_source"
+    },
+    "config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_imp5_early81_replay.yaml": {
+      "sha256": "487bc392df1510e0696761a5191f5c11daf9e8ca8ea0fb555a11ef28f7719d25",
+      "bytes": 828,
+      "kind": "private_source"
+    },
+    "config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_imp5_early81_write.yaml": {
+      "sha256": "111decd13e9e31837aee42f8677a9bfdb0f028618e3f7d4094698b7c65d0f5ae",
+      "bytes": 808,
+      "kind": "private_source"
+    },
+    "config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_imp5_replay.yaml": {
+      "sha256": "4cabbfa89f20caa105090c2398969e781e023fc05f8558b6c42475159b7c9b6b",
+      "bytes": 811,
+      "kind": "local_override"
+    },
+    "config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_imp5_write.yaml": {
+      "sha256": "20277da014e1f6697cec2e517b0bd2617d981be5b640569af68e087b08728059",
+      "bytes": 791,
+      "kind": "local_override"
+    },
+    "config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_moderate_early81_replay.yaml": {
+      "sha256": "434d4a88e5e2ba09ac5ed7623ee6182f358da8b1cd9a5d3a5ceb98abc612d3d2",
+      "bytes": 832,
+      "kind": "private_source"
+    },
+    "config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_moderate_early81_write.yaml": {
+      "sha256": "a63157259a91d4fc71acd8926fd05c6097ed2900e49b74d441ba288031547947",
+      "bytes": 812,
+      "kind": "private_source"
+    },
+    "config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_moderate_replay.yaml": {
+      "sha256": "cfc00492efa0a9fb8efcc8452347947e5e3def78ff768bd17569173e06096b2d",
+      "bytes": 815,
+      "kind": "local_override"
+    },
+    "config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_moderate_write.yaml": {
+      "sha256": "9cb987cec071211b62839c6056d9562ae074afd2e157a5ed2473dca8f1a423f1",
+      "bytes": 795,
+      "kind": "local_override"
+    },
+    "config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_tight_early81_replay.yaml": {
+      "sha256": "fd1112f6d06bb2e2a557cdeda3a6ffa1c35a55ebfb5599e0704cc004ca93a739",
+      "bytes": 840,
+      "kind": "private_source"
+    },
+    "config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_tight_replay.yaml": {
+      "sha256": "d7fb0715cb0b30de41a6b290dc27daf4e84e0a8386f3418dbdb174fcee0592d6",
+      "bytes": 823,
+      "kind": "local_override"
+    },
+    "config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_method6_tight_write.yaml": {
+      "sha256": "b372df18321e33d905251d742115a3ecc6852a2ad9996286622c6b886d3952e2",
+      "bytes": 803,
+      "kind": "local_override"
+    },
+    "config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_periodMix100.yaml": {
+      "sha256": "f8f8736ee6bbda263cca71ceb8e74f9622b3acf16b610f085eba5c2cce71daec",
+      "bytes": 931,
+      "kind": "private_source"
+    },
+    "config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_periodMix100_resetCheck.yaml": {
+      "sha256": "8ac2274cbfdffc00c3f562f265aeb96fa467a63cc2eb05671e1d4fc4fdfc7f68",
+      "bytes": 932,
+      "kind": "private_source"
+    },
+    "config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_periodMix20_check.yaml": {
+      "sha256": "c26bd6ab8da87fd835644974ecf882f5651d20a963ef4237b0d6885e34ca760a",
+      "bytes": 903,
+      "kind": "private_source"
+    },
+    "config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_replay.yaml": {
+      "sha256": "8e049e4c8ce1b2a8fad7d2c9ed41a7cccfb52daecaf371a970fa564823384c40",
+      "bytes": 927,
+      "kind": "private_source"
+    },
+    "config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_replay_ep1.yaml": {
+      "sha256": "a96917be11e28683b55f6303122bd0604a470129275498fe8f1fc551b21bf396",
+      "bytes": 930,
+      "kind": "private_source"
+    },
+    "config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_replay_fullControl.yaml": {
+      "sha256": "a05cfef071188f3e6fdff24835e62413dcd12c2a9b78b6aece0908544f28b53c",
+      "bytes": 936,
+      "kind": "private_source"
+    },
+    "config/mainconf/main_auau3p85_anaFemtoLambda_4He_tree_replay_pairY5.yaml": {
+      "sha256": "f9a8d81d79eef5593effac11af88ff7ac0cb734dc19b1f3692711ca182ec129c",
+      "bytes": 885,
+      "kind": "private_source"
+    },
     "config/mainconf/main_auau3p85_anaFemtoLambda_d_KFParticle_highpurity.yaml": {
       "sha256": "62ddbc22dbde9ac753cd9561ac48807a9212c8496de11f6232a19ccbd9234feb",
       "bytes": 754,
-      "kind": "local_override"
+      "kind": "personal_document"
     },
     "config/mainconf/main_auau3p85_anaFemtoLambda_d_KFParticle_highpurity_logpolyStudy20261019.yaml": {
       "sha256": "22ff81adaae4737429d5bd59712e45634f299fb24b20bee9e681adbe1d7b47e6",
@@ -1035,7 +1505,7 @@
     "config/mainconf/main_auau3p85_anaFemtoLambda_t_KFParticle_highpurity.yaml": {
       "sha256": "874edbfa51944dc284637901d92352731219e8a6b810c399ae3b39a1918ec78b",
       "bytes": 750,
-      "kind": "local_override"
+      "kind": "personal_document"
     },
     "config/mainconf/main_auau3p85_anaFemtoLambda_t_KFParticle_highpurity_logpolyStudy20261019.yaml": {
       "sha256": "cad4d5ac2589b8ecbf91c3a97b4963b621bfcb8c764a8ae3cd53defbd38b7a5f",
@@ -1062,6 +1532,21 @@
       "bytes": 683,
       "kind": "private_source"
     },
+    "config/mainconf/main_auau3p85_epdCalibEarly81.yaml": {
+      "sha256": "9bef3920f24fb8883ed91ecb2a0efb7e8d184fc1d3ae2a074f996000ff4775c3",
+      "bytes": 864,
+      "kind": "private_source"
+    },
+    "config/mainconf/main_auau3p85_epdCalibEarly81Pilot.yaml": {
+      "sha256": "d690a8e285f9bc4516e02eba2cf81163fa432cfb60c203c9ebb6a995005bc447",
+      "bytes": 863,
+      "kind": "private_source"
+    },
+    "config/mainconf/main_auau3p85_epdEarly81Headers.yaml": {
+      "sha256": "ab1bf856ec89ee64e86233a4ff8839b494340c7f45c528569313aeff061c5c94",
+      "bytes": 789,
+      "kind": "private_source"
+    },
     "config/mainconf/main_auau7p3_anaNuclearId.yaml": {
       "sha256": "94dcc543df6cf77e000d53bba6d63badbcb12ee82802441d99d30dc8b8fa1546",
       "bytes": 678,
@@ -1075,22 +1560,22 @@
     "config/maker/maker_anaFemtoLambda_3He_KFParticle.yaml": {
       "sha256": "1389551a9088a17717c9f122c8389afcbe5776c08811458d2ac7d6a05fb31476",
       "bytes": 1956,
-      "kind": "local_override"
+      "kind": "personal_document"
     },
     "config/maker/maker_anaFemtoLambda_4He_KFParticle.yaml": {
       "sha256": "3a75316ea60ba0daa00ad5c75d9ef557815e490908f618211be48e68198abcbe",
       "bytes": 1956,
-      "kind": "local_override"
+      "kind": "personal_document"
     },
     "config/maker/maker_anaFemtoLambda_d_KFParticle.yaml": {
       "sha256": "1fcaa0512c527e8c564d68b92bba1675aee6dcf986593995a929feeb0eb5df6d",
       "bytes": 2016,
-      "kind": "local_override"
+      "kind": "personal_document"
     },
     "config/maker/maker_anaFemtoLambda_t_KFParticle.yaml": {
       "sha256": "7e8fa7de5d36cbba4760ea5288a32e4b97aed17e8b77a50c555359eea3e77044",
       "bytes": 1992,
-      "kind": "local_override"
+      "kind": "personal_document"
     },
     "config/maker/maker_anaLambda.yaml": {
       "sha256": "c1f14e1e53e6509fc7cce33f9d2a9e6ade45788c8cf0ae573cef198f122beab5",
@@ -1125,7 +1610,7 @@
     "config/maker/maker_auau3p85_anaFemtoLambda_4He_KFParticle_epdPairY10YLabMerging20261113.yaml": {
       "sha256": "6953c7cb6a6a6926bd0f0058d93edb1f2ec0958c6dbd174435d09ce2767b242f",
       "bytes": 3257,
-      "kind": "private_source"
+      "kind": "local_override"
     },
     "config/maker/maker_auau3p85_anaFemtoLambda_4He_KFParticle_epdYLabMerging20261112.yaml": {
       "sha256": "f6034c3c211b5c00073d2f9e8a0ada805a9b310e9064c45e1bb066f998063e1a",
@@ -1135,7 +1620,57 @@
     "config/maker/maker_auau3p85_anaFemtoLambda_4He_KFParticle_he3Control.yaml": {
       "sha256": "55c89dc699f97b0fb574cc3bdf6ecc6a3d27f5faffa019d9269ca04ac47faaf2",
       "bytes": 3117,
+      "kind": "personal_document"
+    },
+    "config/maker/maker_auau3p85_anaFemtoLambda_4He_tree_ep16_mergingOff_mix100.yaml": {
+      "sha256": "2215e20edfbed30e76efa34153174a7d96557a9533180f59a932cbbb0aa6b548",
+      "bytes": 3003,
+      "kind": "private_source"
+    },
+    "config/maker/maker_auau3p85_anaFemtoLambda_4He_tree_ep16_mergingOn_mix100.yaml": {
+      "sha256": "b6f6fe652217c8c15e6c9bca022d70de139eda07da7772ac37b162dbf682d045",
+      "bytes": 3002,
+      "kind": "private_source"
+    },
+    "config/maker/maker_auau3p85_anaFemtoLambda_4He_tree_ep1_mergingOff_mix100.yaml": {
+      "sha256": "2215e20edfbed30e76efa34153174a7d96557a9533180f59a932cbbb0aa6b548",
+      "bytes": 3003,
+      "kind": "private_source"
+    },
+    "config/maker/maker_auau3p85_anaFemtoLambda_4He_tree_ep1_mergingOn_mix100.yaml": {
+      "sha256": "b6f6fe652217c8c15e6c9bca022d70de139eda07da7772ac37b162dbf682d045",
+      "bytes": 3002,
+      "kind": "private_source"
+    },
+    "config/maker/maker_auau3p85_anaFemtoLambda_4He_tree_ep32_mergingOff_mix100.yaml": {
+      "sha256": "2215e20edfbed30e76efa34153174a7d96557a9533180f59a932cbbb0aa6b548",
+      "bytes": 3003,
+      "kind": "private_source"
+    },
+    "config/maker/maker_auau3p85_anaFemtoLambda_4He_tree_ep32_mergingOn_mix100.yaml": {
+      "sha256": "b6f6fe652217c8c15e6c9bca022d70de139eda07da7772ac37b162dbf682d045",
+      "bytes": 3002,
+      "kind": "private_source"
+    },
+    "config/maker/maker_auau3p85_anaFemtoLambda_4He_tree_ep8_mergingOff_mix100.yaml": {
+      "sha256": "2215e20edfbed30e76efa34153174a7d96557a9533180f59a932cbbb0aa6b548",
+      "bytes": 3003,
+      "kind": "private_source"
+    },
+    "config/maker/maker_auau3p85_anaFemtoLambda_4He_tree_ep8_mergingOn_mix100.yaml": {
+      "sha256": "b6f6fe652217c8c15e6c9bca022d70de139eda07da7772ac37b162dbf682d045",
+      "bytes": 3002,
+      "kind": "private_source"
+    },
+    "config/maker/maker_auau3p85_anaFemtoLambda_4He_tree_he4YLab8_mix100.yaml": {
+      "sha256": "baea9496822a3e66c56c57ce1dac219398f789574609101d56850e532c9d30b2",
+      "bytes": 2947,
       "kind": "local_override"
+    },
+    "config/maker/maker_auau3p85_anaFemtoLambda_4He_tree_pairY5.yaml": {
+      "sha256": "2941093645ece29860c97fcc2082ca20ad8ce97dc6a3a6b347e83031f9332e8c",
+      "bytes": 2952,
+      "kind": "private_source"
     },
     "config/maker/maker_auau3p85_anaLambdaNuclearId.yaml": {
       "sha256": "c1f14e1e53e6509fc7cce33f9d2a9e6ade45788c8cf0ae573cef198f122beab5",
@@ -1197,39 +1732,74 @@
       "bytes": 2342,
       "kind": "private_source"
     },
+    "config/reduced_tree/lambda_he4_period_mix.yaml": {
+      "sha256": "93e94dddd5f5db84af76e43a7bb6a911aba8105cdde18a856ad35fc43ab46083",
+      "bytes": 255,
+      "kind": "local_override"
+    },
+    "config/reduced_tree/lambda_he4_period_reset_check.yaml": {
+      "sha256": "59f9fc03f03b9d57aa3f0dd6ef2e2d70684f52099292895258da9943956bbb21",
+      "bytes": 176,
+      "kind": "private_source"
+    },
+    "config/reduced_tree/lambda_he4_remix.yaml": {
+      "sha256": "96a2525bd336e86b738214f9270d48aefa9e220b0ee2f0cdfc2fd9ae64b1b79d",
+      "bytes": 257,
+      "kind": "private_source"
+    },
+    "config/reduced_tree/lambda_he4_replay.yaml": {
+      "sha256": "8d0ecb053fd47fada78a7d588b1dd8d518dce1ccfc584d0a738eb47f0cb383df",
+      "bytes": 256,
+      "kind": "private_source"
+    },
+    "config/reduced_tree/lambda_he4_replay_fullControl.yaml": {
+      "sha256": "cbbe24a5516839d387e372e31719e67751216d4fc60bfca451709f05d5349e54",
+      "bytes": 251,
+      "kind": "private_source"
+    },
+    "config/reduced_tree/lambda_he4_write.yaml": {
+      "sha256": "0877243e6fd6eecd8d49a202cf51fc211e0a4b7c1f0b210bcbdb9e1bfb59577e",
+      "bytes": 255,
+      "kind": "local_override"
+    },
+    "config/reduced_tree/lambda_he4_write_fullControl.yaml": {
+      "sha256": "1f23e7ff1d0c598595da2b6f360cbb05af0cbb8f25e38445762b0bc8b9f19708",
+      "bytes": 250,
+      "kind": "private_source"
+    },
     "docs/REFERENCE.md": {
-      "sha256": "631fb8bfe4df675e3639d4229f800fe04f50ea76367b974aa5b9c3571b1af3f2",
-      "bytes": 90775,
+      "sha256": "d9eb317f3a740d65efc807ff3c93345b58fef3b3743c5167dedb709b04bc9ce1",
+      "bytes": 96924,
       "kind": "personal_document"
     },
     "docs/ai/AGENT_RULES.md": {
-      "sha256": "2a8ca2eb88f12241b0c0fe7f3d1c2043391f4841dbb5615d4d11654336a14988",
-      "bytes": 23186,
-      "kind": "local_override"
+      "sha256": "90c4e2bfe91059b095005b893b24375338b5767faae3cc5ed54ef74ae650b259",
+      "bytes": 23453,
+      "kind": "personal_document"
     },
     "docs/ai/skills/approval-recovery.md": {
       "sha256": "64242385eca2a3cd92c09e0dfdf695d441967e4cbf4ceb0c5017d7c094dd215c",
       "bytes": 3291,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "include/FemtoCandidateEventStore.h": {
       "sha256": "06d9f8b30f857f0ef75452fac5acc62d3941e48d072ea5f41673ad6f3337c5fd",
       "bytes": 26234,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "include/FemtoCandidateEventStoreConfig.h": {
       "sha256": "27b9eff05cbcc4b8bc59d77c68fb7612e3cd44858b5ced2dfac5f1b26e304f4b",
       "bytes": 6735,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "include/FemtoEpdEventPlane.h": {
-      "sha256": "6851e40577a23591a642ad431566d894a060c1e83fbec79ee5feb7fe2bf6f06f",
-      "bytes": 2713,
-      "kind": "private_source"
+      "sha256": "17133c212b02346a83c4915d24cdada179981d85c5bd3f1d043153c2677ef122",
+      "bytes": 3399,
+      "kind": "personal_document"
     },
     "job/run/README.md": {
-      "sha256": "b8f51338ba95d00ab9607429e38595d20e58b4025eba3e2744171908e0b5ec59",
-      "bytes": 21725,
+      "sha256": "365919e374b9a2b7e481aa5ee368a4869a61760a511ec83bc26b5c9a9fbe20c7",
+      "bytes": 24989,
       "kind": "personal_document"
     },
     "job/run/finalize_partial_3p85_20261003.py": {
@@ -4203,6 +4773,16 @@
       "kind": "private_job_helper"
     },
     "job/run/merge_notify/auau3p85_anaFemtoLambda_4He_KFParticle_2021P24iy_pilot_20261001_608136EC77E3560336738DDE2135DA39/merge_notify_audit.C": {
+      "sha256": "1813ddc077440d665074b1c9cb64f3bd313230914effffd468a7254ec888e7ea",
+      "bytes": 4485,
+      "kind": "private_job_helper"
+    },
+    "job/run/merge_notify/auau3p85_anaFemtoLambda_4He_KFParticle_epd1_pairY10_covered388p25_FD44A5EB1B0AA22C546F169E86482587/merge_notify_audit.C": {
+      "sha256": "1813ddc077440d665074b1c9cb64f3bd313230914effffd468a7254ec888e7ea",
+      "bytes": 4485,
+      "kind": "private_job_helper"
+    },
+    "job/run/merge_notify/auau3p85_anaFemtoLambda_4He_KFParticle_epd8_pairY10_covered388p25_DA0DEB4347BD834F1096F8D8798F2133/merge_notify_audit.C": {
       "sha256": "1813ddc077440d665074b1c9cb64f3bd313230914effffd468a7254ec888e7ea",
       "bytes": 4485,
       "kind": "private_job_helper"
@@ -109427,6 +110007,161 @@
       "bytes": 1007,
       "kind": "small_output"
     },
+    "rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/fullstats_method6_20261217/purity_model_study/centcomp.C": {
+      "sha256": "4070b50063fd936be03ca39e97cb39b95832f3a952801bcc856199aa8b6b27b3",
+      "bytes": 866,
+      "kind": "personal_document"
+    },
+    "rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/fullstats_method6_20261217/purity_model_study/complement.py": {
+      "sha256": "475bb2569c9ceffea61133d4a378b9e60bb3b232c52d41cbc1b6dceeeb830875",
+      "bytes": 3321,
+      "kind": "personal_document"
+    },
+    "rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/fullstats_method6_20261217/purity_model_study/he5/dump2d.C": {
+      "sha256": "beebd884abf8c576452cc42c4f64f9e397edc47d11395ff4fd1d16d149ad6a75",
+      "bytes": 1037,
+      "kind": "personal_document"
+    },
+    "rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/fullstats_method6_20261217/purity_model_study/he5/halfcf.py": {
+      "sha256": "cd23b5551253bb9bdd11dba36a6ac509a0a4ad049dedbf323b823193ff220bb9",
+      "bytes": 2324,
+      "kind": "personal_document"
+    },
+    "rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/fullstats_method6_20261217/purity_model_study/he5/halfjk.py": {
+      "sha256": "be4256692f1d6789050810e61a1184e2f35bb0c22ccb49cc49c68e97dba4455d",
+      "bytes": 1859,
+      "kind": "personal_document"
+    },
+    "rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/fullstats_method6_20261217/purity_model_study/he5/regions.py": {
+      "sha256": "1fc25ee4921aa456d73ca95affac599e65c83b9ffeb26c3b03f2e9345c2020ea",
+      "bytes": 1741,
+      "kind": "personal_document"
+    },
+    "rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/fullstats_method6_20261217/purity_model_study/he5/ridge.py": {
+      "sha256": "3053c376dc590c5f3e98f7c8fa82d81a81ad1fb074c121fd78825f096dc70727",
+      "bytes": 2242,
+      "kind": "personal_document"
+    },
+    "rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/fullstats_method6_20261217/purity_model_study/he5/scan/cut2d.C": {
+      "sha256": "0e32593b8c3146a18b16a9d86b0e28ad2871483661c317d1333cb6cc415c6b8b",
+      "bytes": 3157,
+      "kind": "personal_document"
+    },
+    "rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/fullstats_method6_20261217/purity_model_study/he5/scan/cutopt.C": {
+      "sha256": "e946970f6bf30daba72af157bc88fdcf44acb80a844638b0da992c0744ace1a4",
+      "bytes": 5513,
+      "kind": "personal_document"
+    },
+    "rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/fullstats_method6_20261217/purity_model_study/he5/scan/dumpq.C": {
+      "sha256": "9842e2bbb19dd26b78ed294df4cf9811981eaa47a291ac17966e22b4fd50ff6f",
+      "bytes": 1556,
+      "kind": "personal_document"
+    },
+    "rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/fullstats_method6_20261217/purity_model_study/he5/scan/he5cut.C": {
+      "sha256": "5643c7b099e6a98525ddb8f0fbc877bc1c6f6740a16753223de80722ebc73f01",
+      "bytes": 5568,
+      "kind": "personal_document"
+    },
+    "rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/fullstats_method6_20261217/purity_model_study/he5/scan/he5scan.C": {
+      "sha256": "456148b4208234ba3d458b83bb37aa39e8d14dcc6d9be21a4a99839107d98165",
+      "bytes": 5366,
+      "kind": "personal_document"
+    },
+    "rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/fullstats_method6_20261217/purity_model_study/he5/scan/probe.C": {
+      "sha256": "ed407708f7bcb25773f346c038f618c3a206e9b05f1cf205f76d90615404cdc9",
+      "bytes": 2004,
+      "kind": "personal_document"
+    },
+    "rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/fullstats_method6_20261217/purity_model_study/he5/scan/qgrid.py": {
+      "sha256": "6c3dca8a5ce067d447a3e79b163837140ef19ebb793f3089afbfbc4a9129f920",
+      "bytes": 1907,
+      "kind": "personal_document"
+    },
+    "rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/fullstats_method6_20261217/purity_model_study/he5/scan/qlowT.py": {
+      "sha256": "682cdca2203efabf513a6ec9d79e140e79696b63749bff60a0e995778d023976",
+      "bytes": 3825,
+      "kind": "personal_document"
+    },
+    "rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/fullstats_method6_20261217/purity_model_study/he5/scan/qproj.py": {
+      "sha256": "7230a3b405b0b5b334a6794d1158fd9fe4a4cbfcd58023ea6e053a8bb9e93621",
+      "bytes": 1525,
+      "kind": "personal_document"
+    },
+    "rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/fullstats_method6_20261217/purity_model_study/he5/scan/qspec.py": {
+      "sha256": "bd30b9aa031253cad1fa9b1c762bf97bc7394ea2d55b7ebfd168093f6265e0fc",
+      "bytes": 2566,
+      "kind": "personal_document"
+    },
+    "rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/fullstats_method6_20261217/purity_model_study/he5/scan/run_all.sh": {
+      "sha256": "619c104780400612a3a99a4a1396652c8b08f95e387ab01c7f3599cf87a5b563",
+      "bytes": 1082,
+      "kind": "personal_document"
+    },
+    "rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/fullstats_method6_20261217/purity_model_study/he5/scan/run_cut.sh": {
+      "sha256": "8a4d556cbc036249a2761467b58631feae62c428d19011f0f372fa24dabd335c",
+      "bytes": 1078,
+      "kind": "personal_document"
+    },
+    "rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/fullstats_method6_20261217/purity_model_study/jackknife_variant.py": {
+      "sha256": "0c01c7e6f26a7767a5671a1b8aa916c9c6c6317192727306320e831411bf2f21",
+      "bytes": 2892,
+      "kind": "personal_document"
+    },
+    "rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/fullstats_method6_20261217/purity_model_study/macros/ExtractMassHalfCF.C": {
+      "sha256": "b55970545a17c4a94bf21414a869e6ba9274a79637def22304cab0a00b0cc772",
+      "bytes": 31513,
+      "kind": "personal_document"
+    },
+    "rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/fullstats_method6_20261217/purity_model_study/macros/ExtractPurityFitReview.C": {
+      "sha256": "91a1b64dcfea15cbe0e9c3803754ecdf85104bd458658b53438ddcf1e8f40f5c",
+      "bytes": 7582,
+      "kind": "personal_document"
+    },
+    "rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/fullstats_method6_20261217/purity_model_study/resid.C": {
+      "sha256": "54d568dbd1a89007feb170d04179580313a8cdaf6a18d6262337c6cc3e5466c5",
+      "bytes": 1242,
+      "kind": "personal_document"
+    },
+    "rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/fullstats_method6_20261217/purity_model_study/run_jk_variant.sh": {
+      "sha256": "d5a76360fe4a48decbd5517665cca76549760036c8f92cc9a7305c2622ff6c8a",
+      "bytes": 491,
+      "kind": "personal_document"
+    },
+    "rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/fullstats_method6_20261217/purity_model_study/run_variant.sh": {
+      "sha256": "bf9043ba394a0837064c42e1e4c65952862afeb39a9c93b411946c8e62b240f9",
+      "bytes": 2975,
+      "kind": "personal_document"
+    },
+    "rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/fullstats_method6_20261217/purity_model_study/shape.C": {
+      "sha256": "9f63cfc39180d2cdf5398c4a60580169473249e377c521a4d5cd9353af8870cb",
+      "bytes": 1265,
+      "kind": "personal_document"
+    },
+    "rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/fullstats_method6_20261217/purity_model_study/summarize.py": {
+      "sha256": "aaf66e086cc8fc49df4f94e11d1c6f699199ca32622d96b153ac428b1a87f075",
+      "bytes": 2703,
+      "kind": "personal_document"
+    },
+    "rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/fullstats_method6_20261217/purity_model_study/thr_shape_params.txt": {
+      "sha256": "eb1cba4db8ed1b777fb0d58ae0def5cdaca783e4f3a254c0373b8b4ea2b1829e",
+      "bytes": 230,
+      "kind": "personal_document"
+    },
+    "rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/fullstats_method6_20261217/purity_model_study/thr_shape_params_raw.txt": {
+      "sha256": "8cd0632882093ac70ebc2bdc4bdde570f55a27cea42839ed66709ec6cdcd6f97",
+      "bytes": 545,
+      "kind": "personal_document"
+    },
+    "rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/fullstats_method6_20261217/purity_model_study/thrshape.C": {
+      "sha256": "02bdbd027aaca16f5bddf79400bd28c1ac44f94a54e2dc7989c5c657a4590fdf",
+      "bytes": 2858,
+      "kind": "personal_document"
+    },
+    "rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/fullstats_method6_20261217/purity_model_study/yields.py": {
+      "sha256": "ded31aabe00c7379f312b6b171447bcc43b5ce87c538c86cb39795ff6396db96",
+      "bytes": 2387,
+      "kind": "personal_document"
+    },
     "rootfile/auau3p85_anaLambdaNuclearId/pdf/Fit_LL_4He.pdf": {
       "sha256": "18fcb303f97053fe13cc4d0e87596a86d708bcf2df7eb8066732d488e65d4985",
       "bytes": 29925,
@@ -109952,6 +110687,16 @@
       "bytes": 998,
       "kind": "personal_document"
     },
+    "rootfile/femto_lambda_ep_merging_systematics_20261120_001/CF_POSTPROCESS.md": {
+      "sha256": "7025b6f5f0e46c6e9cdf9a036d32bfb98b0686f7bb6c6d6f62519f7db9724a1b",
+      "bytes": 6215,
+      "kind": "output_document"
+    },
+    "rootfile/femto_lambda_ep_merging_systematics_20261120_001/WATCH_MATRIX.md": {
+      "sha256": "f114d92739b3452be0a1fe5e9093ab2eda7fdaaa12324aa2f322b3d31adfce6f",
+      "bytes": 6871,
+      "kind": "output_document"
+    },
     "rootfile/femto_lambda_ep_rapidity_cf_20261115_001/analyze_cf.py": {
       "sha256": "c71469309a894ef30c97690700af355fbcb17857ce89256b8305b48392c591b1",
       "bytes": 11455,
@@ -110105,7 +110850,7 @@
     "rootfile/femto_lambda_report_update_20261115_001/centrality_scientific_summary.md": {
       "sha256": "e766a0baee9da79a5039759a5caa828f0d2ffd1f9679ca8451f093ba30da6242",
       "bytes": 7495,
-      "kind": "personal_document"
+      "kind": "output_document"
     },
     "rootfile/femto_lambda_report_update_20261115_001/make_centrality_summaries.C": {
       "sha256": "33a447c67a3b791a7e82638c44dac13ccd4b8f304bfbb3cbf5c313071326724f",
@@ -110177,6 +110922,11 @@
       "bytes": 4318,
       "kind": "personal_document"
     },
+    "rootfile/femto_lambda_tree_grouped_merge_20261118_001/README.md": {
+      "sha256": "3bec153f3b8a69b04e2404a72731f933e0203c985e0e7314154060d2728b841f",
+      "bytes": 4304,
+      "kind": "output_document"
+    },
     "rootfile/git_publish_baseline_20261116_001/audit_job_baseline.py": {
       "sha256": "38fc03526ec2c176c9aee56c6578eb8983af507a04d6b33975ca2dc9ff25fa92",
       "bytes": 9595,
@@ -110213,8 +110963,8 @@
       "kind": "personal_document"
     },
     "rootfile/git_publish_baseline_20261116_001/private_capture_result.json": {
-      "sha256": "991c08ab0f0ac3b0f9c5d03742cdb17d78f8c98ca98261af20d3323999107d3e",
-      "bytes": 312,
+      "sha256": "83a635ab9d11d9e4ed4f5361eb01f93d636ab69959b988b5852ef35461928c10",
+      "bytes": 310,
       "kind": "personal_document"
     },
     "rootfile/git_publish_baseline_20261116_001/public_paths.json": {
@@ -110247,6 +110997,26 @@
       "bytes": 831,
       "kind": "personal_document"
     },
+    "rootfile/lambda_ep8_cf_closure_report_20261120_001/EP8_CF_README.md": {
+      "sha256": "277c80ced5aab7d7fb1a7334f68c62b4dcf6b8b4c58f7a66850ebafc2498041d",
+      "bytes": 4236,
+      "kind": "output_document"
+    },
+    "rootfile/lambda_ep8_cf_closure_report_20261120_001/README.md": {
+      "sha256": "5adb11934db86da964b63c6737e572a56339d6a6a1d22c1719eee3763ba1a3c2",
+      "bytes": 2084,
+      "kind": "output_document"
+    },
+    "rootfile/lambda_ep_centrality_report_20261122_001/FIGURES_README.md": {
+      "sha256": "03e119e1d057b9007974ef49e3a1a64c7b668bbcfead85c59d08557130eec9aa",
+      "bytes": 2048,
+      "kind": "output_document"
+    },
+    "rootfile/lambda_he4_ylab_split_20261121_001/POSTPROCESS.md": {
+      "sha256": "22d49c0e092635b90462b969c46df4983dcbe5ff9b0939fd26ae8d456fd481a1",
+      "bytes": 4098,
+      "kind": "output_document"
+    },
     "script/archive_merged_subjobs.py": {
       "sha256": "4a77eb0986c37bf05a689421da89f427d61457882e15640fb8799aef0c398956",
       "bytes": 11936,
@@ -110265,7 +111035,7 @@
     "script/watch_job_notify.py": {
       "sha256": "f5b7acb34887153bdeaf8da2a8a39f4bd8874870b0e0ded2a00c0b3175c25ae7",
       "bytes": 13198,
-      "kind": "local_override"
+      "kind": "personal_document"
     },
     "share/figure/20261115_lambda_centrality_pair_canvases/README.md": {
       "sha256": "6e76c80a0b43cf17213999b6e5c4dfab884ddbc8c0b7b6eabbf7c850f7109abf",
@@ -112482,6 +113252,156 @@
       "bytes": 132956,
       "kind": "personal_document"
     },
+    "share/figure/20261218_lambda_purity_model_study/collect.py": {
+      "sha256": "1fe44b51232f763fc595c3a204a0e784114f71e86771409d90ea8e5c0f0e06c6",
+      "bytes": 6181,
+      "kind": "personal_document"
+    },
+    "share/figure/20261218_lambda_purity_model_study/collect2.py": {
+      "sha256": "d439ca222866268ccc14176c77cb3f51ee40d5a12cb99378a3a32e949b09955a",
+      "bytes": 2560,
+      "kind": "personal_document"
+    },
+    "share/figure/20261218_lambda_purity_model_study/compose.py": {
+      "sha256": "aa02ad1f2a980e4347ce32dc380d47acdb5abe773ccb4f4566c1ef4d2b7fe2a8",
+      "bytes": 33621,
+      "kind": "personal_document"
+    },
+    "share/figure/20261218_lambda_purity_model_study/draw.gp": {
+      "sha256": "1c22cc537e9206ee1c436e76446a7c28ee96b55dc2265fc1a045f31da3e4bd51",
+      "bytes": 7797,
+      "kind": "personal_document"
+    },
+    "share/figure/20261218_lambda_purity_model_study/draw2.gp": {
+      "sha256": "737f5edb21d8c8d0c0ef207e9185a36f9246a5c10adeb14fb92f7e8efa1ddac7",
+      "bytes": 4277,
+      "kind": "personal_document"
+    },
+    "share/figure/20261218_lambda_purity_model_study/draw_lowk.gp": {
+      "sha256": "de387e666f64cf14a86f1f44462208c6a08e7fbae53c864757d9c5a04dec4a62",
+      "bytes": 36760,
+      "kind": "personal_document"
+    },
+    "share/figure/20261218_lambda_purity_model_study/draw_lowk.py": {
+      "sha256": "288dd988e0458d59933c5f81e6db2295e56f7fb57ffefa864a66730fb9dc77c7",
+      "bytes": 4926,
+      "kind": "personal_document"
+    },
+    "share/figure/20261218_lambda_purity_model_study/fig10_lowk_imp5.pdf": {
+      "sha256": "9ad4c2fe6c70fb519a353c4b90c179e4f991ed9e2fbb1df146b72c95cc4176d9",
+      "bytes": 82644,
+      "kind": "personal_document"
+    },
+    "share/figure/20261218_lambda_purity_model_study/fig11_lowk_current.pdf": {
+      "sha256": "852b73062016aca020393f40b1012ddc8eecaffffd11d8ee4e06febca122bca2",
+      "bytes": 87553,
+      "kind": "personal_document"
+    },
+    "share/figure/20261218_lambda_purity_model_study/fig12_lowk_c20_60.pdf": {
+      "sha256": "aef00f43ead6182160a9d7236d0fb6869d98b6b04e9f7e2dbb01b6bce35a6b54",
+      "bytes": 86812,
+      "kind": "personal_document"
+    },
+    "share/figure/20261218_lambda_purity_model_study/fig13_threshold_bg.pdf": {
+      "sha256": "7b7d1fd3bd2f798447bbbcadeebb65f09e7c5b09237dd001a7fe87613e1e93d9",
+      "bytes": 29550,
+      "kind": "personal_document"
+    },
+    "share/figure/20261218_lambda_purity_model_study/fig14_half_cf.pdf": {
+      "sha256": "8b2f7ae751c13307b992b0cb36e01b2849fc2a72a4dab84a14ba5ca3ba37c727",
+      "bytes": 12221,
+      "kind": "personal_document"
+    },
+    "share/figure/20261218_lambda_purity_model_study/fig15_ridge.pdf": {
+      "sha256": "831af2edfc8602db9c0135eec48df67359a866879957dfadda9827bf11010e31",
+      "bytes": 20531,
+      "kind": "personal_document"
+    },
+    "share/figure/20261218_lambda_purity_model_study/fig16_he5_q.pdf": {
+      "sha256": "95308c64732f67d0e30481ba009110170777b9146477c4e9a51e313dfc8ffb50",
+      "bytes": 48679,
+      "kind": "personal_document"
+    },
+    "share/figure/20261218_lambda_purity_model_study/fig1_mass_fit.pdf": {
+      "sha256": "06c61372d0fced54e6acb7ea6cedd724118745b9de59fae584dc44fa74836ad0",
+      "bytes": 32677,
+      "kind": "personal_document"
+    },
+    "share/figure/20261218_lambda_purity_model_study/fig2_centrality.pdf": {
+      "sha256": "f3a7dbb1fbbfd27fe0bb07a8de47cf0c929ba325815198d5f9b13fccc0d352ab",
+      "bytes": 15906,
+      "kind": "personal_document"
+    },
+    "share/figure/20261218_lambda_purity_model_study/fig3_purity_models.pdf": {
+      "sha256": "9b7b8d2e02acbb179beede0c11fc36fed7c4bbeaceb2b24c9bcaad2e9ad5907b",
+      "bytes": 23020,
+      "kind": "personal_document"
+    },
+    "share/figure/20261218_lambda_purity_model_study/fig4_smoothing.pdf": {
+      "sha256": "33e3d997715f737fb076294047492346c6dc9b49a99f195e4751030fcbb4c2ff",
+      "bytes": 18855,
+      "kind": "personal_document"
+    },
+    "share/figure/20261218_lambda_purity_model_study/fig5_cf.pdf": {
+      "sha256": "106ab1ffe72e4f9deb27984a4aeaebe90bd123f29269c05321965c5bc51f8ba3",
+      "bytes": 19371,
+      "kind": "personal_document"
+    },
+    "share/figure/20261218_lambda_purity_model_study/fig6_delta.pdf": {
+      "sha256": "171b33634168d4557b15ef5bbbd756b0bc2a87675c2905d41f94797cefc59036",
+      "bytes": 19571,
+      "kind": "personal_document"
+    },
+    "share/figure/20261218_lambda_purity_model_study/fig7_sideband.pdf": {
+      "sha256": "bf99c7a8f15956c37b1ac928a90c183063d23d19d62900a88b219875cad0fd7d",
+      "bytes": 11752,
+      "kind": "personal_document"
+    },
+    "share/figure/20261218_lambda_purity_model_study/fig8_lowk_tight.pdf": {
+      "sha256": "a7e30b2c135cfb87a0d1c1bd22830b91f6cdfe1903fada08a026be0953c232ce",
+      "bytes": 90781,
+      "kind": "personal_document"
+    },
+    "share/figure/20261218_lambda_purity_model_study/fig9_lowk_moderate.pdf": {
+      "sha256": "8a2cc1c302c1991d236d2697f6a4a74a6af58f39a5fe97f0f6eaf2ff884d950c",
+      "bytes": 85582,
+      "kind": "personal_document"
+    },
+    "share/figure/20261218_lambda_purity_model_study/he5data.py": {
+      "sha256": "2ac1b0c602f3142e007c44976b3c62e23e7bdbd692f576047bcb8fac65620d59",
+      "bytes": 1462,
+      "kind": "personal_document"
+    },
+    "share/figure/20261218_lambda_purity_model_study/lambda_purity_model_study_20261218_ja.pdf": {
+      "sha256": "7256d453ab8500247eee0270be5ef42308e41479905c5b36b92a2d1399d4d795",
+      "bytes": 816747,
+      "kind": "personal_document"
+    },
+    "share/figure/20261218_lambda_purity_model_study/lowk.json": {
+      "sha256": "2cf0d95f9685c387acc953cd5fe6e7f6f15ec017c4ace7215df470536e47836e",
+      "bytes": 126003,
+      "kind": "personal_document"
+    },
+    "share/figure/20261218_lambda_purity_model_study/lowk.py": {
+      "sha256": "2fb8e5f4e8af0edb307042ee5c9dfb774b08c7c4a4123be7058dab6b6606e72f",
+      "bytes": 6349,
+      "kind": "personal_document"
+    },
+    "share/figure/20261218_lambda_purity_model_study/numbers.json": {
+      "sha256": "59c54861ef9dd7a3487d735d732e70722a5cea32791d04e9e729e6598685b39b",
+      "bytes": 48280,
+      "kind": "personal_document"
+    },
+    "share/figure/20261218_lambda_purity_model_study/numbers2.json": {
+      "sha256": "89abcbed2562e51698ce3f61d569f7d15b5d41fccdcfe9a1d435b529e0cf6ec3",
+      "bytes": 38840,
+      "kind": "personal_document"
+    },
+    "share/figure/20261218_lambda_purity_model_study/preamble.raw": {
+      "sha256": "677298a14d9ac7340fc7b5f04a89e06e337478089d1da075b6cf875316acbb5a",
+      "bytes": 2421,
+      "kind": "personal_document"
+    },
     "share/figure/femto_lambda_kf_validation_20260930/README.md": {
       "sha256": "c914f15d65e4412b84071ae7743da83aa3839b83a4ceaa1c700b2ecc799460f5",
       "bytes": 8027,
@@ -112490,7 +113410,7 @@
     "src/HistManager.cpp": {
       "sha256": "094a6abd0878db721436bb99becc1254ee5e73cdf559bbf8449e7a732dd26f8e",
       "bytes": 9547,
-      "kind": "local_override"
+      "kind": "personal_document"
     },
     "tests/auditFemtoLambdaHeliumControls.C": {
       "sha256": "bf67c67d70c85a378d8e74bdf053dd71cd8ff5afe19372f9637307f779ff6d95",
@@ -112587,6 +113507,16 @@
       "bytes": 1654,
       "kind": "private_source"
     },
+    "tests/run_femto_lambda_reduced_tree_config_test.C": {
+      "sha256": "101a103f11198fc8ac30ba37c78b8031f7991895a655fa128d3d1eaaa5adb68c",
+      "bytes": 1983,
+      "kind": "private_source"
+    },
+    "tests/run_femto_lambda_reduced_tree_test.C": {
+      "sha256": "60757c0b24bdaf5aa36475e21ee56996268fdfa61c38b06e9f49c1b7c6ac81e2",
+      "bytes": 1652,
+      "kind": "private_source"
+    },
     "tests/run_femto_nuclear_dedx_calibration_test.C": {
       "sha256": "4fd085ca65fdcffb3e479d17c8c138d4026b0d99232c5962c427edf681fe37fd",
       "bytes": 1977,
@@ -112605,6 +113535,11 @@
     "tests/run_femto_pair_rapidity_projection_test.C": {
       "sha256": "ec013972317f810a3452700c71186b62fc7faceb3d7855380dfe25a62d1b7819",
       "bytes": 885,
+      "kind": "private_source"
+    },
+    "tests/run_femto_reduced_geometry_test.C": {
+      "sha256": "bcdc38db69184beb736304d74c52d61b4f4286f7e2cb0a407213e50fe38168c0",
+      "bytes": 1891,
       "kind": "private_source"
     },
     "tests/run_he4_highrigidity_tof_test.C": {
@@ -112668,13 +113603,28 @@
       "kind": "personal_document"
     },
     "tests/test_femto_epd_event_plane.C": {
-      "sha256": "6f368a503d2410982e17f5a96f4abecc862e37b3381f8fd3d0a30ff61c874926",
-      "bytes": 11005,
+      "sha256": "3ce546d05d1fea8ebc6940732cea688c636671e8ef9687e9daa80fe33351a6ec",
+      "bytes": 12760,
       "kind": "private_source"
     },
     "tests/test_femto_lambda_helium_control.py": {
       "sha256": "5520330be64ade8c7c994592262c61962897b83c470cde5cb952ae0832edc208",
       "bytes": 3207,
+      "kind": "private_source"
+    },
+    "tests/test_femto_lambda_pair_geometry.C": {
+      "sha256": "081ab418c6c654fa66c7a4c7c7938d8615679d23276c432f2653932d7d2be008",
+      "bytes": 2437,
+      "kind": "private_source"
+    },
+    "tests/test_femto_lambda_reduced_tree.C": {
+      "sha256": "cbcf74e2e74a9863505836ece86615a7042fd66ed7159f861b586b0782ea202b",
+      "bytes": 11406,
+      "kind": "private_source"
+    },
+    "tests/test_femto_lambda_reduced_tree_config.C": {
+      "sha256": "74df352ab4c34f3464495a78da3170f17593d94dbc8bcaa300dbe3fec44875f2",
+      "bytes": 3416,
       "kind": "private_source"
     },
     "tests/test_femto_nuclear_dedx_calibration.C": {
@@ -112690,6 +113640,11 @@
     "tests/test_femto_pair_rapidity_projection.C": {
       "sha256": "0c299d289506c3ed1f0f63c7aef451528830646993f5f12ec9bbfbfa60d09580",
       "bytes": 7813,
+      "kind": "private_source"
+    },
+    "tests/test_femto_reduced_geometry.C": {
+      "sha256": "cf45f9fca42807d021451be4575039e741f5e514dab2e831c487304ceba6bb92",
+      "bytes": 18451,
       "kind": "private_source"
     },
     "tests/test_he4_fit_view_provenance.py": {
@@ -112780,7 +113735,7 @@
     "tests/test_watch_job_notify.py": {
       "sha256": "6f2882deecaee363c2253ff320121bd000db804174ae79c810848d5d808c5079",
       "bytes": 12891,
-      "kind": "local_override"
+      "kind": "personal_document"
     },
     "tools/add_missing_hists.py": {
       "sha256": "bb58e5283cca76968550f13c214781921ec2ccd311b0069f7dbcbec234bc9dee",
@@ -112795,57 +113750,57 @@
     "tools/auau3p85GeV/Draw_LambdaInvMass.C": {
       "sha256": "8e2138b441e38450c77d189da4e3b510b42858a4bb27a40f3eb847340630ae21",
       "bytes": 2430,
-      "kind": "local_override"
+      "kind": "personal_document"
     },
     "tools/auau3p85GeV/Fit_LambdaInvMass_SN_3p85.C": {
       "sha256": "87f761759069dac4e0bf2e3b68bd9b1a21941edd2cfce8bfe85aa18ec712d213",
       "bytes": 5618,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "tools/auau3p85GeV/check_Lambda_SN.C": {
       "sha256": "ef072df11ea6b9a80f3f9489299af4ac5d778ff5fe0572a575e2f094da73962f",
       "bytes": 1826,
-      "kind": "local_override"
+      "kind": "personal_document"
     },
     "tools/auau3p85GeV/draw_LambdaNuclearId_relamom_sum_CFsub.C": {
       "sha256": "d8e326348c650c2cd7eff316ca6c27ab36c9054e0f5432e0d0114cb5f0c183ce",
       "bytes": 21920,
-      "kind": "local_override"
+      "kind": "personal_document"
     },
     "tools/auau3p85GeV/draw_LambdaNuclearId_relamom_sum_CFsub_compare1s2s.C": {
       "sha256": "4a23f714595fa8410d6e7c321d4d830c188e4c31112a417aacb0bc5152d847dc",
       "bytes": 15131,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "tools/auau3p85GeV/draw_LambdaNuclearId_relamom_sum_CFsub_method3_compare1s2s.C": {
       "sha256": "109f4df093fffe87b0136cda4483e81fc85b0c9a65046a5f6db8dcc36a77f3a9",
       "bytes": 10543,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "tools/auau3p85GeV/draw_LambdaNuclearId_relamom_sum_CFsub_method4_compare1s2s.C": {
       "sha256": "af9126d36bb222f61b9b4df4d94a020463fd797ee2466bd86487db43cdaf1e63",
       "bytes": 12394,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "tools/auau3p85GeV/draw_LambdaNuclearId_relamom_sum_CFsub_method5.C": {
       "sha256": "5d55c7bcbb5ab080abe07fd9c02a906b01edbc6823e7896cbd72872749bada2e",
       "bytes": 13903,
-      "kind": "local_override"
+      "kind": "personal_document"
     },
     "tools/auau3p85GeV/draw_LambdaNuclearId_relamom_sum_CFsub_method5_compare1s2s.C": {
       "sha256": "7e3378697775c13b2f93409167d00d4fc732c5104f693832dbd1000e63cce220",
       "bytes": 11845,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "tools/auau3p85GeV/draw_LambdaNuclearId_relamom_sum_compare1s2s.C": {
       "sha256": "fe5f565431af34df69764be0cf44da3a8a87584ca722e8471a6a74ca7effae78",
       "bytes": 15674,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "tools/checkHistFemtoLambdaHeliumControl.C": {
       "sha256": "ede61459e154ff7c2b6d0c3830b04f83b9547b79e34439338bff150e7e19f7d5",
       "bytes": 7817,
-      "kind": "private_source"
+      "kind": "personal_document"
     },
     "tools/create_fit_macro.py": {
       "sha256": "a5a3a6e5a5be9b8476facc4d8988ad81c35fdfcb2ab8b4cd1386ae86f0efbc6d",
@@ -112855,7 +113810,7 @@
     "tools/draw_LambdaNuclearId_relamom_sum_CFsub_method5.C": {
       "sha256": "e1eebfe451d08c08921554936b6b913a2d7016f20b69ab0b827ec5a76038db64",
       "bytes": 13951,
-      "kind": "local_override"
+      "kind": "personal_document"
     },
     "tools/fix_missing_hists.py": {
       "sha256": "7ba725f22709dee95668d5adc9d1e5b9747f46c8bb9e2dcace10e18fca93f120",

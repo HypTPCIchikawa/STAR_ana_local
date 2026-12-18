@@ -37,8 +37,23 @@ int Original(Float_t storedPsi) {
   return bin;
 }
 void Check(Double_t angle) {
-  Need(femto_epd::XialeiBin(angle)==Original(Float_t(angle)),
+  const int canonical=femto_epd::XialeiBin(angle);
+  Need(canonical==Original(Float_t(angle)),
        "first-order bin differs from original stored-Float_t convention");
+  Need(femto_epd::MixingBin(angle,8)==canonical,"EP8 pairing differs from the canonical bin");
+  Need(femto_epd::MixingBin(angle,0)==-1&&femto_epd::MixingBin(angle,-1)==-1,
+       "nonpositive mixing-bin counts are rejected");
+  const int fine16=femto_epd::MixingBin(angle,16),fine32=femto_epd::MixingBin(angle,32);
+  if(canonical<0) {
+    Need(femto_epd::MixingBin(angle,1)==-1&&fine16==-1&&fine32==-1,
+         "all mixing classes preserve the canonical invalid-plane set");
+  } else {
+    Need(femto_epd::MixingBin(angle,1)==0,"one-bin control retains every canonical valid plane");
+    Need(fine16>=0&&fine16<16&&fine16/2==canonical,
+         "EP16 must refine the canonical EP8 classes");
+    Need(fine32>=0&&fine32<32&&fine32/4==canonical&&fine32/2==fine16,
+         "EP32 must refine EP16 and canonical EP8 classes");
+  }
 }
 void Run() {
   const double pi=TMath::Pi();
@@ -48,6 +63,12 @@ void Run() {
   }
   // Original float bin width places exactly zero in bin 3, not ideal-real bin 4.
   Need(femto_epd::XialeiBin(0.)==3,"zero preserves historical Float_t boundary arithmetic");
+  Need(femto_epd::MixingBin(0.,16)==7&&femto_epd::MixingBin(0.,32)==15,
+       "refinements preserve the historical zero-angle boundary side");
+  for(int bins=16;bins<=32;bins*=2)for(int sector=0;sector<bins;++sector) {
+    const double middle=-pi+(sector+.5)*(2*pi/bins);
+    Need(femto_epd::MixingBin(middle,bins)==sector,"all refined first-order sectors are distinct");
+  }
   const double invalid[]={-pi,pi,-2*pi,2*pi,-100.,100.,
     std::numeric_limits<double>::infinity(),-std::numeric_limits<double>::infinity(),
     std::numeric_limits<double>::quiet_NaN()};
@@ -57,6 +78,15 @@ void Run() {
   }
   for(int edge=0;edge<=8;++edge) {
     const double a=-pi+edge*(2*pi/8.);
+    const Float_t f=Float_t(a);
+    const double neighbours[]={a,std::nextafter(a,-std::numeric_limits<double>::infinity()),
+      std::nextafter(a,std::numeric_limits<double>::infinity()),double(f),
+      double(std::nextafter(f,-std::numeric_limits<float>::infinity())),
+      double(std::nextafter(f,std::numeric_limits<float>::infinity()))};
+    for(unsigned i=0;i<sizeof(neighbours)/sizeof(neighbours[0]);++i)Check(neighbours[i]);
+  }
+  for(int edge=0;edge<=32;++edge) {
+    const double a=-pi+edge*(2*pi/32.);
     const Float_t f=Float_t(a);
     const double neighbours[]={a,std::nextafter(a,-std::numeric_limits<double>::infinity()),
       std::nextafter(a,std::numeric_limits<double>::infinity()),double(f),
