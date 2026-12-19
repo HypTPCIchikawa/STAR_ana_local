@@ -11,6 +11,10 @@
 - [x] ⁵ΛHe の直接確認: Imp5 reduced tree 全23期間で M(⁴He p π⁻) を組んだ。T=Q−(m_pπ−m_Λ) 0–3 MeV で Q=−3.12 MeV のピーク: Imp5 +63±19（3.3σ）、tight +10±5、moderate +15±7（各2σ）。超過は −7〜−1 MeV に広がり、確定ではない。レポート8章・図16・表12。
 - [x] moderate の ⁵ΛHe 混入: tight と同程度（moderate\tight +4±5、信号Λあたり 1.0% 対 0.9%）。図16・表12に追加。
 - [x] ⁵ΛHe を抑えて統計を増やすカットの探索: ⁵ΛHe は DCA_p<1.0・L/dL<10 に集中し、これはΛを増やす領域と同じ。f5 を tight 程度に保つと FOM +5% 以下、moderate がほぼ最適（FOM 38.3 対 tight 34.2、imp5 42.3）。analysisnote 参照。
+- [x] main `d68b22c` と STAR_ana_local `6f9bc26f` へ push（analysisnote 参照）。この記録は次回の push で反映する。
+- [x] y_lab<−0.5 高k* レポートの tight・moderate 版（Method 5/6）。23:20 に y_lab<−0.5/>−0.5 比較と 0–20%/20–60% に改訂（analysisnote 参照）：[PDF 6ページ](/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/share/figure/20261218_lambda_he4_highk_tight_moderate/lambda_he4_highk_tight_moderate_20261218_ja.pdf)。0–60% の R[0.6,1.0) は tight 0.977±0.005、moderate 0.974±0.005（M5）。傾きは約 −0.07/(GeV/c)（6σ）。低下は 0–10% から。高k* で M5−M6 は 0.002 以下。
+- [x] ⁴He y_lab 閾値の比較（fit なし、信号窓の生CF＝Method 6 相当、期間 jk）。y<−0.375 で低k*ペア 1.4倍（tight 1243→1709）、0.1–0.3 は 1.008±0.006 で平坦のまま、高k* 傾きは −0.071→−0.117。y<−0.25 より上では 0.1–0.3 の山が出る。y<−0.5 の内側でも傾きは y とともに連続的に変わる（y<−0.75 で +0.06、[−0.625,−0.5) で −0.13）。[図](/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/fullstats_method6_20261217/purity_model_study/ythr/ythr_cf.pdf) · [数値](/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/rootfile/auau3p85_anaFemtoLambda_4He_tree_method6/fullstats_method6_20261217/purity_model_study/ythr/ythr.txt)（analysisnote 参照）
+- [x] ⁴He y_lab 閾値は −0.5 のままとする（12/19 にユーザーが決定）。
 - [ ] ⁵ΛHe の MC: Q 分解能と ⁴He 運動量の較正（中心 −4.2 MeV 対 −3.12 MeV）、効率。
 - [ ] tight の 0.05–0.10 で下半分 CF < 上半分 CF（−0.147±0.055）の原因。
 - [ ] ユーザーの判断待ち: 図17を「信号窓の上半分」または「⁵ΛHe 除去」で作り直すか。

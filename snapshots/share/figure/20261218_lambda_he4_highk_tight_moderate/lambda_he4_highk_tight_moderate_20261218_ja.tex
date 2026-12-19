@@ -1,0 +1,189 @@
+\RequirePackage{fix-cm}
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=16.4mm,headheight=13pt,headsep=5mm,footskip=9mm]{geometry}
+\usepackage{fontspec,amsmath,graphicx,xcolor,booktabs,tabularx,array,fancyhdr,tikz,hyperref}
+\usetikzlibrary{arrows.meta}
+\hypersetup{hidelinks,pdftitle={Lambda-He4 high-k CF, He4 y split, tight and moderate},
+pdfsubject={2021 Au+Au fixed target; Lambda purity fit model and smoothing study, 2026-12-18}}
+\setmainfont{DejaVu Sans}
+\newfontfamily\jp[Path=/usr/share/fonts/google-droid-sans-fonts/,AutoFakeBold=1.37]{DroidSansFallbackFull.ttf}
+\XeTeXlinebreaklocale "ja"
+\XeTeXlinebreakskip=0pt plus 0.08em
+\definecolor{ink}{HTML}{183044}
+\definecolor{muted}{HTML}{4B6074}
+\definecolor{rulecolor}{HTML}{C9D7E3}
+\definecolor{light}{HTML}{EAF1F7}
+\definecolor{mint}{HTML}{E6F0EB}
+\definecolor{blue}{HTML}{2C5786}
+\definecolor{green}{HTML}{147665}
+\definecolor{orange}{HTML}{A9531A}
+\color{ink}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\scriptsize\color{muted} STAR \quad Au+Au fixed target}
+\fancyhead[R]{\scriptsize\color{muted} 3.85 GeV \quad Λ–$^4$He \quad {\jp 解析記録}}
+\fancyfoot[L]{\footnotesize\color{muted} 2021 P24iy \quad 2026-12-18}
+\fancyfoot[R]{\footnotesize\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.36pt}
+\raggedright
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\renewcommand{\arraystretch}{1.22}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\parttitle}[1]{\par\vspace*{1.2mm}{\fontsize{19}{27}\selectfont\bfseries #1}\par\vspace{2mm}}
+\newcommand{\nextpart}[2]{\newpage\hypertarget{#1}{}\parttitle{#2}}
+\newcommand{\subtopic}[1]{\par\vspace{1.8mm}{\large\bfseries #1}\par\vspace{1.1mm}}
+\newcommand{\figcaption}[1]{\par\vspace{0.6mm}{\small\color{muted}#1\par}}
+\newcommand{\plot}[1]{\par\noindent\includegraphics[width=\linewidth]{#1}\par}
+\newcommand{\callout}[1]{\par\noindent\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{1mm}#1\vspace{1mm}}}\par}
+\newcommand{\ks}{\ensuremath{k^*}}
+\newcommand{\yl}{\ensuremath{Y_{\mathrm{Lab}}}}
+\newcommand{\ylow}{\ensuremath{Y_{\mathrm{Lab}}<-0.5}}
+\newcommand{\yhigh}{\ensuremath{Y_{\mathrm{Lab}}>-0.5}}
+\newcommand{\unitk}{\ensuremath{\mathrm{GeV}/c}}
+\newcommand{\He}{\ensuremath{{}^{4}\mathrm{He}}}
+\newcommand{\Lam}{\ensuremath{\Lambda}}
+\newcommand{\Cbar}{\ensuremath{\overline C}}
+\begin{document}
+\vspace*{4mm}{\fontsize{20}{28}\selectfont\bfseries {\jp 高}\ks {\jp の}CF{\jp ：}$^4$He $Y_{\mathrm{Lab}}<-0.5${\jp と}$>-0.5${\jp 、}tight{\jp ・}moderate{\jp 、}Method 5{\jp と}6\par}
+
+{\color{muted} 3.85 GeV Λ–$^4$He{\jp 、全統計（}23{\jp 期間）、}EP8{\jp ・混合深度}100{\jp 、規格化}0.4–0.5 \unitk {\jp 。}2026-12-18{\jp 。}11{\jp 月}22{\jp 日版（}EP{\jp 分割・}Centrality{\jp 別の高}\ks CF{\jp ）の}$^4$He $Y_{\mathrm{Lab}}${\jp 二分割部分を、今回の解析で作り直したもの。}\par}
+
+\callout{\textbf{{\jp 結論}}\quad (1) \textbf{$^4$He $y<-0.5${\jp のほうが高}\ks {\jp で}1{\jp に近い。}}0–60\%{\jp の}tight{\jp （}Method 5{\jp ）で、}0.6–1.0 \unitk {\jp の平均は}$y<-0.5${\jp で}0.977$\pm$0.005{\jp 、}$y>-0.5${\jp で}0.907$\pm$0.004{\jp 。}0.5–1.0 \unitk {\jp の傾きは}-0.074$\pm$0.012{\jp と}-0.254$\pm$0.006 /(\unitk ){\jp で、}$y>-0.5${\jp は約}3.4{\jp 倍急。ただし}$y<-0.5${\jp でも平らではない。}moderate{\jp も同じ。}(2) {\jp 高}\ks {\jp では}Method 5{\jp と}6{\jp の差は}0.005{\jp 以下で、収束のようすは純度の扱いでは変わらない。差が出るのは}0.1 \unitk {\jp 以下（}Method 5{\jp のほうが}$y<-0.5${\jp で}0.02–0.025{\jp 、}$y>-0.5${\jp で}0.03–0.06{\jp 低い）。}(3) centrality{\jp 別では、傾きは}0–20\%{\jp で大きく、}20–60\%{\jp で小さい。}$y<-0.5${\jp の}20–60\%{\jp は高}\ks {\jp で}1{\jp と合う（}0.6–1.0 \unitk {\jp で}tight 1.015$\pm$0.023{\jp ）。}$y>-0.5${\jp は}20–60\%{\jp でも}0.95{\jp まで下がる。}(4) {\jp 値は}11{\jp 月}22{\jp 日版（旧}run{\jp 群、背景差引き前。}0.6–1.0 \unitk {\jp で}$y<-0.5${\jp が}0.978{\jp 、}$y>-0.5${\jp が}0.910{\jp ）を再現した。}}
+
+\subtopic{{\jp この資料の条件}}
+
+\begin{itemize}\setlength{\itemsep}{0.2em}\item {\jp 標本：}2021 P24iy{\jp 、従来}388 run{\jp ＋初期}81 run{\jp （}23{\jp 取得期間）。}tight{\jp と}moderate{\jp の}Λ{\jp カット（}Imp5{\jp は}$^5_\Lambda$He{\jp 混入のため除外）。}\item $^4$He{\jp の実験室系ラピディティで二分割：}$y<-0.5${\jp と}$y>-0.5${\jp （}SE{\jp ・}ME{\jp 両方の}$^4$He{\jp 候補に要求）。}ME{\jp は}EP8{\jp ・同}centrality{\jp ・}PV z 1 cm{\jp 区分・深度}100{\jp 。}\item $y>-0.5${\jp の（}\ks {\jp 、}Λ{\jp 質量、}centrality{\jp ）分布は、全}$y${\jp の分布から}$y<-0.5${\jp の分布を引いて作った。差の質量射影は、}replay{\jp で直接埋めた}$y>-0.5${\jp の}\ks {\jp 分布と}SE{\jp ・}ME{\jp の全}bin{\jp ・全ファイルで一致した（差}0{\jp ）。}\item CF{\jp は信号質量窓（}1.107–1.125 GeV/$c^2${\jp ）の}Λ{\jp で作り、}0.4–0.5 \unitk {\jp で}1{\jp に規格化。}\ks bin{\jp は}0.02 \unitk {\jp 。}\item {\jp 純度：}Λ{\jp 不変質量を}Poisson{\jp 尤度で}fit{\jp （信号は}2{\jp 重}Gauss{\jp 、背景は閾値因子}×pol2{\jp 。形は同じ}$y${\jp 区分の}ME{\jp から固定）。純度}bin{\jp は}0.05 \unitk {\jp で、前後}1 bin{\jp の窓で}fit{\jp する（}12{\jp 月}18{\jp 日の改良版）。}\item Method 5{\jp ：}SE{\jp と}ME{\jp の純度を別々に掛ける。背景（偽}Λ{\jp ）ペアの相関も除かれる。}Method 6{\jp ：}ME{\jp の純度を}SE{\jp と}ME{\jp の両方に掛ける（純度は純度}bin{\jp 内で打ち消し、信号窓の生}CF{\jp とほぼ同じ）。}\item {\jp 誤差：点の誤差は統計誤差。窓平均・傾きの誤差は}1{\jp 期間除外の期間ジャックナイフ（}23{\jp 組）。窓平均は窓内の}bin{\jp の逆分散重み平均、傾きは}0.5–1.0 \unitk {\jp の重み付き直線}fit{\jp 。}\end{itemize}
+
+\nextpart{y}{1. $y<-0.5${\jp と}$y>-0.5${\jp （}0–60\%{\jp ）}}
+
+\plot{figy1_cf_full.pdf}
+
+\figcaption{{\jp 図}1{\jp 　}0–60\%{\jp の}CF{\jp 。左が}tight{\jp 、右が}moderate{\jp 。青が}$^4$He $y<-0.5${\jp 、橙が}$y>-0.5${\jp 。塗りつぶしが}Method 5{\jp 、白抜きが}Method 6{\jp 。網掛けが規格化窓。}}
+
+\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llccccc}\toprule  &  & 0.5–0.6 & 0.6–1.0 & 0.6–0.8 & 0.8–1.0 & {\jp 傾き} 0.5–1.0 \\ \midrule
+
+tight & $y<-0.5$ M5 & 0.998$\pm$0.006 & 0.977$\pm$0.005 & 0.983$\pm$0.005 & 0.971$\pm$0.005 & -0.074$\pm$0.012 \\
+
+ & $y<-0.5$ M6 & 0.997$\pm$0.006 & 0.977$\pm$0.005 & 0.983$\pm$0.005 & 0.972$\pm$0.005 & -0.071$\pm$0.012 \\
+
+ & $y>-0.5$ M5 & 0.978$\pm$0.004 & 0.907$\pm$0.004 & 0.935$\pm$0.004 & 0.885$\pm$0.004 & -0.254$\pm$0.006 \\
+
+ & $y>-0.5$ M6 & 0.979$\pm$0.004 & 0.910$\pm$0.004 & 0.937$\pm$0.004 & 0.889$\pm$0.004 & -0.247$\pm$0.006 \\
+
+moderate & $y<-0.5$ M5 & 0.992$\pm$0.006 & 0.974$\pm$0.005 & 0.980$\pm$0.005 & 0.969$\pm$0.005 & -0.067$\pm$0.011 \\
+
+ & $y<-0.5$ M6 & 0.992$\pm$0.006 & 0.976$\pm$0.005 & 0.982$\pm$0.004 & 0.971$\pm$0.005 & -0.059$\pm$0.010 \\
+
+ & $y>-0.5$ M5 & 0.976$\pm$0.003 & 0.908$\pm$0.003 & 0.934$\pm$0.004 & 0.887$\pm$0.003 & -0.242$\pm$0.006 \\
+
+ & $y>-0.5$ M6 & 0.977$\pm$0.003 & 0.913$\pm$0.003 & 0.938$\pm$0.003 & 0.893$\pm$0.003 & -0.230$\pm$0.005 \\
+
+\bottomrule\end{tabular*}\normalsize
+
+\figcaption{{\jp 表}1{\jp 　高}\ks {\jp の窓平均}CF{\jp （窓は}\unitk {\jp ）と傾き（}/\unitk {\jp ）。}0–60\%{\jp 。誤差は期間ジャックナイフ。}}
+
+$y>-0.5${\jp の}CF{\jp は、規格化窓のすぐ上から直線的に下がり、}0.8–1.0 \unitk {\jp で約}0.885{\jp になる。逆に}0.1–0.3 \unitk {\jp では}1{\jp を超える（}tight{\jp で}1.03–1.13{\jp ）。これは規格化窓をはさんだ大きな傾きで、低}\ks {\jp の値は規格化窓の位置に強く依存する。}$y<-0.5${\jp でも}0.5 \unitk {\jp より上で下がるが、傾きは約}1/3.4{\jp で、}0.1–0.3 \unitk {\jp はほぼ}1{\jp 。}
+
+{\jp したがって、}$y<-0.5${\jp を選ぶと高}\ks {\jp の基線は大きく改善するが、完全には平らにならない。残る傾き（約}$-$0.07 /\unitk {\jp ）は、}0.4–0.5 \unitk {\jp で規格化した低}\ks {\jp の}CF{\jp を約}2\%{\jp 低く見せる可能性がある（傾きを}0.1 \unitk {\jp まで延ばした基線は約}1.02{\jp ）。}
+
+\nextpart{m56}{2. Method 5{\jp と}Method 6{\jp の違い}}
+
+\plot{figy3_m5_minus_m6.pdf}
+
+\figcaption{{\jp 図}2{\jp 　}CF(Method 5) $-$ CF(Method 6){\jp （}0–60\%{\jp ）。青が}$y<-0.5${\jp 、橙が}$y>-0.5${\jp 。}}
+
+0.3 \unitk {\jp より上では、}Method 5{\jp と}6{\jp の差は}$\pm$0.005{\jp 以内で、}0.5–1.0 \unitk {\jp の平均の差は}$y<-0.5${\jp の}tight{\jp で}-0.0005{\jp 、}$y>-0.5${\jp の}tight{\jp で}-0.0029{\jp 。高}\ks {\jp の形と傾きは純度の扱いでは変わらない。}
+
+0.1 \unitk {\jp 以下では}Method 5{\jp のほうが低い。}SE{\jp の純度が}ME{\jp より低い（背景（偽}Λ{\jp ）ペアが}$^4$He{\jp と正に相関する）ためで、}$y>-0.5${\jp （特に}moderate{\jp ）で差が大きい。}0.1–0.2 \unitk {\jp では}$y>-0.5${\jp で}Method 5{\jp がわずかに高い。}
+
+\plot{figy2_cf_low.pdf}
+
+\figcaption{{\jp 図}3{\jp 　図}1{\jp の}0–0.3 \unitk {\jp 部分。}}
+
+\footnotesize\setlength{\tabcolsep}{2.5pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc}\toprule \ks [\unitk ] & $y<-0.5$ M5 & M6 & M5$-$M6 & $y>-0.5$ M5 & M6 & M5$-$M6 \\ \midrule
+
+0.00–0.02 & 1.013$\pm$0.307 & 1.031$\pm$0.312 & -0.018 & 0.655$\pm$0.294 & 0.682$\pm$0.305 & -0.026 \\
+
+0.02–0.04 & 0.845$\pm$0.107 & 0.860$\pm$0.109 & -0.015 & 0.771$\pm$0.120 & 0.802$\pm$0.124 & -0.031 \\
+
+0.04–0.06 & 0.818$\pm$0.064 & 0.827$\pm$0.065 & -0.009 & 0.978$\pm$0.082 & 0.994$\pm$0.083 & -0.016 \\
+
+0.06–0.08 & 1.019$\pm$0.052 & 1.026$\pm$0.052 & -0.008 & 1.079$\pm$0.062 & 1.083$\pm$0.062 & -0.004 \\
+
+0.08–0.10 & 0.963$\pm$0.040 & 0.970$\pm$0.040 & -0.007 & 1.018$\pm$0.047 & 1.022$\pm$0.046 & -0.004 \\
+
+0.10–0.12 & 1.002$\pm$0.033 & 1.003$\pm$0.033 & -0.001 & 1.102$\pm$0.039 & 1.099$\pm$0.039 & +0.004 \\
+
+0.12–0.14 & 1.028$\pm$0.029 & 1.028$\pm$0.029 & -0.001 & 1.126$\pm$0.034 & 1.122$\pm$0.033 & +0.004 \\
+
+0.14–0.16 & 1.032$\pm$0.025 & 1.033$\pm$0.025 & -0.001 & 1.073$\pm$0.028 & 1.070$\pm$0.027 & +0.003 \\
+
+0–0.10{\jp 平均} & 0.945$\pm$0.051 & 0.954$\pm$0.032 &  & 1.006$\pm$0.038 & 1.016$\pm$0.035 &  \\
+
+\bottomrule\end{tabular*}\normalsize
+
+\figcaption{{\jp 表}2{\jp 　}tight{\jp の低}\ks {\jp の}CF{\jp （}0–60\%{\jp ）。}bin{\jp の誤差は統計誤差、}0–0.10{\jp 平均の誤差は期間ジャックナイフ。}Method 5{\jp と}6{\jp は同じペアから作るので強く相関し、差の誤差は各誤差より小さい。}}
+
+\footnotesize\setlength{\tabcolsep}{2.5pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc}\toprule \ks [\unitk ] & $y<-0.5$ M5 & M6 & M5$-$M6 & $y>-0.5$ M5 & M6 & M5$-$M6 \\ \midrule
+
+0.00–0.02 & 0.921$\pm$0.247 & 0.946$\pm$0.253 & -0.025 & 0.686$\pm$0.230 & 0.728$\pm$0.243 & -0.042 \\
+
+0.02–0.04 & 0.897$\pm$0.094 & 0.921$\pm$0.096 & -0.024 & 0.978$\pm$0.106 & 1.039$\pm$0.110 & -0.060 \\
+
+0.04–0.06 & 0.839$\pm$0.056 & 0.853$\pm$0.056 & -0.014 & 0.987$\pm$0.065 & 1.019$\pm$0.065 & -0.032 \\
+
+0.06–0.08 & 1.029$\pm$0.045 & 1.039$\pm$0.045 & -0.010 & 1.110$\pm$0.050 & 1.125$\pm$0.049 & -0.016 \\
+
+0.08–0.10 & 0.995$\pm$0.035 & 1.004$\pm$0.034 & -0.010 & 1.104$\pm$0.040 & 1.119$\pm$0.038 & -0.015 \\
+
+0.10–0.12 & 0.997$\pm$0.029 & 0.997$\pm$0.028 & +0.000 & 1.099$\pm$0.032 & 1.094$\pm$0.031 & +0.005 \\
+
+0.12–0.14 & 1.043$\pm$0.025 & 1.043$\pm$0.025 & +0.000 & 1.083$\pm$0.027 & 1.078$\pm$0.026 & +0.005 \\
+
+0.14–0.16 & 1.032$\pm$0.022 & 1.032$\pm$0.022 & -0.000 & 1.090$\pm$0.023 & 1.085$\pm$0.022 & +0.005 \\
+
+0–0.10{\jp 平均} & 0.969$\pm$0.029 & 0.981$\pm$0.030 &  & 1.072$\pm$0.026 & 1.095$\pm$0.025 &  \\
+
+\bottomrule\end{tabular*}\normalsize
+
+\figcaption{{\jp 表}3{\jp 　表}2{\jp と同じ、}moderate{\jp 。}}
+
+\nextpart{cent}{3. Centrality{\jp 別（}0–20\%{\jp と}20–60\%{\jp ）}}
+
+\plot{figy4_cf_centrality.pdf}
+
+\figcaption{{\jp 図}4{\jp 　}centrality{\jp 別の}CF{\jp 。上段}tight{\jp 、下段}moderate{\jp 。左が}0–20\%{\jp 、右が}20–60\%{\jp 。青が}$y<-0.5${\jp 、橙が}$y>-0.5${\jp 。塗りつぶしが}Method 5{\jp 、白抜きが}Method 6{\jp 。}}
+
+\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllcccc}\toprule  &  &  & 0.5–0.6 & 0.6–1.0 & 0.8–1.0 & {\jp 傾き} 0.5–1.0 \\ \midrule
+
+tight & $y<-0.5$ & 0–20\% & 0.996$\pm$0.006 & 0.975$\pm$0.005 & 0.969$\pm$0.005 & -0.076$\pm$0.013 \\
+
+ &  & 20–60\% & 1.033$\pm$0.025 & 1.015$\pm$0.023 & 1.014$\pm$0.026 & -0.032$\pm$0.045 \\
+
+ & $y>-0.5$ & 0–20\% & 0.976$\pm$0.004 & 0.899$\pm$0.004 & 0.875$\pm$0.004 & -0.275$\pm$0.007 \\
+
+ &  & 20–60\% & 0.983$\pm$0.010 & 0.949$\pm$0.009 & 0.934$\pm$0.010 & -0.139$\pm$0.015 \\
+
+moderate & $y<-0.5$ & 0–20\% & 0.991$\pm$0.006 & 0.973$\pm$0.005 & 0.967$\pm$0.005 & -0.067$\pm$0.011 \\
+
+ &  & 20–60\% & 1.015$\pm$0.019 & 1.006$\pm$0.021 & 1.001$\pm$0.024 & -0.039$\pm$0.047 \\
+
+ & $y>-0.5$ & 0–20\% & 0.975$\pm$0.003 & 0.900$\pm$0.003 & 0.877$\pm$0.003 & -0.265$\pm$0.006 \\
+
+ &  & 20–60\% & 0.979$\pm$0.008 & 0.946$\pm$0.008 & 0.934$\pm$0.009 & -0.122$\pm$0.012 \\
+
+\bottomrule\end{tabular*}\normalsize
+
+\figcaption{{\jp 表}4{\jp 　}centrality{\jp 別の高}\ks {\jp の窓平均}CF{\jp と傾き（}Method 5{\jp 。}Method 6{\jp との差は高}\ks {\jp で}0.005{\jp 以下）。誤差は期間ジャックナイフ。}}
+
+0–20\%{\jp はペアが多く、}0–60\%{\jp とほぼ同じ形になる。}$y<-0.5${\jp の}0–20\%{\jp は}0.6–1.0 \unitk {\jp で}0.975$\pm$0.005{\jp （}tight{\jp ）、傾き}-0.076$\pm$0.013{\jp 。}20–60\%{\jp では、}$y<-0.5${\jp は}1.015$\pm$0.023{\jp で}1{\jp と合い、傾きも}-0.032$\pm$0.045{\jp と}0{\jp と合う。ただし誤差は}0–20\%{\jp の約}4–5{\jp 倍あり、}0–20\%{\jp と同じ傾きも否定できない。}$y>-0.5${\jp は}20–60\%{\jp でも}0.949$\pm$0.009{\jp で、傾き}-0.139$\pm$0.015{\jp は}0{\jp から}9$\sigma${\jp 離れる（}0–20\%{\jp の約半分）。}
+
+\nextpart{summary}{4. {\jp まとめ}}
+
+\begin{itemize}\setlength{\itemsep}{0.2em}\item $^4$He $y<-0.5${\jp を選ぶと、高}\ks {\jp の傾きは}$y>-0.5${\jp の約}1/3.4{\jp になり、}0.6–1.0 \unitk {\jp の平均は}0.91{\jp から}0.977{\jp に近づく。}tight{\jp ・}moderate{\jp で同じ。}\item {\jp それでも}$y<-0.5${\jp ・}0–20\%{\jp には約}$-$0.07 /\unitk {\jp の傾きが残る。}20–60\%{\jp は誤差の範囲で平ら。}\item {\jp 高}\ks {\jp では}Method 5{\jp と}6{\jp の差は}0.005{\jp 以下。純度の扱いが効くのは}0.1 \unitk {\jp 以下で、}Method 5{\jp のほうが}0.02–0.06{\jp 低い。}\item {\jp 高}\ks {\jp の傾きは、}ME{\jp （混合）で再現されない長距離の相関（集団運動、運動量保存など）による可能性がある。}$y>-0.5${\jp で大きく、中心衝突で大きいことはこれと矛盾しない。}\item {\jp 低}\ks {\jp の結論には、この基線の扱い（規格化窓の選択、または直線などの基線を掛ける）が系統誤差として入る。}$y<-0.5${\jp ・}0–20\%{\jp では、}0.1 \unitk {\jp 付近で約}2\%{\jp 。}\end{itemize}
+
+{\jp 元の数値は}\texttt{numbers\_y.json}{\jp と}\texttt{data/cfy\_*}{\jp 。}$y>-0.5${\jp の入力は}\texttt{purity\_model\_study/macros/MakeHighYMethod6Input.C}{\jp 、}fit{\jp は}\texttt{purity\_model\_study/fits\_y/}{\jp （}\texttt{highy/run\_fits.sh}{\jp ）。集計は}\texttt{collect\_y.py}{\jp 、作図は}\texttt{draw\_y.gp}{\jp 。}
+\end{document}
+

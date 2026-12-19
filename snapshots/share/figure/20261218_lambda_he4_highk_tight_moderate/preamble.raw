@@ -1,0 +1,51 @@
+\RequirePackage{fix-cm}
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=16.4mm,headheight=13pt,headsep=5mm,footskip=9mm]{geometry}
+\usepackage{fontspec,amsmath,graphicx,xcolor,booktabs,tabularx,array,fancyhdr,tikz,hyperref}
+\usetikzlibrary{arrows.meta}
+\hypersetup{hidelinks,pdftitle={Lambda-He4 CF at 3.85 GeV: analysis summary},
+pdfsubject={2021 Au+Au fixed target; Lambda purity fit model and smoothing study, 2026-12-18}}
+\setmainfont{DejaVu Sans}
+\newfontfamily\jp[Path=/usr/share/fonts/google-droid-sans-fonts/,AutoFakeBold=1.37]{DroidSansFallbackFull.ttf}
+\XeTeXlinebreaklocale "ja"
+\XeTeXlinebreakskip=0pt plus 0.08em
+\definecolor{ink}{HTML}{183044}
+\definecolor{muted}{HTML}{4B6074}
+\definecolor{rulecolor}{HTML}{C9D7E3}
+\definecolor{light}{HTML}{EAF1F7}
+\definecolor{mint}{HTML}{E6F0EB}
+\definecolor{blue}{HTML}{2C5786}
+\definecolor{green}{HTML}{147665}
+\definecolor{orange}{HTML}{A9531A}
+\color{ink}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\scriptsize\color{muted} STAR \quad Au+Au fixed target}
+\fancyhead[R]{\scriptsize\color{muted} 3.85 GeV \quad Λ–$^4$He \quad 解析記録}
+\fancyfoot[L]{\footnotesize\color{muted} 2021 P24iy \quad 2026-12-18}
+\fancyfoot[R]{\footnotesize\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.36pt}
+\raggedright
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\renewcommand{\arraystretch}{1.22}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\parttitle}[1]{\par\vspace*{1.2mm}{\fontsize{19}{27}\selectfont\bfseries #1}\par\vspace{2mm}}
+\newcommand{\nextpart}[2]{\newpage\hypertarget{#1}{}\parttitle{#2}}
+\newcommand{\subtopic}[1]{\par\vspace{1.8mm}{\large\bfseries #1}\par\vspace{1.1mm}}
+\newcommand{\figcaption}[1]{\par\vspace{0.6mm}{\small\color{muted}#1\par}}
+\newcommand{\plot}[1]{\par\noindent\includegraphics[width=\linewidth]{#1}\par}
+\newcommand{\callout}[1]{\par\noindent\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{1mm}#1\vspace{1mm}}}\par}
+\newcommand{\ks}{\ensuremath{k^*}}
+\newcommand{\yl}{\ensuremath{Y_{\mathrm{Lab}}}}
+\newcommand{\ylow}{\ensuremath{Y_{\mathrm{Lab}}<-0.5}}
+\newcommand{\yhigh}{\ensuremath{Y_{\mathrm{Lab}}>-0.5}}
+\newcommand{\unitk}{\ensuremath{\mathrm{GeV}/c}}
+\newcommand{\He}{\ensuremath{{}^{4}\mathrm{He}}}
+\newcommand{\Lam}{\ensuremath{\Lambda}}
+\newcommand{\Cbar}{\ensuremath{\overline C}}
+\begin{document}
+@@CONTENT@@
+\end{document}
+

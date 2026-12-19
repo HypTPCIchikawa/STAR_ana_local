@@ -1,0 +1,221 @@
+\RequirePackage{fix-cm}
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=16.4mm,headheight=13pt,headsep=5mm,footskip=9mm]{geometry}
+\usepackage{fontspec,amsmath,graphicx,xcolor,booktabs,tabularx,array,fancyhdr,tikz,hyperref}
+\usetikzlibrary{arrows.meta,positioning}
+\hypersetup{hidelinks,pdftitle={Lambda-He4 CF at 3.85 GeV: analysis overview},
+pdfsubject={2021 Au+Au fixed target; how the correlation function is derived, 2026-12-19}}
+\setmainfont{DejaVu Sans}
+\newfontfamily\jp[Path=/usr/share/fonts/google-droid-sans-fonts/,AutoFakeBold=1.37]{DroidSansFallbackFull.ttf}
+\XeTeXlinebreaklocale "ja"
+\XeTeXlinebreakskip=0pt plus 0.08em
+\definecolor{ink}{HTML}{183044}
+\definecolor{muted}{HTML}{4B6074}
+\definecolor{rulecolor}{HTML}{C9D7E3}
+\definecolor{light}{HTML}{EAF1F7}
+\definecolor{mint}{HTML}{E6F0EB}
+\definecolor{blue}{HTML}{2C5786}
+\definecolor{green}{HTML}{147665}
+\definecolor{orange}{HTML}{A9531A}
+\color{ink}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\scriptsize\color{muted} STAR \quad Au+Au fixed target}
+\fancyhead[R]{\scriptsize\color{muted} 3.85 GeV \quad Λ–$^4$He \quad {\jp 解析記録}}
+\fancyfoot[L]{\footnotesize\color{muted} 2021 P24iy \quad 2026-12-19}
+\fancyfoot[R]{\footnotesize\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.36pt}
+\raggedright
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\renewcommand{\arraystretch}{1.22}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\parttitle}[1]{\par\vspace*{1.2mm}{\fontsize{19}{27}\selectfont\bfseries #1}\par\vspace{2mm}}
+\newcommand{\nextpart}[2]{\newpage\hypertarget{#1}{}\parttitle{#2}}
+\newcommand{\subtopic}[1]{\par\vspace{1.8mm}{\large\bfseries #1}\par\vspace{1.1mm}}
+\newcommand{\figcaption}[1]{\par\vspace{0.6mm}{\small\color{muted}#1\par}}
+\newcommand{\plot}[1]{\par\noindent\includegraphics[width=\linewidth]{#1}\par}
+\newcommand{\callout}[1]{\par\noindent\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{1mm}#1\vspace{1mm}}}\par}
+\newcommand{\ks}{\ensuremath{k^*}}
+\newcommand{\yl}{\ensuremath{Y_{\mathrm{Lab}}}}
+\newcommand{\ylow}{\ensuremath{Y_{\mathrm{Lab}}<-0.5}}
+\newcommand{\yhigh}{\ensuremath{Y_{\mathrm{Lab}}>-0.5}}
+\newcommand{\unitk}{\ensuremath{\mathrm{GeV}/c}}
+\newcommand{\He}{\ensuremath{{}^{4}\mathrm{He}}}
+\newcommand{\Lam}{\ensuremath{\Lambda}}
+\newcommand{\Cbar}{\ensuremath{\overline C}}
+\begin{document}
+\vspace*{4mm}{\fontsize{20}{28}\selectfont\bfseries 3.85 GeV Au+Au {\jp 固定標的衝突の} Λ–$^4$He {\jp 相関関数：解析の流れ}\par}
+
+{\color{muted} STAR 2021 {\jp 固定標的データ（}P24iy{\jp ）。データから最終的な相関関数（}CF{\jp ）までに、何をどの順で行っているかをまとめた資料。数値は全統計（}23{\jp 取得期間）。}2026-12-19{\jp 。}\par}
+
+\callout{\textbf{{\jp 要点}}\quad (1) Λ {\jp と} $^4$He {\jp の対を、同じ衝突から作ったもの（}SE{\jp ）と別々の衝突から作ったもの（}ME{\jp ）で比べ、相対運動量} \ks {\jp の分布の比を} CF {\jp とする。低}\ks {\jp の} CF {\jp の形に} Λ–$^4$He {\jp の相互作用が現れる。}(2) Λ {\jp は崩壊} $\Lambda\to p\pi^-$ {\jp の再構成で選ぶため偽} Λ{\jp （背景）が混ざる。}Λ {\jp 不変質量の} fit {\jp から信号の割合（純度）を求めて補正する（}Method 5{\jp ）。補正しない参考の作り方が} Method 6{\jp 。}(3) {\jp 選択は、}Λ {\jp カット} tight {\jp と} moderate{\jp 、}$^4$He {\jp の実験室系ラピディティ} \ylow {\jp 、}centrality 0–60\%{\jp 。}\ylow {\jp は高}\ks {\jp で} CF {\jp が} 1 {\jp に近づくように選んだ。}(4) {\jp 現時点の} CF{\jp （}0–60\%{\jp 、}Method 5{\jp ）：}0–0.10 \unitk {\jp の平均は} tight 0.945$\pm$0.051{\jp 、}moderate 0.969$\pm$0.029{\jp 。}0.6–1.0 \unitk {\jp では} tight 0.977$\pm$0.005 {\jp で、}1 {\jp からわずかに下がる傾き（}-0.074$\pm$0.012 /\unitk {\jp ）が残る。系統誤差の評価はまだ終わっていない。}}
+
+\subtopic{{\jp 用語}}
+
+\begin{itemize}\setlength{\itemsep}{0.15em}\item \textbf{\ks}{\jp ：対の重心系での片方の粒子の運動量の大きさ（相対運動量の半分）。小さいほど} 2 {\jp 粒子が近い運動量で飛んでいる。}\item \textbf{CF} $C(\ks)${\jp ：}$C(\ks)=\mathcal{N}\,A(\ks)/B(\ks)${\jp 。}$A$ {\jp は} SE {\jp の、}$B$ {\jp は} ME {\jp の} \ks {\jp 分布。相関がなければ} 1{\jp 。}$\mathcal{N}$ {\jp は} 0.4–0.5 \unitk {\jp で} $C=1$ {\jp にする規格化定数。}\item \textbf{SE / ME}{\jp ：}same event{\jp （同じ衝突の} Λ {\jp と} $^4$He{\jp ）と} mixed event{\jp （似た条件の別の衝突から取った} Λ {\jp と} $^4$He{\jp ）。}ME {\jp は「相関のない場合」の基準。}\item \textbf{{\jp 純度}} $P(\ks)${\jp ：}Λ {\jp 質量の信号窓に入った候補のうち、本物の} Λ {\jp の割合。}\item \textbf{{\jp 期間ジャックナイフ}}{\jp ：データを} 23 {\jp の取得期間に分け、}1 {\jp 期間ずつ抜いて同じ解析を} 23 {\jp 回繰り返し、そのばらつきから誤差を出す方法。}\end{itemize}
+
+\nextpart{flow}{1. {\jp 全体の流れ}}
+
+\begin{center}\begin{tikzpicture}[>=Stealth, node distance=4.2mm,box/.style={draw=rulecolor, fill=light, rounded corners=2pt, align=left, text width=0.80\linewidth, inner sep=2.2mm, font=\small},arr/.style={->, draw=muted, line width=0.6pt}]\node[box] (a) {\textbf{1. {\jp データ}}{\jp 　}2021 Au+Au $\sqrt{s_{NN}}$=3 GeV {\jp 固定標的（ビーム} 3.85 GeV/{\jp 核子）、}picoDst{\jp （}P24iy{\jp 、}SL24y{\jp ）。従来} 388 run{\jp ＋初期} 81 run{\jp 、}23 {\jp 取得期間。}};\node[box, below=of a] (b) {\textbf{2. {\jp 事象選択}}{\jp 　トリガー、標的位置の} PV{\jp 、}pileup{\jp ・不良} run {\jp の除去、}centrality{\jp （}FXT {\jp 多重度、}9 {\jp 区分）、}EPD {\jp による} 1 {\jp 次の反応平面} $\Psi_1${\jp 。}};\node[box, below=of b] (c) {\textbf{3. {\jp 粒子選択}}{\jp 　}$^4$He{\jp ：}TPC {\jp の} $dE/dx${\jp （＋高運動量は} TOF {\jp の質量）。}Λ{\jp ：}KFParticle {\jp で} $p\pi^-$ {\jp の崩壊点を再構成し、トポロジーのカット（}tight / moderate{\jp ）。}};\node[box, below=of c] (d) {\textbf{4. {\jp 縮約ツリー（}write{\jp ）}}{\jp 　期間ごとに、選んだ事象の} Λ {\jp 候補と} $^4$He {\jp を小さな} ROOT {\jp ツリーに保存。}};\node[box, below=of d] (e) {\textbf{5. {\jp 対の作成（}replay{\jp ）}}{\jp 　ツリーを読み直し、}SE {\jp 対と} ME {\jp 対（同じ期間・}centrality{\jp ・}PV z{\jp ・}$\Psi_1$ {\jp 区分、深さ} 100{\jp ）を作る。}\ks{\jp ・}Λ {\jp 質量・}centrality{\jp ・}$^4$He \yl {\jp のヒストグラムに詰める。}};\node[box, below=of e] (f) {\textbf{6. {\jp 純度}}{\jp 　}\ks {\jp の区分（}0.05 \unitk{\jp ）ごとに} Λ {\jp 質量分布を} fit {\jp し、信号窓の純度を} SE{\jp ・}ME {\jp 別に求める。}};\node[box, below=of f] (g) {\textbf{7. CF}{\jp 　信号窓の} SE{\jp ・}ME {\jp の} \ks {\jp 分布に純度を掛けて比をとり、}0.4–0.5 \unitk {\jp で規格化（}Method 5{\jp ）。誤差は統計誤差と期間ジャックナイフ。}};\foreach \i/\j in {a/b,b/c,c/d,d/e,e/f,f/g} \draw[arr] (\i) -- (\j);\end{tikzpicture}\end{center}
+
+\figcaption{{\jp 図}1{\jp 　解析の流れ。}1–4 {\jp は} STAR {\jp の計算機で期間ごとにバッチ処理し、}5 {\jp も期間ごとに走らせて足し合わせる。}6–7 {\jp は足し合わせたヒストグラムに対して行う。}}
+
+{\jp 各段の設定はすべて} YAML {\jp ファイルにあり、}1 {\jp つの} mainconf{\jp （}\texttt{config/mainconf/main\_auau3p85\_anaFemtoLambda\_4He\_tree\_method6\_\{tight,moderate\}\_\{write,replay\}.yaml}{\jp ）から参照される。同じ設定から同じ結果を再現できるようにしている。}
+
+\nextpart{event}{2. {\jp データと事象選択}}
+
+\small\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l>{\raggedright\arraybackslash}p{0.72\linewidth}}\toprule {\jp 項目} & {\jp 内容} \\ \midrule
+
+{\jp データ} & 2021 {\jp 年} Au+Au {\jp 固定標的、トリガー集合} production\_3p85GeV\_fixedTarget\_2021{\jp 、}picoDst{\jp （}P24iy{\jp 、}SL24y{\jp ）} \\
+
+run & {\jp 従来の} 388 run {\jp と初期の} 81 run{\jp 。取得時期で} 23 {\jp 期間に分ける（}ME {\jp と誤差評価に使う）} \\
+
+{\jp トリガー} & 820010{\jp 、}820020{\jp 、}820030 \\
+
+{\jp 衝突点（}PV{\jp ）} & $198<V_z<202$ cm{\jp （金標的の位置）、横方向は} (−0.42, −2.25) cm {\jp から} 2 cm {\jp 以内} \\
+
+pileup{\jp ・不良} run & {\jp 多重度に対する上下限の曲線で} pileup {\jp を除く。不良} run {\jp リストの} run {\jp を除く} \\
+
+centrality & FXT {\jp 多重度で} 9 {\jp 区分（}0–5, 5–10, 10–20, …, 70–80\%{\jp ）。この資料は} 0–60\% \\
+
+{\jp 反応平面} & EPD {\jp の} 1 {\jp 次の事象平面} $\Psi_1${\jp （再中心化と} shift {\jp 補正済み）。求まらない事象は除く。}ME {\jp の区分に使う} \\
+
+\bottomrule\end{tabular*}\normalsize
+
+\figcaption{{\jp 表}1{\jp 　事象選択。}}
+
+3.85 GeV/{\jp 核子のビームを静止した金標的に当てるので、重心系は実験室系に対してラピディティ} $y_{\mathrm{cm}}\approx-1.05$ {\jp だけずれている（}STAR {\jp の座標で）。}\yl $\approx-1$ {\jp が重心系の中央、}\yl $\to0$ {\jp が標的側に近い。}
+
+\vspace{4mm}\hypertarget{pid}{}\parttitle{3. {\jp 粒子の選択}}
+
+\subtopic{$^4$He}
+
+\begin{itemize}\setlength{\itemsep}{0.15em}\item TPC {\jp の} $dE/dx$ {\jp を} $^4$He {\jp の期待値と比べ、}$|n\sigma_{^4\mathrm{He}}|<2${\jp （この解析用に較正した} $dE/dx${\jp ）。}$dE/dx$ {\jp に使うヒット数} $\ge15${\jp 、}$p_T>0.1$ \unitk {\jp 。}\item {\jp 剛性} $p/q>0.61$ \unitk {\jp 。}$p/q>2$ \unitk {\jp では} $dE/dx$ {\jp の分離が悪くなるので、}TOF {\jp の} $m^2/q^2$ {\jp が} 3.27–3.69 (GeV/$c^2$)$^2$ {\jp にあることも要求する。}\item d{\jp 、}t{\jp 、}$^3$He {\jp と比べて} $^4$He {\jp がもっとも近い場合だけ採用する。}\end{itemize}
+
+\subtopic{Λ}
+
+Λ {\jp は} $\Lambda\to p\pi^-${\jp （分岐比} 64\%{\jp ）で再構成する。}KFParticle {\jp で陽子と} $\pi^-$ {\jp の飛跡から崩壊点を} fit {\jp し、崩壊点が衝突点から離れていること（崩壊長）、}Λ {\jp の運動量が衝突点を向いていることなどを要求する。娘粒子は} TPC {\jp の} $dE/dx$ {\jp で} $|n\sigma|<3${\jp 。}
+
+\small\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccc}\toprule {\jp カット} & tight & moderate & {\jp （参考）}Imp5 \\ \midrule
+
+{\jp 陽子の} DCA{\jp （衝突点からの最近接距離）} & $\ge$1.0 cm & $\ge$1.0 cm & $\ge$0.7 cm \\
+
+$\pi^-$ {\jp の} DCA & $\ge$2.5 cm & $\ge$2.0 cm & $\ge$1.0 cm \\
+
+{\jp 崩壊長の有意度} $L/\Delta L$ & $\ge$10 & $\ge$7 & {\jp なし} \\
+
+{\jp 娘の} TPC fit {\jp ヒット数} & $\ge$25 & $\ge$20 & $\ge$15 \\
+
+{\jp 共通} & \multicolumn{3}{l}{{\jp 娘間距離} $<$0.5 cm{\jp 、}Λ {\jp の衝突点への} DCA $<$0.5 cm{\jp 、}$\cos\theta_{\mathrm{pointing}}>0.998$} \\
+
+\bottomrule\end{tabular*}\normalsize
+
+\figcaption{{\jp 表}2{\jp 　}Λ {\jp のカット。}tight $\subset$ moderate $\subset$ Imp5{\jp （}tight {\jp の} Λ {\jp はすべて} moderate {\jp にも入る）。}}
+
+Imp5 {\jp は統計がもっとも多いが、使っていない。}Imp5 {\jp にだけ入る} Λ{\jp （}DCA {\jp の小さい陽子、短い崩壊長）には、ハイパー核} $^5_\Lambda$He $\to{}^4$He$\,p\,\pi^-$ {\jp の崩壊が混ざっている兆候がある。}$^4$He$\,p\,\pi^-$ {\jp の} 3 {\jp 体の不変質量で、}$^5_\Lambda$He {\jp の位置付近に約} 3$\sigma$ {\jp の超過が見えた。この} $p\pi^-$ {\jp は} Λ {\jp 質量の近くに来て低}\ks {\jp の} CF {\jp を押し上げるため、}Λ–$^4$He {\jp の相関と区別できない。}tight {\jp と} moderate {\jp ではこの混入は} 1–2\% {\jp 程度。}
+
+\nextpart{pair}{4. {\jp 対の作り方と混合事象}}
+
+\begin{itemize}\setlength{\itemsep}{0.2em}\item \textbf{\ks}{\jp ：}Λ {\jp と} $^4$He {\jp の} 4 {\jp 元運動量から、対の重心系での運動量を計算する。}Λ {\jp の質量は再構成値ではなく} PDG {\jp 値（}1.115683 GeV/$c^2${\jp ）に固定する。}\item \textbf{Λ {\jp 質量の窓}}{\jp ：信号窓は} Λ {\jp 質量の平均} 1.11596 GeV/$c^2$ {\jp の} $\pm3\sigma${\jp （}$\sigma$=2.96 MeV/$c^2${\jp ）、すなわち} 1.107–1.125 GeV/$c^2${\jp 。サイドバンド（}3–12$\sigma${\jp ）も別に詰めて確認に使う。}\item \textbf{$^4$He {\jp のラピディティ}}{\jp ：}SE{\jp ・}ME {\jp の両方で} $^4$He {\jp の} \yl $<-0.5$ {\jp を要求する（理由は} 7 {\jp 章）。}\item \textbf{ME}{\jp ：}Λ {\jp をある事象から、}$^4$He {\jp を別の事象から取る。両方の事象が、同じ取得期間・同じ} centrality {\jp 区分（}9 {\jp 区分）・同じ} PV z {\jp 区分（}198–202 cm {\jp を} 10 {\jp 区分）・同じ} $\Psi_1$ {\jp 区分（}8 {\jp 区分）にあることを要求する。}1 {\jp 事象につき最大} 100 {\jp 事象と組み、}Λ {\jp 側と} $^4$He {\jp 側の両方向で組む。}\item \textbf{{\jp 二段階処理}}{\jp ：}picoDst {\jp から期間ごとに縮約ツリー（}Λ {\jp 候補と} $^4$He {\jp と事象情報）を書き出し（}write{\jp ）、ツリーから} SE {\jp と} ME {\jp を作り直す（}replay{\jp ）。カットや混合の条件を変えても、}picoDst {\jp を読み直さずにすむ。}\end{itemize}
+
+\ylow{\jp 、}0–60\%{\jp 、信号窓での} SE {\jp 対の数は、}tight {\jp で} 50 {\jp 万（うち} 0–0.10 \unitk {\jp に} 1243{\jp ）、}moderate {\jp で} 60 {\jp 万（}1747{\jp ）。}ME {\jp は} SE {\jp の約} 190 {\jp 倍ある。}
+
+\plot{fig3_kstar.pdf}
+
+\figcaption{{\jp 図}2{\jp 　}tight{\jp （上）と} moderate{\jp （下）の} \ks {\jp 分布（左）と、その比（右）。}0–60\%{\jp 、}\ylow {\jp 、}Λ {\jp 信号窓。左の橙は} ME {\jp を} 0.4–0.5 \unitk{\jp （灰色の帯）の} SE {\jp に合わせて縮めたもの。右は純度補正前の比（}Method 6 {\jp に相当）。}}
+
+SE {\jp と} ME {\jp の分布は低}\ks {\jp から} 0.9 \unitk {\jp までほぼ同じ形で、比はほぼ} 1 {\jp になる。}0.1 \unitk {\jp 以下の比が} 1 {\jp からずれる部分が、ここで調べたい相関である。この領域の対は数百しかないので、誤差は} SE {\jp の統計で決まる。}
+
+\nextpart{purity}{5. Λ {\jp の純度}}
+
+Λ {\jp の信号窓には、偶然に組まれた} $p\pi^-${\jp （偽} Λ{\jp ）も入る。偽} Λ {\jp と} $^4$He {\jp の対は} Λ–$^4$He {\jp の相関を持たないので、そのままでは} CF {\jp を} 1 {\jp に近づける。そこで、}Λ {\jp 不変質量の分布を} fit {\jp して、信号窓の中の本物の} Λ {\jp の割合（純度）を求める。}
+
+\plot{fig2_mass.pdf}
+
+\figcaption{{\jp 図}3{\jp 　}Λ–$^4$He {\jp 対の} Λ {\jp 不変質量（}tight{\jp 、}0–60\%{\jp 、}\ylow {\jp ）。上が} SE{\jp 、下が} ME{\jp 。左が} \ks $<$1.0{\jp 、右が} \ks $<$0.1 \unitk {\jp 。青の帯が信号窓、薄橙の帯がサイドバンド。橙の破線が背景。縦軸は対数。}}
+
+\begin{itemize}\setlength{\itemsep}{0.2em}\item \textbf{fit {\jp のモデル}}{\jp ：信号は} 2 {\jp つの} Gauss {\jp の和。幅と振幅比は統計の多い} ME {\jp で決めて固定し、}SE{\jp ・}ME {\jp の} fit {\jp では振幅と平均だけを動かす。背景は} $p\pi^-$ {\jp の閾値（}1.0778 GeV/$c^2${\jp ）で} 0 {\jp から立ち上がる関数} $1-\exp(-((m-m_{\mathrm{th}})/c)^a)$ {\jp に} 2 {\jp 次式を掛けたもの（}$c$, $a$ {\jp は} ME {\jp で固定）。}fit {\jp 範囲} 1.08–1.15 GeV/$c^2${\jp 、}Poisson {\jp 尤度。}\item \textbf{\ks {\jp 依存}}{\jp ：純度は} \ks {\jp に依存するので、}0.05 \unitk {\jp ごとに求める。統計を補うため、各区分の} fit {\jp には前後} 1 {\jp 区分を含めた} 0.15 \unitk {\jp 幅の分布を使う。}\item {\jp 信号窓の純度は、}\ks $<$1.0 {\jp で} SE 0.967{\jp ・}ME 0.966{\jp 、}\ks $<$0.1 {\jp で} SE 0.931{\jp ・}ME 0.946{\jp （}tight{\jp 、図}3 {\jp の} fit{\jp ）。}\end{itemize}
+
+\plot{fig4_purity.pdf}
+
+\figcaption{{\jp 図}4{\jp 　信号窓の純度の} \ks {\jp 依存（}0–60\%{\jp 、}\ylow {\jp ）。青が} SE{\jp 、橙が} ME{\jp 。誤差は} fit {\jp の統計誤差。}}
+
+{\jp 低}\ks {\jp では} SE {\jp の純度が} ME {\jp より低い（}tight {\jp の} 0–0.05 \unitk {\jp で} SE 0.931{\jp 、}ME 0.946{\jp ）。偽} Λ {\jp と} $^4$He {\jp の対が、同じ事象の中で低}\ks {\jp に寄りやすいためと考えている。この差を正しく扱えるかどうかが、次の} Method 5 {\jp と} 6 {\jp の違いになる。}
+
+\vspace{4mm}\hypertarget{cf}{}\parttitle{6. CF {\jp の定義と誤差}}
+
+\subtopic{Method 5{\jp （標準）}}
+
+\[ C(\ks)=\mathcal{N}\,\frac{P_{\mathrm{SE}}(\ks)\,A_{\mathrm{sig}}(\ks)}{P_{\mathrm{ME}}(\ks)\,B_{\mathrm{sig}}(\ks)} \]
+
+$A_{\mathrm{sig}}${\jp 、}$B_{\mathrm{sig}}$ {\jp は信号窓の} SE{\jp 、}ME {\jp の} \ks {\jp 分布（}0.02 \unitk {\jp 区分）、}$P_{\mathrm{SE}}${\jp 、}$P_{\mathrm{ME}}$ {\jp はそれぞれの純度（}0.05 \unitk {\jp 区分、}5 {\jp 章）。分子と分母はどちらも「本物の} Λ {\jp と} $^4$He {\jp の対の数」の推定値になる。偽} Λ {\jp の対は} $^4$He {\jp と相関しないと仮定しており、偽} Λ {\jp の対の分を差し引いたことに当たる。}
+
+\subtopic{Method 6{\jp （参考）}}
+
+ME {\jp の純度を} SE {\jp と} ME {\jp の両方に掛ける。純度は分子と分母で打ち消すので、信号窓の生の比} $\mathcal{N}A_{\mathrm{sig}}/B_{\mathrm{sig}}$ {\jp とほぼ同じになる。偽} Λ {\jp の対の寄与が残る代わりに、}SE {\jp の} fit {\jp の統計のゆらぎが入らない。}Method 5 {\jp との差は、}SE {\jp と} ME {\jp で純度が違う低}\ks {\jp だけに出る。}
+
+\subtopic{{\jp 規格化}}
+
+$\mathcal{N}$ {\jp は} 0.4–0.5 \unitk {\jp で} $C=1$ {\jp になるように決める。}Λ–$^4$He {\jp の相互作用はこの領域ではほぼ効かないと考える。}
+
+\subtopic{{\jp 誤差}}
+
+\begin{itemize}\setlength{\itemsep}{0.15em}\item {\jp 各} \ks {\jp 区分の誤差：}SE{\jp ・}ME {\jp の数え上げと純度} fit {\jp の統計誤差を伝播したもの。}\item {\jp 区間平均と傾きの誤差：期間ジャックナイフ（}23 {\jp 組）。}1 {\jp 期間を除いた} 23 {\jp 通りの結果} $x_i$ {\jp から} $\sigma^2=\frac{n-1}{n}\sum_i(x_i-\bar x)^2${\jp （}$n=23${\jp ）。区間平均は区間内の区分の逆分散重み平均、傾きは} 0.5–1.0 \unitk {\jp の重み付き直線} fit{\jp 。}\item {\jp 系統誤差（}fit {\jp のモデル、規格化区間、高}\ks {\jp の傾き、}$^5_\Lambda$He {\jp 混入など）はまだ評価していない。}\end{itemize}
+
+\nextpart{ysel}{7. $^4$He {\jp ラピディティの選択}}
+
+$^4$He {\jp の} \yl {\jp で分けずに} CF {\jp を作ると、}0.4–0.5 \unitk {\jp で規格化しても高}\ks {\jp で} 1 {\jp に戻らず、大きく下がる。}\yl {\jp で二分すると、この傾きはほとんど} \yl $>-0.5$ {\jp から来ていた。}
+
+\plot{fig5_y_split.pdf}
+
+\figcaption{{\jp 図}5{\jp 　}0–60\%{\jp の} CF {\jp を} $^4$He {\jp の} \yl {\jp で二分したもの（左} tight{\jp 、右} moderate{\jp ）。青が} \ylow {\jp 、橙が} \yhigh {\jp 。塗りつぶしが} Method 5{\jp 、白抜きが} Method 6{\jp 。灰色の帯が規格化区間。}}
+
+\begin{itemize}\setlength{\itemsep}{0.2em}\item 0.5–1.0 \unitk {\jp の傾きは、}tight {\jp で} \ylow {\jp が} $-0.074\pm0.012${\jp 、}\yhigh {\jp が} $-0.254\pm0.006$ /\unitk {\jp 。}\yhigh {\jp は} 0.1–0.3 \unitk {\jp でも} 1 {\jp を} 3–13\% {\jp 超え、規格化区間をはさんで大きく傾く。}\item {\jp 閾値を} $-0.5$ {\jp から} $-0.375$ {\jp に緩めると低}\ks {\jp の対は} 1.4 {\jp 倍になるが、高}\ks {\jp の傾きは} $-0.07$ {\jp から} $-0.11$ {\jp に増える。}\yl {\jp の} 0.125 {\jp 刻みで見ると、}CF {\jp の形は} \yl {\jp とともに連続的に変わり、}$-0.5$ {\jp が特別な境目ではない。}\item {\jp 以上から} \ylow {\jp を採用した。高}\ks {\jp の傾きは} ME {\jp で再現されない長距離の相関（集団運動、運動量保存など）によると考えている。標的側に近い} \yl {\jp で大きいことは、これと矛盾しない。ただし確かめてはいない。}\end{itemize}
+
+\nextpart{final}{8. {\jp 最終的な} CF}
+
+\plot{fig6_final_cf.pdf}
+
+\figcaption{{\jp 図}6{\jp 　}Λ–$^4$He {\jp の} CF{\jp （}0–60\%{\jp 、}\ylow {\jp ）。上が} tight{\jp 、下が} moderate{\jp 。左が} 0–1 \unitk {\jp 、右が} 0–0.3 \unitk {\jp の拡大。青が} Method 5{\jp （標準）、橙が} Method 6{\jp 。誤差は統計誤差。灰色の帯が規格化区間。}}
+
+\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc}\toprule \ks [\unitk ] & tight M5 & tight M6 & moderate M5 & moderate M6 \\ \midrule
+
+0.00–0.02 & 1.013$\pm$0.307 & 1.031$\pm$0.312 & 0.921$\pm$0.247 & 0.946$\pm$0.253 \\
+
+0.02–0.04 & 0.845$\pm$0.107 & 0.860$\pm$0.109 & 0.897$\pm$0.094 & 0.921$\pm$0.096 \\
+
+0.04–0.06 & 0.818$\pm$0.064 & 0.827$\pm$0.065 & 0.839$\pm$0.056 & 0.853$\pm$0.056 \\
+
+0.06–0.08 & 1.019$\pm$0.052 & 1.026$\pm$0.052 & 1.029$\pm$0.045 & 1.039$\pm$0.045 \\
+
+0.08–0.10 & 0.963$\pm$0.040 & 0.970$\pm$0.040 & 0.995$\pm$0.035 & 1.004$\pm$0.034 \\
+
+0.10–0.12 & 1.002$\pm$0.033 & 1.003$\pm$0.033 & 0.997$\pm$0.029 & 0.997$\pm$0.028 \\
+
+0.12–0.14 & 1.028$\pm$0.029 & 1.028$\pm$0.029 & 1.043$\pm$0.025 & 1.043$\pm$0.025 \\
+
+0.14–0.16 & 1.032$\pm$0.025 & 1.033$\pm$0.025 & 1.032$\pm$0.022 & 1.032$\pm$0.022 \\
+
+0–0.10 {\jp 平均} & 0.945$\pm$0.051 & 0.954$\pm$0.032 & 0.969$\pm$0.029 & 0.981$\pm$0.030 \\
+
+0.6–1.0 {\jp 平均} & 0.977$\pm$0.005 & 0.977$\pm$0.005 & 0.974$\pm$0.005 & 0.976$\pm$0.005 \\
+
+{\jp 傾き} 0.5–1.0 & -0.074$\pm$0.012 & -0.071$\pm$0.012 & -0.067$\pm$0.011 & -0.059$\pm$0.010 \\
+
+\bottomrule\end{tabular*}\normalsize
+
+\figcaption{{\jp 表}3{\jp 　}CF {\jp の値（}0–60\%{\jp 、}\ylow {\jp ）。区分の誤差は統計誤差、平均と傾き（}/\unitk {\jp ）の誤差は期間ジャックナイフ。}tight {\jp は} moderate {\jp の部分集合なので、両者は独立ではない。}}
+
+\begin{itemize}\setlength{\itemsep}{0.2em}\item 0.02–0.06 \unitk {\jp では} CF {\jp が} 1 {\jp より} 15–18\% {\jp 低い（}tight Method 5 {\jp で} 0.85$\pm$0.11{\jp 、}0.82$\pm$0.06{\jp ）。}0.06–0.10 \unitk {\jp はほぼ} 1{\jp 。誤差は大きく、形の解釈には系統誤差の評価が要る。}\item Method 5 {\jp は} Method 6 {\jp より低}\ks {\jp で} 0.007–0.025 {\jp 低い。}SE {\jp の純度が} ME {\jp より低いことの反映である。}0.3 \unitk {\jp より上では両者の差は} 0.005 {\jp 以下。}\item {\jp 高}\ks {\jp には約} $-0.07$ /\unitk {\jp の傾きが残る。これを} 0.1 \unitk {\jp まで延ばすと基線は約} 1.02 {\jp になり、低}\ks {\jp の} CF {\jp を約} 2\% {\jp 低く見せている可能性がある。}\end{itemize}
+
+\vspace{4mm}\hypertarget{open}{}\parttitle{9. {\jp 残っている課題}}
+
+\begin{itemize}\setlength{\itemsep}{0.25em}\item \textbf{{\jp 高}\ks {\jp の基線}}{\jp ：}\ylow {\jp でも残る傾きの扱い（規格化区間を変える、直線などの基線を掛ける）と、その系統誤差。}\item \textbf{{\jp 純度} fit {\jp の設定}}{\jp ：}Poisson {\jp 尤度・閾値付近の背景関数・}2 {\jp 重} Gauss {\jp の形の固定を、本番の解析ツールに入れるかどうか。この資料の値はこれらを入れた研究用の} fit {\jp による。}\item \textbf{$^5_\Lambda$He {\jp の混入}}{\jp ：シミュレーションで、}3 {\jp 体質量の分解能と、}tight{\jp ・}moderate {\jp に残る混入の量を確かめる。}\item \textbf{{\jp 系統誤差全般}}{\jp ：}Λ {\jp カット（}tight {\jp と} moderate {\jp の差）、質量窓、}ME {\jp の区分、}centrality {\jp の範囲。}\item \textbf{{\jp 理論との比較}}{\jp ：}Λ–$^4$He {\jp の相互作用のモデル（}$^5_\Lambda$He {\jp の束縛を含む）から予想される} CF {\jp との比較。}\end{itemize}
+
+\subtopic{{\jp ファイル}}
+
+\begin{itemize}\setlength{\itemsep}{0.15em}\small\item {\jp 設定：}\texttt{config/mainconf/main\_auau3p85\_anaFemtoLambda\_4He\_tree\_method6\_*.yaml} {\jp と、そこから参照される} \texttt{config/cuts}{\jp 、}\texttt{config/maker}{\jp 、}\texttt{config/hist} {\jp 以下の} YAML{\jp 。}\item {\jp 対の作成：}\texttt{StMaker/common/FemtoLambdaLegacy.\{h,cxx\}}{\jp 。}\item {\jp 純度と} CF{\jp ：}\texttt{rootfile/auau3p85\_anaFemtoLambda\_4He\_tree\_method6/fullstats\_method6\_20261217/purity\_model\_study/}{\jp （}\texttt{macros/ExtractMassHalfCF.C}{\jp 、}\texttt{fits\_y/}{\jp ）、集計は} \texttt{tools/kfparticle\_summary/method6\_statistics.py}{\jp 。}\item {\jp この資料：}\texttt{share/figure/20261219\_lambda\_he4\_cf\_analysis\_overview/}{\jp （}\texttt{prepare.py}{\jp 、}\texttt{massfit\_example.C}{\jp 、}\texttt{draw.gp}{\jp 、}\texttt{compose.py}{\jp ）。詳しい検討は同じ場所の} 12 {\jp 月} 18 {\jp 日の} 2 {\jp つのレポート。}\end{itemize}
+\end{document}
+
