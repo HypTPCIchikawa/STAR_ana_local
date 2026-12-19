@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "parentBaseCommit": "d68b22cd1524f765efa3455fa7c1eaefeb41ed71",
+  "parentBaseCommit": "6fc62ab8d4d22ec03c3ae1f176f18d72ab27f456",
   "files": {
     "AGENTS.md": {
       "sha256": "fe0dedd9f48a7dc68d8eafa8bb683e766e786b6090cce848a0af99558a85aaae",
@@ -8,8 +8,8 @@
       "kind": "personal_document"
     },
     "Makefile": {
-      "sha256": "a95136a43184825f9e98d8d532ed0f526a7d2efbfa1dd3415f44101f64d36130",
-      "bytes": 21529,
+      "sha256": "300c9d5a52547c3e32761c6e95082be460ef42c59882b76c8473a97590c7195f",
+      "bytes": 21667,
       "kind": "personal_document"
     },
     "StMaker/StFemtoMaker/README.md": {
@@ -1648,8 +1648,8 @@
       "kind": "private_source"
     },
     "docs/REFERENCE.md": {
-      "sha256": "d9eb317f3a740d65efc807ff3c93345b58fef3b3743c5167dedb709b04bc9ce1",
-      "bytes": 96924,
+      "sha256": "6ea4c1efc59740eda08fdf6acccc25d1317f0ca5812d4a94a7d698f82a572af4",
+      "bytes": 97207,
       "kind": "personal_document"
     },
     "docs/ai/AGENT_RULES.md": {
@@ -4712,6 +4712,16 @@
       "bytes": 4726,
       "kind": "private_job_helper"
     },
+    "log/hypernucleus_kf_production_20261219/submit_period.sh": {
+      "sha256": "7aca9e5a833a2bfadd20faea5c8da2cb9b172f26605126788ada153aee2c258a",
+      "bytes": 2418,
+      "kind": "personal_document"
+    },
+    "log/hypernucleus_kf_production_20261219/submit_sequence.sh": {
+      "sha256": "765794c85ebeef7fbc0c1957067a630f4ab37b75d4abc8ec36fadf1fcabe30f7",
+      "bytes": 2284,
+      "kind": "personal_document"
+    },
     "mdfiles/configuration/unused_lambda_cut_cleanup_20260908.md": {
       "sha256": "46ffa916e13c52828ec83255a0b2ac7b891c555639a633dae0ba51874398652e",
       "bytes": 11129,
@@ -6656,6 +6666,21 @@
       "sha256": "926de19877a2b5d28651dcaf8775f52739bd59647f16ef8125f4c4b212a317b8",
       "bytes": 795752,
       "kind": "small_output"
+    },
+    "rootfile/auau3p85_anaCandidateFemto_hypernucleusKF/pilot_20261219/peak/pilot_peak.pdf": {
+      "sha256": "3ee0bb1ba9697f937dac148013ee94b312f08fd8b17c6da6ef46e7f678c10209",
+      "bytes": 56193,
+      "kind": "personal_document"
+    },
+    "rootfile/auau3p85_anaCandidateFemto_hypernucleusKF/pilot_20261219/run_pilot.sh": {
+      "sha256": "fb9cbb49ddc109112b45926d82efbd6bddd2c9814315ca613f737a01147d68a0",
+      "bytes": 1535,
+      "kind": "personal_document"
+    },
+    "rootfile/auau3p85_anaCandidateFemto_hypernucleusKF/regression_20261219/CompareRootContent.C": {
+      "sha256": "96912b307f127bc6902ef8bd6ccb52ab017be06433b31ef9dc97132d50da1303",
+      "bytes": 5247,
+      "kind": "personal_document"
     },
     "rootfile/auau3p85_anaFemtoLambda_4He_KFParticle/README.md": {
       "sha256": "553949da454f2ffb5ea07322e6f20be1b50f421b7284129521bebbd60b2c9b7f",

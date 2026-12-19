@@ -925,7 +925,12 @@
     "share/figure/20261219_lambda_he4_cf_analysis_overview/lambda_he4_cf_analysis_overview_20261219_ja.tex",
     "share/figure/20261219_lambda_he4_cf_analysis_overview/massfit_example.C",
     "share/figure/20261219_lambda_he4_cf_analysis_overview/preamble.raw",
-    "share/figure/20261219_lambda_he4_cf_analysis_overview/prepare.py"
+    "share/figure/20261219_lambda_he4_cf_analysis_overview/prepare.py",
+    "rootfile/auau3p85_anaCandidateFemto_hypernucleusKF/pilot_20261219/run_pilot.sh",
+    "rootfile/auau3p85_anaCandidateFemto_hypernucleusKF/pilot_20261219/peak/pilot_peak.pdf",
+    "rootfile/auau3p85_anaCandidateFemto_hypernucleusKF/regression_20261219/CompareRootContent.C",
+    "log/hypernucleus_kf_production_20261219/submit_period.sh",
+    "log/hypernucleus_kf_production_20261219/submit_sequence.sh"
   ],
   "extraLargeReports": {
     "share/figure/20261115_lambda_centrality_pair_canvases/centrality_pair_rapidity10_SE_ME_CF_root.pdf": 4194304

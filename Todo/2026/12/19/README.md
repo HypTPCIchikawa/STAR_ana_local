@@ -11,7 +11,26 @@
   - 高k* 基線の系統誤差（規格化窓、または直線基線）
   - y_lab スライスごとに基線が連続的に変わることの扱い
 - [x] ⁵ΛHe を KFParticle の 3 体 fit で直接再構成し、tight・moderate の最低 k* への寄与を調べる計画書を書いた：[plan](/gpfs/mnt/gpfs01/star/pwg/yichikawa/git_STAR_3/star-analyzer/star_local/analysisnote/20261219/plan_he5_kfparticle_20261219.md)。作るディレクトリとファイルの一覧、quota の見込みを含む。
-- [ ] ユーザーの判断待ち: ⁵ΛHe 計画の承認（実装と pilot、全統計の投入はその後に再確認）。
+- [x] ⁵ΛHe 計画を、既存フレームワーク（StCandidateFemtoMaker と anaCandidateFemto.C、KfParticleCandidateSource に粒子キーを追加、YAML の mainconf、Maker の外の解析は common/macro/hypernucleus_kf/）に載せる形に改訂した。PHILOSOPHY、AGENT_RULES、README を読み直して原則を 3.1 節にまとめた。
+- [x] 改訂した ⁵ΛHe 計画がユーザーに承認された（共有コードの変更、回帰確認、対話 pilot まで）。push と全統計の投入は、それぞれ改めて確認する。
+- [x] ⁵ΛHe の実装（既存フレームワーク上、既定は無効）。
+  - kf YAML のキー（reconstructHypernuclei、hypernucleusPdgs 3004–3007、nSigmaHe3/4、Finder の多体カット、provideLambdaCandidates、refMultCorrEventPolicy）。
+  - StPicoKFParticleInterface に He 仮説（電荷 2、dE/dx pull）とハイパー核の候補。KfParticleCandidateSource に粒子キー lambda_kf、he3_kf、he4_kf、h3l_kf、h4l_kf、he4l_kf、he5l_kf。
+  - 新しい事象選択の部品 RefMultCorrEventSelection（CF の production と同じ事象：4000 事象中 3860）。
+  - config（analysis_info、kf、maker store/trees、hist、mainconf 3 本）。
+- [x] 3.4 の確認：3 体 species の保存と再現、事象選択、段 1 → 段 2 = 1 回通し（7 本の tree が一致）、store の大きさ（約 1.1 kB/事象 → 全統計で約 2.3 TB、quota に入らない）。
+- [x] 回帰確認：Λ–⁴He tree write の tight・moderate、4000 事象で変更前後の 140 オブジェクトが一致（変更後に 2 回確認）。
+- [x] バグ修正：3 体（⁴ΛHe、⁵ΛHe）の候補が 0 だった。この Finder は 3 体の娘を {π⁻, 原子核, p} の 3 本で直接持つ（{p, 2 体の親} ではない）。娘の解決を直し、原子核–π の組は局所的に fit し直す。修正後、10.6k 事象で 3 体候補 約 1.3 万。
+- [x] Maker の外の解析：common/macro/hypernucleus_kf/HypernucleusPeak.C、analysis/run_hypernucleusPeak.C、選別 YAML config/cuts/hypernucleus/hypernucleus_kf_peak_auau3p85.yaml、mainconf _peak。README（kfparticle、StCandidateFemtoMaker、hypernucleus_kf、docs/REFERENCE.md）を更新。
+- [x] 対話 pilot（period_00、38/40 ファイル、37.6 万事象。2 ファイルは xrdcp 失敗）。28 ms/事象、ストア 1.47 kB/事象。段 2 も完了。
+  - 仮の選別では、どの種もピークが見えない（³ΛH 3800、⁴ΛH 1837、⁴ΛHe 617、⁵ΛHe 356 候補）。統計不足と背景の多さ。方法の検証には全統計（または 1 割程度）が要る。
+  - 図：rootfile/auau3p85_anaCandidateFemto_hypernucleusKF/pilot_20261219/peak/pilot_peak.pdf
+- [x] ユーザーが 3 点を承認：本番を「ハイパー核の tree だけを 1 回で書く」形にする、全統計の投入（starsub02）、共有 repo への push。Λ・⁴He は CF の縮約ツリーと事象番号・飛跡番号で対応づける。
+- [x] 本番の設定：maker `candidateFemto_auau3p85_hypernucleusKF_production.yaml`（tree は h3l/h4l/he4l/he5l、channel は技術的な he5l_he4l だけ）、hist と mainconf `_production`。reg2.list で、ハイパー核の 4 本の tree が pilot 形式と全変数で一致。hist 0.55 MB/ジョブ、tree 7.8 B/事象（全統計で約 16 GB）。
+- [x] 共有 repo に push（star-tohoku/star-analyzer、commit 6fc62ab）。コード、README、⁵ΛHe の設定だけ（他の未 commit の変更、star_local、テスト・一時ファイルは含めない）。`_peak` の mainconf は `_trees` に統合して削除。
+- [ ] 全統計を投入中（03:19 開始、starsub02）。log/hypernucleus_kf_production_20261219/（submit_period.sh、submit_sequence.sh、sequence.log）。23 period を順に、キュー 500 未満を待って投入。出力 rootfile/auau3p85_anaCandidateFemto_hypernucleusKF/production20261219/period_XX/。P00 は 327 ジョブで受付。
+- [ ] 投入後：出力の欠け（xrdcp 失敗など）を確認、tree を合併、HypernucleusPeak.C でカットの調整（⁴ΛHe・³ΛH のピークで方法の検証）。
+- [ ] 残り：Λ–⁴He 縮約ツリーとの対応づけ（He5LambdaMatch.C）、CF への寄与、トイ（ToyHe5.C）。
 - [x] 前回の production のジョブログを削除した。
   - log/ と err/ の stdout・stderr 28324 本（約 65 GB）。
   - job/run の SUMS 生成物（package 162 個 41 GB、zip 7.8 GB、ジョブ ID 付きファイル 29883 本）。runmeta/ は残した。
